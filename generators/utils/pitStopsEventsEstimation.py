@@ -66,11 +66,11 @@ merged.info()
 # %%
 # Add annotations to the pit stops in special cases like this:
 pit_stops["annotation"] = ""
-pit_stops.loc[merged["pitStopIndex"], "annotation"] = "Red flag"
+pit_stops.loc[merged["pitStopIndex"], "annotation"] = "RED_FLAG"
 
 # %%
 # Check that annotations has been added correctly
-pit_stops[pit_stops["annotation"] == "Red flag"]
+pit_stops[pit_stops["annotation"] == "RED_FLAG"]
 
 # %%
 pit_stops[(pit_stops["time"] > 200000) & (pit_stops["annotation"] == "")]

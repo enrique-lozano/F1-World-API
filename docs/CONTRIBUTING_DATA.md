@@ -122,6 +122,10 @@ These tables are optional per race: a race without them keeps all its other data
 - `raceNeutralisations.csv`: every interruption of the pace of a race, ordered inside its session. `SAFETY_CAR` is a pace car that bunches the field (it covers the full-course caution of other series); `FULL_COURSE_YELLOW` is the virtual safety car and its equivalents (everybody slows down, no pace car); `RED_FLAG` stops the race. `lapEnd` is the lap on which racing resumes (for a safety car, the lap after the one in which it comes in). The virtual safety cars exist only for 2022 and 2023, and the safety cars and red flags of 2023 come from the race control messages, so some `lapEnd` are empty.
 - `seasons/<year>/<round> - <GP>/R - Stints.csv`: the sets of tyres of each driver: `stint`, `lapStart` (the end is the start of the next stint minus 1), `compound` (relative to the dry compounds of the weekend: `SOFT` is the softest; with two dry compounds they are `SOFT` and `HARD`) and `tyreAge` (laps already done when it started). Only loaded when the compound is known (2022 and 2023 so far).
 
+### Annotations of the pit stops
+
+A normal pit stop leaves `annotation` empty. Anything else that goes through the pit lane has exactly one of the values of [`PitStopAnnotation`](../src/models/enums/pitStop.enums.ts), which says what each one is. `STOP_GO` and `TIME_PENALTY` end with their seconds in the CSV (`STOP_GO_10`, `T_PENALTY_5`), and the import fails with any other value (see the `CHECK` in [`schema.sql`](../data/schema.sql)). The stops under a safety car or a virtual safety car are normal pit stops: do not annotate them.
+
 ### Photos of the drivers
 
 The `photo` column of `drivers.csv` has the URL of the image of each driver, or is empty if there is none. The images are in [racedex-assets](https://github.com/enrique-lozano/racedex-assets) and served with GitHub Pages. When they change, update the column and import the CSV files again:

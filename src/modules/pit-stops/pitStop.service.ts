@@ -1,10 +1,11 @@
-import { SelectQueryBuilder } from 'kysely';
+import { SelectQueryBuilder, sql } from 'kysely';
 import { jsonObjectFrom } from 'kysely/helpers/sqlite';
 import { IncludeParam } from '../../models/include-filter';
 import { PageMetadata, Paginator } from '../../models/pagination';
 import { Sorter } from '../../models/sorter';
 import { DB, PitStops } from '../../models/db';
 import { PitStopDTO } from '../../models/dto';
+import { PitStopAnnotation } from '../../models/enums';
 import { DbService } from '../../services/db.service';
 import { ParamsBuilderService } from '../paramsBuilder.service';
 import { EntryService } from '../entries/entry.service';
@@ -21,10 +22,27 @@ export class PitStopService
   ) {
     fieldsParam ??= new IncludeParam();
 
-    const allSingleFields = ['annotation', 'lap', 'time', 'timeOfDay'] as const;
+    const allSingleFields = ['lap', 'time', 'timeOfDay'] as const;
+
+    // The stored value has the seconds of the penalty as suffix (`T_PENALTY_5`, `STOP_GO_10`)
+    const annotation = sql<PitStopAnnotation | null>`CASE
+      WHEN pitStops.annotation GLOB 'STOP_GO_*' THEN 'STOP_GO'
+      WHEN pitStops.annotation GLOB 'T_PENALTY_*' THEN 'TIME_PENALTY'
+      ELSE pitStops.annotation
+    END`;
+    const penaltySeconds = sql<number | null>`CASE
+      WHEN pitStops.annotation GLOB 'STOP_GO_*' THEN CAST(substr(pitStops.annotation, 9) AS INTEGER)
+      WHEN pitStops.annotation GLOB 'T_PENALTY_*' THEN CAST(substr(pitStops.annotation, 11) AS INTEGER)
+    END`;
 
     return (qb as SelectQueryBuilder<DB, 'pitStops', object>)
       .select(fieldsParam.getFilteredFieldsArray(allSingleFields))
+      .$if(fieldsParam.shouldSelectKey('annotation'), (qb) =>
+        qb.select(annotation.as('annotation'))
+      )
+      .$if(fieldsParam.shouldSelectKey('penaltySeconds'), (qb) =>
+        qb.select(penaltySeconds.as('penaltySeconds'))
+      )
       .$if(fieldsParam.shouldSelectObject('entry'), (qb) =>
         qb.select((eb) =>
           jsonObjectFrom(

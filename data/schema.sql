@@ -262,6 +262,7 @@ CREATE TABLE IF NOT EXISTS lapTimes
 );
 
 -- Table: pitStops
+-- `time` is the time in the pit lane (from the entry to the exit), not the time the car is stopped, so it depends on the circuit. A stop without `annotation` is a normal one; the others are passes through the pit lane that are not compared (see docs/CONTRIBUTING_DATA.md).
 DROP TABLE IF EXISTS pitStops;
 CREATE TABLE IF NOT EXISTS pitStops 
 ( entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
@@ -269,7 +270,7 @@ CREATE TABLE IF NOT EXISTS pitStops
 , lap INTEGER NOT NULL CHECK (lap > 0)
 , time INTEGER CHECK (time >= 0) -- milliseconds
 , timeOfDay VARCHAR(10)
-, annotation VARCHAR(255)
+, annotation VARCHAR(255) CHECK (annotation IS NULL OR annotation IN ('DRIVE_THROUGH', 'RED_FLAG', 'FORCED_PASS', 'NO_SERVICE') OR (annotation GLOB 'STOP_GO_[1-9]*' AND substr(annotation, 9) NOT GLOB '*[^0-9]*') OR (annotation GLOB 'T_PENALTY_[1-9]*' AND substr(annotation, 11) NOT GLOB '*[^0-9]*')) -- NULL for a normal pit stop. The penalties end with their seconds: STOP_GO_10, T_PENALTY_5
 , PRIMARY KEY (entryId, sessionId, lap)
 );
 

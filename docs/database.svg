@@ -1529,6 +1529,7 @@
 <!-- pitStops -->
 <g id="pitStops" class="node">
 <title>pitStops</title>
+<g id="a_pitStops"><a xlink:title="pitStops&#10;`time` is the time in the pit lane (from the entry to the exit), not the time the car is stopped, so it depends on the circuit. A stop without `annotation` is a normal one; the others are passes through the pit lane that are not compared (see docs/CONTRIBUTING_DATA.md).">
 <ellipse fill="none" stroke="black" stroke-width="0" cx="425.68" cy="-4850.96" rx="224.72" ry="299.63"/>
 <polygon fill="#1d71b8" stroke="transparent" points="268.68,-5000.96 268.68,-5060.96 582.68,-5060.96 582.68,-5000.96 268.68,-5000.96"/>
 <polygon fill="none" stroke="#29235c" points="268.68,-5000.96 268.68,-5060.96 582.68,-5060.96 582.68,-5000.96 268.68,-5000.96"/>
@@ -1561,6 +1562,8 @@
 <text text-anchor="start" x="279.68" y="-4661.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">annotation &#160;&#160;&#160;</text>
 <text text-anchor="start" x="465.01" y="-4662.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">varchar</text>
 <polygon fill="none" stroke="#29235c" stroke-width="2" points="267.68,-4639.96 267.68,-5061.96 583.68,-5061.96 583.68,-4639.96 267.68,-4639.96"/>
+</a>
+</g>
 </g>
 <!-- pitStops&#45;&gt;sessions -->
 <!-- pitStops&#45;&gt;sessions -->

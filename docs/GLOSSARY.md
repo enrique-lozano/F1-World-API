@@ -38,6 +38,13 @@ One of the three parts of a Layout timed separately. Where they end is a point o
 **Pit lane**:
 The lane beside the track that cars use to stop for tyres or repairs. It is an optional line of the Geometry.
 
+**Pit stop**:
+A stop of a car in its pit box, for tyres or repairs. Its time (`time`) is the one spent in the Pit lane, from the entry to the exit, not the time the car is stopped, so it depends on the circuit and is compared with the other pit stops of the same race.
+_Avoid_: Pit stop time as the stationary time
+
+**Pit lane pass**:
+A pit stop that is not a normal one, and has an `annotation`: a drive-through, a penalty served in the pit lane, a red flag, a pass without being able to stop... It is left out of the comparisons between pit stops.
+
 **Track record**:
 The fastest lap ever set in a qualifying session on a Layout.
 _Avoid_: Pole lap

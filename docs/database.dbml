@@ -377,12 +377,14 @@ Table pitStops {
   lap integer
   time integer [note: 'milliseconds']
   timeOfDay varchar
-  annotation varchar
+  annotation varchar [note: 'NULL for a normal pit stop. The penalties end with their seconds: STOP_GO_10, T_PENALTY_5']
 
   indexes {
     (entryId, sessionId, lap) [pk]
     sessionId
   }
+
+  Note: '`time` is the time in the pit lane (from the entry to the exit), not the time the car is stopped, so it depends on the circuit. A stop without `annotation` is a normal one; the others are passes through the pit lane that are not compared (see docs/CONTRIBUTING_DATA.md).'
 }
 
 Table lapTimes {

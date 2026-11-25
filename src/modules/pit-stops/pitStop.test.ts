@@ -84,4 +84,89 @@ describe('Test pit stops functionality', () => {
     expect(res.totalElements).toBe(21);
     expect(res.data).toEqual([{ lap: 1 }, { lap: 24 }]);
   });
+
+  test('A normal pit stop has no annotation', async () => {
+    const res = await getUrlResponseForTesting<PaginatedItems<PitStopDTO>>(
+      endPoint,
+      {
+        season: '2011',
+        round: '12',
+        session: 'R',
+        driverId: 'glock',
+        include: 'lap,annotation,penaltySeconds'
+      }
+    );
+
+    expect(res.data).toEqual([
+      { lap: 1, annotation: null, penaltySeconds: null },
+      { lap: 6, annotation: 'DRIVE_THROUGH', penaltySeconds: null },
+      { lap: 14, annotation: null, penaltySeconds: null },
+      { lap: 35, annotation: null, penaltySeconds: null }
+    ]);
+  });
+
+  test('The penalties served in the pit lane have their seconds', async () => {
+    const res = await getUrlResponseForTesting<PaginatedItems<PitStopDTO>>(
+      endPoint,
+      {
+        season: '2011',
+        round: '2',
+        session: 'R',
+        lap: '20',
+        include: 'annotation,penaltySeconds,entry.id'
+      }
+    );
+
+    expect(res.data).toContainEqual({
+      annotation: 'STOP_GO',
+      penaltySeconds: 10,
+      entry: { id: '2011-BUE' }
+    });
+
+    const timePenalty = await getUrlResponseForTesting<
+      PaginatedItems<PitStopDTO>
+    >(endPoint, {
+      season: '2015',
+      round: '3',
+      session: 'R',
+      lap: '17',
+      include: 'annotation,penaltySeconds,entry.id'
+    });
+
+    expect(timePenalty.data).toContainEqual({
+      annotation: 'TIME_PENALTY',
+      penaltySeconds: 5,
+      entry: { id: '2015-MER' }
+    });
+  });
+
+  test('The annotation and its seconds are in the default response', async () => {
+    const res = await getUrlResponseForTesting<PaginatedItems<PitStopDTO>>(
+      endPoint,
+      { season: '2011', round: '12', session: 'R', pageSize: '100' }
+    );
+
+    expect(res.data.every((x) => 'annotation' in x)).toBe(true);
+    expect(res.data.every((x) => 'penaltySeconds' in x)).toBe(true);
+    expect(res.data.filter((x) => x.annotation).length).toBe(3);
+  });
+
+  test('The stored codes are returned with the names of the API', async () => {
+    const res = await getUrlResponseForTesting<PaginatedItems<PitStopDTO>>(
+      endPoint,
+      {
+        season: '2017',
+        round: '8',
+        session: 'R',
+        lap: '17',
+        pageSize: '100',
+        include: 'annotation,penaltySeconds'
+      }
+    );
+
+    expect(res.data.filter((x) => x.annotation == 'FORCED_PASS').length).toBe(
+      17
+    );
+    expect(res.data.some((x) => x.penaltySeconds != null)).toBe(false);
+  });
 });

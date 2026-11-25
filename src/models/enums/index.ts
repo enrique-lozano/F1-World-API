@@ -3,6 +3,7 @@ export * from './driver.enums';
 export * from './engine.enums';
 export * from './entrant.enums';
 export * from './neutralisation.enums';
+export * from './pitStop.enums';
 export * from './result.enums';
 export * from './session.enums';
 export * from './tyre.enums';
