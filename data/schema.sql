@@ -250,9 +250,9 @@ CREATE TABLE IF NOT EXISTS entries
 , testDriver BOOLEAN NOT NULL DEFAULT 0 CHECK (testDriver IN (0, 1)) -- 1 if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and the API gives him `TD` in the GPs in which he has no race result
 );
 
--- Table: lapTimes
-DROP TABLE IF EXISTS lapTimes;
-CREATE TABLE IF NOT EXISTS lapTimes 
+-- Table: raceLaps
+DROP TABLE IF EXISTS raceLaps;
+CREATE TABLE IF NOT EXISTS raceLaps 
 ( entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
 , sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
 , lap INTEGER NOT NULL CHECK (lap > 0)

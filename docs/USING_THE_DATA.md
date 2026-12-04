@@ -105,7 +105,7 @@ Fastest lap of every 2023 race (milliseconds):
 
 ```sql
 SELECT s.eventId, MIN(l.time) AS fastestLap
-FROM lapTimes l
+FROM raceLaps l
 JOIN sessions s ON s.id = l.sessionId
 WHERE s.eventId LIKE '2023-%' AND s.abbreviation = 'R'
 GROUP BY s.eventId;
@@ -121,7 +121,7 @@ Notes:
 The CSV files in [`data/csv`](../data/csv) are the source of truth: the database is built from them. They are plain UTF-8 text, so they open anywhere.
 
 - One file per table in the root (`drivers.csv`, `circuits.csv`, `entries.csv`...).
-- The big tables are split **per session**: `data/csv/seasons/<year>/<round> - <GP name>/<session> - <Results|Lap times|Pit stops|Stints>.csv`. The `sessionId` column is not stored there, it comes from the path (`2023-01-R`).
+- The big tables are split **per session**: `data/csv/seasons/<year>/<round> - <GP name>/<session> - <Results|Laps|Pit stops|Stints>.csv`. The `sessionId` column is not stored there, it comes from the path (`2023-01-R`).
 
 Reading everything in pandas:
 
@@ -132,7 +132,7 @@ from pathlib import Path
 drivers = pd.read_csv("data/csv/drivers.csv")
 laps = pd.concat(
     pd.read_csv(f).assign(sessionId=f.parent.name)
-    for f in Path("data/csv/seasons").glob("*/*/R - Lap times.csv")
+    for f in Path("data/csv/seasons").glob("*/*/R - Laps.csv")
 )
 ```
 

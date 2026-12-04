@@ -48,7 +48,7 @@ It only rewrites the files whose content actually changed, so `git status` shows
 | A circuit or one of its layouts               | `circuits.csv`, `circuitLayouts.csv`                                        |
 | The shape of a layout                         | `data/tracks/<circuitLayoutId>.geojson`                                     |
 | Race, qualifying or practice results          | `seasons/<year>/<round> - <GP>/<session> - Results.csv`                     |
-| Lap times                                     | `seasons/<year>/<round> - <GP>/R - Lap times.csv`                           |
+| Lap times                                     | `seasons/<year>/<round> - <GP>/R - Laps.csv`                                |
 | Pit stops                                     | `seasons/<year>/<round> - <GP>/R - Pit stops.csv`                           |
 | Tyre stints                                   | `seasons/<year>/<round> - <GP>/R - Stints.csv`                              |
 | Weather, safety cars, red flags               | `weatherPeriods.csv`, `raceNeutralisations.csv`                             |
@@ -116,7 +116,7 @@ The layouts still without a shape, and which to draw first, are in [`data/COVERA
 
 ### Optional per race: weather, neutralisations and stints
 
-These tables are optional per race: a race without them keeps all its other data. Their time axis is the **leader's lap** (not the clock), so they join with `lapTimes` and `pitStops` and work for races whose only known time is the date. Lap 0 is "before the first lap".
+These tables are optional per race: a race without them keeps all its other data. Their time axis is the **leader's lap** (not the clock), so they join with `raceLaps` and `pitStops` and work for races whose only known time is the date. Lap 0 is "before the first lap".
 
 - `weatherPeriods.csv`: the weather of a race session as ranges of laps, storing only the changes. The row with `lapStart` 1 always exists and describes the start of the race (`weather`: `CLEAR`, `PARTLY_CLOUDY`, `CLOUDY`, `SHOWERS`, `LIGHT_RAIN`, `HEAVY_RAIN`). The temperatures are optional (Celsius).
 - `raceNeutralisations.csv`: every interruption of the pace of a race, ordered inside its session. `SAFETY_CAR` is a pace car that bunches the field (it covers the full-course caution of other series); `FULL_COURSE_YELLOW` is the virtual safety car and its equivalents (everybody slows down, no pace car); `RED_FLAG` stops the race. `lapEnd` is the lap on which racing resumes (for a safety car, the lap after the one in which it comes in). The virtual safety cars exist only for 2022 and 2023, and the safety cars and red flags of 2023 come from the race control messages, so some `lapEnd` are empty.

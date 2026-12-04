@@ -19,7 +19,7 @@ import type {
 } from './entrant.db';
 import type { Entries } from './entry.db';
 import type { Events, GrandsPrix } from './event.db';
-import type { LapTimes, PitStops } from './lap.db';
+import type { RaceLaps, PitStops } from './lap.db';
 import type { RaceNeutralisations } from './neutralisation.db';
 import type {
   RaceResults,
@@ -70,7 +70,7 @@ export interface DB {
   sessions: Sessions;
   fpResults: TimedSessionResults;
   grandsPrix: GrandsPrix;
-  lapTimes: LapTimes;
+  raceLaps: RaceLaps;
   pitStops: PitStops;
   raceNeutralisations: RaceNeutralisations;
   stints: Stints;

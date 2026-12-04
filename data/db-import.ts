@@ -304,7 +304,7 @@ function readCSV(pathToFile: string) {
 /**
  * Walks `csv/seasons` once and groups its files by destination table. The
  * `sessionId` (`<year>-<round>-<session>`) is deduced from the file path:
- * `seasons/<year>/<round> - <GP>/<session> - <Results|Lap times|Pit stops|Stints>.csv`
+ * `seasons/<year>/<round> - <GP>/<session> - <Results|Laps|Pit stops|Stints>.csv`
  */
 function indexSessionFiles() {
   const index = new Map<string, SessionFile[]>();
@@ -326,8 +326,8 @@ function indexSessionFiles() {
     const sessionId = `${year}-${round}-${session}`;
 
     const table =
-      kind === 'Lap times'
-        ? 'lapTimes'
+      kind === 'Laps'
+        ? 'raceLaps'
         : kind === 'Pit stops'
           ? 'pitStops'
           : kind === 'Stints'

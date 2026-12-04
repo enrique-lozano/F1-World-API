@@ -53,7 +53,7 @@ export const tableNames = [
   'entrantSeasons',
   'entries',
   'pitStops',
-  'lapTimes',
+  'raceLaps',
   'stints',
   'weatherPeriods',
   'raceNeutralisations',
@@ -70,7 +70,7 @@ export type TableName = (typeof tableNames)[number];
  */
 export const sessionTables = {
   pitStops: { fileSuffix: 'Pit stops', orderBy: 'lap' },
-  lapTimes: { fileSuffix: 'Lap times', orderBy: 'lap' },
+  raceLaps: { fileSuffix: 'Laps', orderBy: 'lap' },
   stints: { fileSuffix: 'Stints', orderBy: 'entryId, stint' },
   qualifyingResults: { fileSuffix: 'Results', orderBy: 'positionOrder' },
   fpResults: { fileSuffix: 'Results', orderBy: 'positionOrder' },

@@ -5,10 +5,10 @@
 --
 -- Primary keys are already indexed. The composite primary keys of the results
 -- tables start with `sessionId`, so they cover the lookups by session; the
--- `lapTimes` and `pitStops` ones start with `entryId`, so they don't.
+-- `raceLaps` and `pitStops` ones start with `entryId`, so they don't.
 
 -- Rows of a session
-CREATE INDEX idx_lapTimes_sessionId ON lapTimes (sessionId);
+CREATE INDEX idx_raceLaps_sessionId ON raceLaps (sessionId);
 CREATE INDEX idx_pitStops_sessionId ON pitStops (sessionId);
 CREATE INDEX idx_sessions_eventId ON sessions (eventId);
 

@@ -143,8 +143,8 @@ export class CareerService extends DbService {
     const res = await this.db
       .with('entityBestLaps', (db) =>
         db
-          .selectFrom('lapTimes')
-          .innerJoin('entries', 'entries.id', 'lapTimes.entryId')
+          .selectFrom('raceLaps')
+          .innerJoin('entries', 'entries.id', 'raceLaps.entryId')
           .$if(column === 'constructorId', (qb) =>
             qb.innerJoin('chassis', 'chassis.id', 'entries.chassisId')
           )
@@ -156,11 +156,11 @@ export class CareerService extends DbService {
             )
           )
           .where(entityColumn(column), 'in', ids)
-          .where(getSessionIdFromIdColumn('lapTimes.sessionId'), '==', 'R')
-          .groupBy('lapTimes.sessionId')
+          .where(getSessionIdFromIdColumn('raceLaps.sessionId'), '==', 'R')
+          .groupBy('raceLaps.sessionId')
           .select(({ fn }) => [
-            'lapTimes.sessionId',
-            fn.min<number>('lapTimes.time').as('bestTime')
+            'raceLaps.sessionId',
+            fn.min<number>('raceLaps.time').as('bestTime')
           ])
       )
       .selectFrom('entityBestLaps')
@@ -168,9 +168,9 @@ export class CareerService extends DbService {
         eb(
           'entityBestLaps.bestTime',
           '==',
-          selectFrom('lapTimes')
-            .select(({ fn }) => fn.min<number>('lapTimes.time').as('minTime'))
-            .whereRef('lapTimes.sessionId', '==', 'entityBestLaps.sessionId')
+          selectFrom('raceLaps')
+            .select(({ fn }) => fn.min<number>('raceLaps.time').as('minTime'))
+            .whereRef('raceLaps.sessionId', '==', 'entityBestLaps.sessionId')
         )
       )
       .select(({ fn }) => fn.countAll<number>().as('fastestLaps'))

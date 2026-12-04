@@ -1,9 +1,9 @@
-import type { LapTimes, PitStops } from '../db/lap.db';
+import type { RaceLaps, PitStops } from '../db/lap.db';
 import type { PitStopAnnotation } from '../enums';
 import type { EntryDTO } from './entry.dto';
 import type { SessionDTO } from './session.dto';
 
-export interface LapTimeDTO extends Omit<LapTimes, 'sessionId' | 'entryId'> {
+export interface LapTimeDTO extends Omit<RaceLaps, 'sessionId' | 'entryId'> {
   session: SessionDTO | null;
   entry: EntryDTO | null;
 }

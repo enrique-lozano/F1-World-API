@@ -14,7 +14,7 @@ import {
 
 type resultsTables = 'qualifyingResults' | 'raceResults' | 'fpResults';
 
-type entryTables = resultsTables | 'lapTimes' | 'pitStops' | 'stints';
+type entryTables = resultsTables | 'raceLaps' | 'pitStops' | 'stints';
 
 type sessionTables = entryTables | 'weatherPeriods' | 'raceNeutralisations';
 

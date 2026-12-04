@@ -221,13 +221,13 @@ export class CircuitService
     const fastestLaps = async () => {
       const { rows } = await sql<CircuitRecordHolder>`
         WITH best AS (
-          SELECT sessionId, MIN(time) AS bestTime FROM lapTimes
+          SELECT sessionId, MIN(time) AS bestTime FROM raceLaps
           WHERE sessionId IN ${races} GROUP BY sessionId
         )
-        SELECT ${idColumn} AS id, ${nameColumn} AS name, COUNT(DISTINCT lapTimes.sessionId) AS count
-        FROM lapTimes
-        JOIN best ON best.sessionId = lapTimes.sessionId AND best.bestTime = lapTimes.time
-        JOIN entries ON entries.id = lapTimes.entryId
+        SELECT ${idColumn} AS id, ${nameColumn} AS name, COUNT(DISTINCT raceLaps.sessionId) AS count
+        FROM raceLaps
+        JOIN best ON best.sessionId = raceLaps.sessionId AND best.bestTime = raceLaps.time
+        JOIN entries ON entries.id = raceLaps.entryId
         ${join}
         GROUP BY ${idColumn}
         ORDER BY count DESC, name

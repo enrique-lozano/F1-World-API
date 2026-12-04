@@ -4,7 +4,7 @@ import { IncludeParam } from '../../models/include-filter';
 import { PageMetadata, Paginator } from '../../models/pagination';
 import { SessionEntryQueryParams } from '../../models/query-params';
 import { Sorter } from '../../models/sorter';
-import { DB, LapTimes } from '../../models/db';
+import { DB, RaceLaps } from '../../models/db';
 import { LapTimeDTO } from '../../models/dto';
 import { DbService } from '../../services/db.service';
 import { ParamsBuilderService } from '../paramsBuilder.service';
@@ -22,14 +22,14 @@ export class LapService
   implements Pick<LapController, 'getLaps' | 'getFastestLaps'>
 {
   static getLapsSelect<T extends keyof DB>(
-    qb: SelectQueryBuilder<DB, T | 'lapTimes', object>,
+    qb: SelectQueryBuilder<DB, T | 'raceLaps', object>,
     fieldsParam?: IncludeParam
   ) {
     fieldsParam ??= new IncludeParam();
 
     const allSingleFields = ['position', 'lap', 'time'] as const;
 
-    return (qb as SelectQueryBuilder<DB, 'lapTimes', object>)
+    return (qb as SelectQueryBuilder<DB, 'raceLaps', object>)
       .select(fieldsParam.getFilteredFieldsArray(allSingleFields))
       .$if(fieldsParam.shouldSelectObject('session'), (qb) =>
         qb.select((eb) =>
@@ -37,7 +37,7 @@ export class LapService
             SessionService.getSessionSelect(
               eb.selectFrom('sessions'),
               fieldsParam?.clone('session')
-            ).whereRef('lapTimes.sessionId', '==', 'sessions.id')
+            ).whereRef('raceLaps.sessionId', '==', 'sessions.id')
           ).as('session')
         )
       )
@@ -47,20 +47,20 @@ export class LapService
             EntryService.getEntrySelect(
               eb.selectFrom('entries'),
               fieldsParam?.clone('entry')
-            ).whereRef('lapTimes.entryId', '==', 'entries.id')
+            ).whereRef('raceLaps.entryId', '==', 'entries.id')
           ).as('entry')
         )
-      ) as SelectQueryBuilder<DB, 'lapTimes' | T, LapTimeDTO>;
+      ) as SelectQueryBuilder<DB, 'raceLaps' | T, LapTimeDTO>;
   }
 
   async getLaps(
     obj: LapQueryParams
   ): Promise<PageMetadata & { data: LapTimeDTO[] }> {
     const paginator = Paginator.fromPageQueryParams(obj);
-    const sorter = new Sorter<LapTimes>(obj.sort || 'lap');
+    const sorter = new Sorter<RaceLaps>(obj.sort || 'lap');
 
     const mainSelect = new ParamsBuilderService()
-      .getSessionEntriesWithParams('lapTimes', obj)
+      .getSessionEntriesWithParams('raceLaps', obj)
       .$if(obj.position != undefined, (qb) =>
         qb.where('position', '==', obj.position!)
       )
@@ -78,20 +78,20 @@ export class LapService
   }
 
   private filterSelectWithFastestTimes<T extends object>(
-    select: SelectQueryBuilder<DB, 'lapTimes', T>
+    select: SelectQueryBuilder<DB, 'raceLaps', T>
   ) {
     return select.innerJoin(
       (eb) =>
         eb
-          .selectFrom('lapTimes')
+          .selectFrom('raceLaps')
           .select(['sessionId'])
           .select(({ fn }) => [fn.min<number>('time' as any).as('minTime')])
           .groupBy('sessionId')
           .as('fastestLT'),
       (join) =>
         join
-          .onRef('lapTimes.sessionId', '==', 'fastestLT.sessionId')
-          .onRef('lapTimes.time', '==', 'fastestLT.minTime')
+          .onRef('raceLaps.sessionId', '==', 'fastestLT.sessionId')
+          .onRef('raceLaps.time', '==', 'fastestLT.minTime')
     );
   }
 
@@ -101,7 +101,7 @@ export class LapService
     const paginator = Paginator.fromPageQueryParams(obj);
 
     const mainSelect = new ParamsBuilderService()
-      .getSessionEntriesWithParams('lapTimes', obj)
+      .getSessionEntriesWithParams('raceLaps', obj)
       .$if(obj.position != undefined, (qb) =>
         qb.where('position', '==', obj.position!)
       )

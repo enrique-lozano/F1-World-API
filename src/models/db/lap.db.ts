@@ -1,4 +1,4 @@
-export interface LapTimes {
+export interface RaceLaps {
   entryId: string;
   sessionId: string;
   lap: number;

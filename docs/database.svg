@@ -1583,13 +1583,13 @@
 <text text-anchor="middle" x="1107.06" y="-4980.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 <text text-anchor="middle" x="589.9" y="-4980.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
-<!-- lapTimes -->
-<g id="lapTimes" class="node">
-<title>lapTimes</title>
+<!-- raceLaps -->
+<g id="raceLaps" class="node">
+<title>raceLaps</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="425.68" cy="-4275.96" rx="213.59" ry="257.27"/>
 <polygon fill="#1d71b8" stroke="transparent" points="276.68,-4395.96 276.68,-4455.96 574.68,-4455.96 574.68,-4395.96 276.68,-4395.96"/>
 <polygon fill="none" stroke="#29235c" points="276.68,-4395.96 276.68,-4455.96 574.68,-4455.96 574.68,-4395.96 276.68,-4395.96"/>
-<text text-anchor="start" x="298.54" y="-4417.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;lapTimes &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<text text-anchor="start" x="297.63" y="-4417.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;raceLaps &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="276.68,-4335.96 276.68,-4395.96 574.68,-4395.96 574.68,-4335.96 276.68,-4335.96"/>
 <polygon fill="none" stroke="#29235c" points="276.68,-4335.96 276.68,-4395.96 574.68,-4395.96 574.68,-4335.96 276.68,-4335.96"/>
 <text text-anchor="start" x="287.68" y="-4357.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">entryId</text>
@@ -1615,19 +1615,19 @@
 <text text-anchor="start" x="465.88" y="-4117.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">integer</text>
 <polygon fill="none" stroke="#29235c" stroke-width="2" points="275.68,-4094.96 275.68,-4456.96 575.68,-4456.96 575.68,-4094.96 275.68,-4094.96"/>
 </g>
-<!-- lapTimes&#45;&gt;sessions -->
-<!-- lapTimes&#45;&gt;sessions -->
+<!-- raceLaps&#45;&gt;sessions -->
+<!-- raceLaps&#45;&gt;sessions -->
 <g id="edge72" class="edge">
-<title>lapTimes:e&#45;&gt;sessions:w</title>
+<title>raceLaps:e&#45;&gt;sessions:w</title>
 <path fill="none" stroke="#29235c" stroke-width="3" d="M575.68,-4305.96C907,-4305.96 819.06,-3830.86 1141.79,-3821.11"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="1142.01,-3824.61 1151.96,-3820.96 1141.9,-3817.61 1142.01,-3824.61"/>
 <text text-anchor="middle" x="1160.85" y="-3830.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 <text text-anchor="middle" x="581.9" y="-4315.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
-<!-- lapTimes&#45;&gt;entries -->
-<!-- lapTimes&#45;&gt;entries -->
+<!-- raceLaps&#45;&gt;entries -->
+<!-- raceLaps&#45;&gt;entries -->
 <g id="edge74" class="edge">
-<title>lapTimes:e&#45;&gt;entries:w</title>
+<title>raceLaps:e&#45;&gt;entries:w</title>
 <path fill="none" stroke="#29235c" stroke-width="3" d="M575.68,-4365.96C721.04,-4365.96 749.37,-4438.38 851.36,-4541.96 1006.07,-4699.09 895.52,-4962.57 1105.7,-4970.76"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="1105.89,-4974.27 1115.96,-4970.96 1106.02,-4967.27 1105.89,-4974.27"/>
 <text text-anchor="middle" x="1124.85" y="-4980.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>

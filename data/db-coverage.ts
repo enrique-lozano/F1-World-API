@@ -34,7 +34,7 @@ const metrics: Metric[] = [
   {
     key: 'laps',
     label: 'Lap times',
-    has: (f) => f.includes('R - Lap times.csv')
+    has: (f) => f.includes('R - Laps.csv')
   },
   {
     key: 'pits',

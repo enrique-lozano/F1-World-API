@@ -387,7 +387,7 @@ Table pitStops {
   Note: '`time` is the time in the pit lane (from the entry to the exit), not the time the car is stopped, so it depends on the circuit. A stop without `annotation` is a normal one; the others are passes through the pit lane that are not compared (see docs/CONTRIBUTING_DATA.md).'
 }
 
-Table lapTimes {
+Table raceLaps {
   entryId varchar
   sessionId varchar
   lap integer
@@ -528,8 +528,8 @@ Ref: entries.entrantSeasonId > entrantSeasons.id
 Ref: entries.driverId > drivers.id
 Ref: pitStops.sessionId > sessions.id
 Ref: pitStops.entryId > entries.id
-Ref: lapTimes.sessionId > sessions.id
-Ref: lapTimes.entryId > entries.id
+Ref: raceLaps.sessionId > sessions.id
+Ref: raceLaps.entryId > entries.id
 Ref: stints.sessionId > sessions.id
 Ref: stints.entryId > entries.id
 Ref: weatherPeriods.sessionId > sessions.id

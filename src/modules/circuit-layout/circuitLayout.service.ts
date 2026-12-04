@@ -80,16 +80,16 @@ export class CircuitLayoutService
         qb.select((eb) =>
           jsonObjectFrom(
             eb
-              .selectFrom('lapTimes')
-              .innerJoin('sessions', 'sessions.id', 'lapTimes.sessionId')
+              .selectFrom('raceLaps')
+              .innerJoin('sessions', 'sessions.id', 'raceLaps.sessionId')
               .innerJoin('events', 'events.id', 'sessions.eventId')
-              .innerJoin('entries', 'entries.id', 'lapTimes.entryId')
+              .innerJoin('entries', 'entries.id', 'raceLaps.entryId')
               .innerJoin('drivers', 'drivers.id', 'entries.driverId')
               .whereRef('events.circuitLayoutId', '==', 'circuitLayouts.id')
               .where('sessions.abbreviation', '==', 'R')
-              .where('lapTimes.time', 'is not', null)
+              .where('raceLaps.time', 'is not', null)
               .select([
-                'lapTimes.time as time',
+                'raceLaps.time as time',
                 'drivers.id as driverId',
                 'drivers.name as driverName',
                 'drivers.nationalityCountryId as driverCountry',
@@ -97,7 +97,7 @@ export class CircuitLayoutService
                 getSeasonFromIdColumn('events.id').as('season'),
                 getRoundFromIdColumn('events.id').as('round')
               ])
-              .orderBy('lapTimes.time')
+              .orderBy('raceLaps.time')
               .limit(1)
           ).as('lapRecord')
         )

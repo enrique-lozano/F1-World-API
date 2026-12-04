@@ -126,11 +126,11 @@ export class RaceResultService extends DbService {
         qb.where(
           // Each minimum is calculated once per result (comparing the laps one by one is much slower)
           sql<boolean>`(
-            SELECT MIN(time) FROM lapTimes
-            WHERE lapTimes.sessionId = raceResults.sessionId
-              AND lapTimes.entryId = raceResults.entryId
+            SELECT MIN(time) FROM raceLaps
+            WHERE raceLaps.sessionId = raceResults.sessionId
+              AND raceLaps.entryId = raceResults.entryId
           ) = (
-            SELECT MIN(time) FROM lapTimes AS sessionLaps
+            SELECT MIN(time) FROM raceLaps AS sessionLaps
             WHERE sessionLaps.sessionId = raceResults.sessionId
           )`
         )
