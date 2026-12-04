@@ -102,9 +102,9 @@ describe('Test circuit layouts functionality', () => {
     expect(res.trackRecord?.time).toBeLessThan(res.lapRecord!.time);
   });
 
-  test('A layout from before the lap times has no lap record', async () => {
+  test('A layout whose races have no lap with a time has no lap record', async () => {
     const res = await getUrlResponseForTesting<CircuitLayoutDTO>(
-      '/circuit-layouts/silverstone-1950',
+      '/circuit-layouts/monaco-1950',
       { include: 'lapRecord,trackRecord' }
     );
 

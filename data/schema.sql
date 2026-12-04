@@ -259,6 +259,7 @@ CREATE TABLE IF NOT EXISTS raceLaps
 , time INTEGER CHECK (time > 0) -- milliseconds
 , position INTEGER CHECK (position > 0) -- position of the driver in the race at the end of this lap
 , PRIMARY KEY (entryId, sessionId, lap)
+, CHECK (time IS NOT NULL OR position IS NOT NULL) -- both are optional, but a lap with neither says nothing
 );
 
 -- Table: pitStops

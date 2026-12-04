@@ -136,7 +136,7 @@ describe('Test drivers functionality', () => {
       // Monaco 2012: pole position in qualifying, but started 6th due to a penalty
       poles: 67,
       // Only from 1996, when the lap times are available
-      fastestLaps: 54,
+      fastestLaps: 77,
       points: 1566,
       championships: 7
     });

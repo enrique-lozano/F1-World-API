@@ -9,8 +9,12 @@ import { csvDirectory, dataDirectory, tracksDirectory } from './constants';
  * season, based on which CSV files exist in `data/csv/seasons`. Run it with
  * `npm run docs:coverage` after adding or updating data.
  *
- * It only looks at which files exist, not at their content, so it is instant
- * and does not need the database.
+ * Most columns only look at which files exist. The lap columns also read
+ * `R - Laps.csv` and `R - Results.csv`: the laps expected in a race are the
+ * laps completed by each driver (the `laps` column of the results), so
+ * "Laps" is the share of those laps that we have: a lap with its time and its
+ * position counts as a whole, and a lap with only one of them as half.
+ * It does not need the database.
  */
 
 type Metric = { key: string; label: string; has: (files: string[]) => boolean };
@@ -32,18 +36,36 @@ const metrics: Metric[] = [
     has: (f) => f.some((n) => /^FP\d - Results\.csv$/.test(n))
   },
   {
-    key: 'laps',
-    label: 'Lap times',
-    has: (f) => f.includes('R - Laps.csv')
-  },
-  {
     key: 'pits',
     label: 'Pit stops',
     has: (f) => f.includes('R - Pit stops.csv')
   }
 ];
 
-type Season = { year: number; races: number; counts: Record<string, number> };
+type Season = {
+  year: number;
+  races: number;
+  counts: Record<string, number>;
+  /** Races with at least one lap with a time: the fastest lap, always loaded when we know it */
+  fastestLap: number;
+  /** Sum of the laps completed by every driver of every race */
+  expectedLaps: number;
+  /** Points of the rows of `R - Laps.csv`: 1 for a lap with its time and its position, 0.5 for a lap with only one of them */
+  lapPoints: number;
+};
+
+/** Rows of a CSV file (the files of lap data have no quoted fields) */
+function readRows(file: string): Record<string, string>[] {
+  if (!fs.existsSync(file)) return [];
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').split('\n');
+  const keys = head!.split(',');
+  return lines
+    .filter((l) => l.trim() !== '')
+    .map((l) => {
+      const values = l.split(',');
+      return Object.fromEntries(keys.map((k, i) => [k, values[i] ?? '']));
+    });
+}
 
 function readSeasons(): Season[] {
   const seasonsDir = path.join(csvDirectory, 'seasons');
@@ -56,11 +78,31 @@ function readSeasons(): Season[] {
       const races = fs
         .readdirSync(path.join(seasonsDir, y), { withFileTypes: true })
         .filter((d) => d.isDirectory());
+      const season: Season = {
+        year: Number(y),
+        races: races.length,
+        counts,
+        fastestLap: 0,
+        expectedLaps: 0,
+        lapPoints: 0
+      };
       for (const race of races) {
-        const files = fs.readdirSync(path.join(seasonsDir, y, race.name));
+        const dir = path.join(seasonsDir, y, race.name);
+        const files = fs.readdirSync(dir);
         for (const m of metrics) if (m.has(files)) counts[m.key]++;
+
+        const laps = readRows(path.join(dir, 'R - Laps.csv'));
+        const timed = laps.filter((l) => l['time'] !== '').length;
+        if (timed > 0) season.fastestLap++;
+        for (const l of laps) {
+          season.lapPoints +=
+            ((l['time'] !== '' ? 1 : 0) + (l['position'] !== '' ? 1 : 0)) / 2;
+        }
+        season.expectedLaps += readRows(
+          path.join(dir, 'R - Results.csv')
+        ).reduce((a, r) => a + (Number(r['laps']) || 0), 0);
       }
-      return { year: Number(y), races: races.length, counts };
+      return season;
     });
 }
 
@@ -75,19 +117,58 @@ function cell(n: number, total: number): string {
   return `${icon} ${'▰'.repeat(filled)}${'▱'.repeat(10 - filled)} ${p}%`;
 }
 
+type Column = { label: string; cell: (seasons: Season[]) => string };
+
+const sum = (seasons: Season[], get: (s: Season) => number) =>
+  seasons.reduce((a, s) => a + get(s), 0);
+
+/** The file columns, with the two lap ones in front of the pit stops */
+const columns: Column[] = [
+  ...metrics
+    .filter((m) => m.key !== 'pits')
+    .map((m) => ({
+      label: m.label,
+      cell: (seasons: Season[]) =>
+        cell(
+          sum(seasons, (s) => s.counts[m.key] ?? 0),
+          sum(seasons, (s) => s.races)
+        )
+    })),
+  {
+    label: 'Fastest lap',
+    cell: (seasons) =>
+      cell(
+        sum(seasons, (s) => s.fastestLap),
+        sum(seasons, (s) => s.races)
+      )
+  },
+  {
+    label: 'Laps',
+    cell: (seasons) =>
+      cell(
+        sum(seasons, (s) => s.lapPoints),
+        sum(seasons, (s) => s.expectedLaps)
+      )
+  },
+  ...metrics
+    .filter((m) => m.key === 'pits')
+    .map((m) => ({
+      label: m.label,
+      cell: (seasons: Season[]) =>
+        cell(
+          sum(seasons, (s) => s.counts[m.key] ?? 0),
+          sum(seasons, (s) => s.races)
+        )
+    }))
+];
+
 function row(label: string, seasons: Season[]): string {
-  const races = seasons.reduce((a, s) => a + s.races, 0);
-  const cells = metrics.map((m) =>
-    cell(
-      seasons.reduce((a, s) => a + (s.counts[m.key] ?? 0), 0),
-      races
-    )
-  );
-  return `| ${label} | ${races} | ${cells.join(' | ')} |`;
+  const races = sum(seasons, (s) => s.races);
+  return `| ${label} | ${races} | ${columns.map((c) => c.cell(seasons)).join(' | ')} |`;
 }
 
 const header = (first: string) =>
-  `| ${first} | Races | ${metrics.map((m) => m.label).join(' | ')} |\n|${'---|'.repeat(metrics.length + 2)}`;
+  `| ${first} | Races | ${columns.map((c) => c.label).join(' | ')} |\n|${'---|'.repeat(columns.length + 2)}`;
 
 type LayoutCoverage = {
   id: string;
@@ -200,6 +281,9 @@ function build(seasons: Season[], layouts: LayoutCoverage[]): string {
     'A low value does not always mean missing data: some sessions did not exist',
     'in the past (e.g. there was no practice timing in the 50s) and lap times and pit stops',
     'were not recorded until much later.',
+    '',
+    'The lap columns work differently. **Fastest lap** is the share of races with at least one lap with a time: it is the one we load for every race, and the rest of the laps are optional.',
+    '**Laps** is the share of the laps completed by all the drivers (the `laps` of the race results) that have a row in `R - Laps.csv`. The time and the position of a lap are optional, but at least one is required: a lap with both counts as a whole, and a lap with only one of them as half.',
     '',
     '🟢 complete (≥95%) · 🟡 mostly (≥50%) · 🟠 partial · ⚪ none',
     '',
