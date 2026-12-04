@@ -14,5 +14,6 @@ RaceDex would not exist without the work of the people and projects behind these
 - [Formula One History](https://www.formulaonehistory.com/): historical entries and results.
 - [StatsF1](https://www.statsf1.com/): historical statistics, used for cross-checking.
 - [Old Racing Cars](https://www.oldracingcars.com/): chassis and entries of the early years.
+- [Formula 1 Wiki (Fandom)](https://f1.fandom.com/) (CC BY-SA): driver pages with entrants, non-starters and non-qualifiers, used for cross-checking entries that never raced.
 
 Race results and lap times are facts, and we claim no ownership over them. See the [data license](../DATA_LICENSE.md) for the terms of use, and open an issue if you are a rights holder and think something here should be attributed or removed.
