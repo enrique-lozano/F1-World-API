@@ -22,3 +22,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1952-ROS-12,20,DNF,,20,,2,0,1,1,0,,accident
 1952-DET-50,21,DNF,,21,,1,0,1,1,0,,magneto
 1952-TRI-14,22,DNS,,22,,,0,1,1,0,,engine
+1952-FAN,23,WD,,,,,0,1,1,,,
+1952-GON-36,24,WD,,,,,0,1,1,,,
