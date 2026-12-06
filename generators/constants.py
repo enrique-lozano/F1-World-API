@@ -4,7 +4,6 @@ import os
 OUTPUT_PATH = "generated"
 
 API_PATH = "http://localhost:3200/api"
-DB_PATH = "./../data/db/racedex.db"
 
-# This is useful improve the search of driver entrants (if neccesaty)
+# Season being updated. Also used to search the entries of the drivers
 SEASON = 2023

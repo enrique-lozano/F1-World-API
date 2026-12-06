@@ -34,7 +34,7 @@ if not os.path.exists(OUTPUT_PATH):
 #
 # Now you should create a dictionary of the columns that your CSV will have. The keys will be the column names and the values of the dict the function that will be applied to our HTML pandas dataframe.
 #
-# You have some examples in the `columns_mapping_examples` directory. You can copy one of the dictionaries from this folder and start to try! You have also several function helpers in the file `functions.py`, to help you parsing the table
+# The keys are the columns of `R - Results.csv` (see any race folder in `data/csv/seasons`). The `x[...]` names below are the column headers of the scraped table (here, the Spanish version of the official page), so rename them to match your source. The helpers in `functions.py` help to parse the values.
 #
 
 # %%
@@ -56,6 +56,7 @@ columns_dict: ColumnDict = {
     "points": lambda x, y: convert_none_values(to_number_with_sums(x["Puntos"])),
     "pointsGained": lambda x, y: to_number_with_sums(x["Puntos"]),
     "pointsCountForWDC": 1,
+    "pointsCountForWCC": 1,
     "retirementReasonId": lambda x, y: retirement_reason_id(str(x["Tiempo/Retirado"]))
     if str(x["Pos."]).lower() in ["ret"]
     else "",
