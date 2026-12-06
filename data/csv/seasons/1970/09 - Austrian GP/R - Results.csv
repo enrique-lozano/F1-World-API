@@ -23,3 +23,4 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1970-STE-1-a,22,DNF,,4,,7,0,1,1,0,,fuel-pipe
 1970-MIL-7-b,23,DNF,,10,,4,0,1,1,0,,brakes
 1970-CEV-2,24,DNF,,9,,0,0,1,1,0,,engine
+1970-HIL-9-b,25,DNQ,,,,,0,1,1,,,
