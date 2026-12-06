@@ -7421,3 +7421,14 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 2017-CEL,celis,34,2017-force-india,Sahara Force India F1 Team,force-india-vjm10,mercedes-m08-eq-power,,pirelli,1
 1964-RUS,giacomo-russo,36,1964-rrc-walker-racing-team,RRC Walker Racing Team,brabham-bt11,brm-p56-v8-1-5,,dunlop,0
 1978-FRA,franchi,18,1978-team-surtees,Beta Team Surtees,surtees-ts20,cosworth-dfv,ford,goodyear,0
+1950-HAM-7,duncan-hamilton,7,1950-duncan-hamilton,Privé,maserati-4cl,maserati-4clt-l4-c-1-5,,dunlop,0
+1951-BRA-36,branca,36,1951-antonio-branca,Privé,maserati-4clt-48,maserati-4clt-l4-c-1-5,,pirelli,0
+1951-BIR-34,bhanudej,34,1951-prince-bira,Ecurie Siam,maserati-4clt-48,maserati-4clt-l4-c-1-5,,pirelli,0
+1950-MAY,mays,26,1950-raymond-mays,Raymond Mays,era-d,era-l6-c-1-5,,dunlop,0
+1950-BRA-14,bracco,14,1950-scuderia-ferrari,Scuderia Ferrari,ferrari-125,ferrari-125-v12-c-1-5,,pirelli,0
+1950-PLA,plate,34,1950-enrico-plate,Enrico Platé,talbot-lago-t26c,talbot-lago-23cv,,dunlop,0
+1950-BOR,bordoni,66,1950-enrico-plate,Enrico Platé,talbot-lago-t26c,talbot-lago-23cv,,dunlop,0
+1951-ROC,rochat,46,1951-francis-rochat,Francis Rochat,simca-gordini-t11,gordini-1500,,englebert,0
+1951-LUN,lundgren,96,1951-erik-lundgren,Erik Lundgren,el-special,ford-v8,,dunlop,0
+1951-MAR-10,marzotto,10,1951-scuderia-ferrari,Scuderia Ferrari,ferrari-375,ferrari-375,,pirelli,0
+1958-DEO,de-oliveira,34,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0

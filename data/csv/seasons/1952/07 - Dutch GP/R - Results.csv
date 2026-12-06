@@ -18,3 +18,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1952-BEH-8,16,DNF,,6,,10,0,1,1,0,,electrical
 1952-FLI-20,17,DNF,,15,,7,0,1,1,0,,differential
 1952-BIA-18,18,DNF,,12,,4,0,1,1,0,,axle
+1952-CLA-14,19,WD,,,,,0,1,1,,,
+1952-CAN-18,20,WD,,,,,0,1,1,,,
+1952-ROS-24,21,WD,,,,,0,1,1,,,

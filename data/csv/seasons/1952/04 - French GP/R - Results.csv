@@ -22,4 +22,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1952-SCH-18,19,DNF,,11,,7,0,1,1,0,,gearbox
 1952-CAR-40,20,DNF,,19,,2,0,1,1,0,,engine
 1952-FIS-34,21,DNS,,,,,0,1,1,0,,engine
-1952-LAN-30,22,DNA,,,,,0,1,1,,,
+1952-LAN-30,22,WD,,,,,0,1,1,,,
+1952-VIL-12,23,WD,,,,,0,1,1,,,injury
+1952-CAN-28,24,WD,,,,,0,1,1,,,

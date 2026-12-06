@@ -22,5 +22,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1951-CHI-85,21,DNF,,13,,3,0,1,1,0,,ignition
 1951-DEG-79,22,DNF,,16,,2,0,1,1,0,,engine
 1951-MUR-89,23,DNS,,,,,0,1,1,,,
-1951-LAN-97,24,DNA,,,,,0,1,1,,,
-1951-BIR-95,25,DNA,,,,,0,1,1,,,
+1951-LUN,24,WD,,,,,0,1,1,,,
+1951-LAN-97,25,WD,,,,,0,1,1,,,
+1951-BIR-95,26,WD,,,,,0,1,1,,,

@@ -77,9 +77,9 @@ Every driver entered for a race has a row in its `R - Results.csv`, also the one
 | `DNQ`  | Did not qualify                                                                             |
 | `DNPQ` | Did not pre-qualify                                                                         |
 | `EX`   | Excluded                                                                                    |
-| `DNP`  | Did not practice                                                                            |
+| `DNP`  | Did not practice: was at the event but did not take part in any session                     |
 | `WD`   | Withdrawn by the team or the driver before the race, also after practice or qualifying      |
-| `DNA`  | Did not arrive                                                                              |
+| `DNA`  | Did not arrive: was entered but never reached the event                                     |
 
 They go after the drivers that took the start, in that order, and the non-qualifiers by their qualifying time. A test driver (third, reserve or Friday driver) has `testDriver` = 1 in his entry and no race row: the API gives him `TD` in those GPs.
 
