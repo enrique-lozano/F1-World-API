@@ -137,7 +137,7 @@ export class RaceResultService extends DbService {
       )
       .$if(obj.hasStarted === true, (qb) =>
         qb.where(
-          sql<boolean>`COALESCE(raceResults.positionText GLOB '[1-9]*', 0) = 1 OR COALESCE(resultStatuses.started, 0) = 1`
+          sql<boolean>`(COALESCE(raceResults.positionText GLOB '[1-9]*', 0) = 1 OR COALESCE(resultStatuses.started, 0) = 1)`
         )
       );
   }
