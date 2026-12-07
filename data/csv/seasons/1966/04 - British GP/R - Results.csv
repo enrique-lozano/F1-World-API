@@ -19,4 +19,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1966-SPE-17,18,DNF,,9,,15,0,1,1,0,,oil-leak
 1966-GUR-16,19,DNF,,3,,9,0,1,1,0,,engine
 1966-TAY-23,20,DNF,,18,,0,0,1,1,0,,engine
-1966-AMO-15,21,DNA,,,,,0,1,1,,,
+1966-BAN-8,21,WD,,,,,0,1,1,,,
+1966-PAR-9,22,WD,,,,,0,1,1,,,
+1966-AMO-15,23,DNA,,,,,0,1,1,,,
