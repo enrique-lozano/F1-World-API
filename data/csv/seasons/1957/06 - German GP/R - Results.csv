@@ -23,3 +23,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1957-ENG,22,DNF,,23,,4,0,1,1,0,,distributor
 1957-GIB,23,DNF,,24,,3,0,1,1,0,,steering
 1957-GOU-19,24,DNF,,19,,1,0,1,1,0,,axle
+1957-FLO-14,25,WD,,,,,0,1,1,,,
+1957-MEN-5,26,WD,,,,,0,1,1,,,
+1957-TRI-9,27,WD,,,,,0,1,1,,,

@@ -19,3 +19,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1964-REV-29,18,DSQ,,10,,27,0,1,1,0,,push-start
 1964-MAG-7,19,DNS,,,,,0,1,1,,,engine
 1964-AND-18,20,DNS,,,,,0,1,1,,,ignition
+1964-BUC-19,21,WD,,,,,0,1,1,,,
+1964-HAI-26,22,WD,,,,,0,1,1,,,
+1964-TRI-8,23,WD,,,,,0,1,1,,,

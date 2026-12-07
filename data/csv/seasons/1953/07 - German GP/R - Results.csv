@@ -37,4 +37,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1953-LOO,34,DNF,,31,,0,0,1,1,0,,fuel-pump
 1953-GLO,35,DNS,,,,,0,1,1,,,engine
 1953-GON-6,36,DNP,,,,,0,1,1,,,
-1953-KLE,37,DNA,,,,,0,1,1,,,
+1953-LAN-27,37,WD,,,,,0,1,1,,,
+1953-LAN-33,38,WD,,,,,0,1,1,,,
+1953-KLE,39,DNA,,,,,0,1,1,,,
