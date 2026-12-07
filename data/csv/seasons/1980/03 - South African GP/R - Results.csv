@@ -25,5 +25,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1980-DEA,24,DNF,,14,,1,0,1,1,0,,spun-off
 1980-PRO-a,25,DNS,,,,,0,1,1,,,accident
 1980-SUR-9-b,26,DNS,,,,,0,1,1,,,accident
-1980-KEN-a,27,DNQ,,,,,0,1,1,,,
-1980-LAM-9-a,28,DNQ,,,,,0,1,1,,,
+1980-SUR-10,27,DNS,,,,,0,1,1,,,
+1980-KEN-a,28,DNQ,,,,,0,1,1,,,
+1980-LAM-9-a,29,DNQ,,,,,0,1,1,,,

@@ -19,3 +19,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1970-SOL-22,18,DNS,,,,,0,1,1,,,
 1970-MOS-16,19,DNP,,,,,0,1,1,,,
 1970-LOV-24,20,DNA,,,,,0,1,1,,,
+1970-DEA-6,21,DNA,,,,,0,1,1,,,
+1970-GET-5,22,DNA,,,,,0,1,1,,,
+1970-MCL-4,23,DNA,,,,,0,1,1,,,

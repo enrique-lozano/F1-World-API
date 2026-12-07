@@ -21,3 +21,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1971-STO-25,20,DNF,,19,,9,0,1,1,0,,fuel-pressure
 1971-HIL-7,21,DNF,,15,,5,0,1,1,0,,steering
 1971-SIF-15,22,DNF,,10,,5,0,1,1,0,,gearbox
+1971-BEL-26,23,WD,,,,,0,1,1,,,
+1971-BEU-22,24,WD,,,,,0,1,1,,,
