@@ -700,6 +700,82 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CircuitWinnerDriver": {
+				"description": "A driver of the winners table of a circuit",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CircuitWinnerDTO": {
+				"description": "Who won and who got the pole in a race held in a circuit",
+				"properties": {
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"round": {
+						"type": "number",
+						"format": "double"
+					},
+					"eventName": {
+						"type": "string",
+						"description": "Name of the event, e.g. `2023 Italian Grand Prix`"
+					},
+					"winner": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CircuitWinnerDriver"
+							},
+							{
+								"properties": {
+									"teamName": {
+										"type": "string"
+									},
+									"teamId": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"teamName",
+									"teamId"
+								],
+								"type": "object"
+							}
+						],
+						"nullable": true,
+						"description": "`null` if the race has no classified winner"
+					},
+					"pole": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CircuitWinnerDriver"
+							}
+						],
+						"nullable": true,
+						"description": "`null` if the pole sitter is not known"
+					}
+				},
+				"required": [
+					"season",
+					"round",
+					"eventName",
+					"winner",
+					"pole"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CircuitLayoutRecordDTO": {
 				"description": "The fastest lap of a layout",
 				"properties": {
@@ -5143,6 +5219,52 @@
 							"type": "integer",
 							"minimum": 1,
 							"maximum": 10
+						}
+					}
+				]
+			}
+		},
+		"/circuits/{id}/winners": {
+			"get": {
+				"operationId": "CircuitController_getWinners",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/CircuitWinnerDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the winner and the pole sitter of every race held in a circuit, whatever the layout, from the oldest to the newest",
+				"tags": [
+					"Circuits"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the circuit",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]

@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { PaginatedItems } from '../../models/pagination';
-import { CircuitDTO, CircuitRecordsDTO, SessionDTO } from '../../models/dto';
+import {
+  CircuitDTO,
+  CircuitRecordsDTO,
+  CircuitWinnerDTO,
+  SessionDTO
+} from '../../models/dto';
 import {
   getUrlForTesting,
   getUrlResponseForTesting
@@ -138,6 +143,25 @@ describe('Test circuits functionality', () => {
 
     expect(byConstructor.wins[0].id).toBeDefined();
     expect(byEntrant.wins[0].id).toBeDefined();
+  });
+
+  test('The winners of a circuit list the winner and the pole of each race', async () => {
+    const res = await getUrlResponseForTesting<CircuitWinnerDTO[]>(
+      '/circuits/adelaide/winners'
+    );
+
+    expect(res).toHaveLength(11);
+    expect(res[0]).toMatchObject({
+      season: 1985,
+      winner: { id: 'keke-rosberg' }
+    });
+    expect(res.every((x) => x.pole != null)).toBe(true);
+  });
+
+  test('The winners of a circuit that does not exist return 404', async () => {
+    const res = await getUrlForTesting('/circuits/nowhere/winners');
+
+    expect(res.status).toBe(404);
   });
 
   test('The records of a circuit that does not exist return 404', async () => {

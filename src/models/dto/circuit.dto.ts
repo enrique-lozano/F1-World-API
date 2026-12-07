@@ -47,6 +47,24 @@ export interface CircuitRecordHolder {
   count: number;
 }
 
+/** A driver of the winners table of a circuit */
+export interface CircuitWinnerDriver {
+  id: string;
+  name: string;
+}
+
+/** Who won and who got the pole in a race held in a circuit */
+export interface CircuitWinnerDTO {
+  season: number;
+  round: number;
+  /** Name of the event, e.g. `2023 Italian Grand Prix` */
+  eventName: string;
+  /** `null` if the race has no classified winner */
+  winner: (CircuitWinnerDriver & { teamId: string; teamName: string }) | null;
+  /** `null` if the pole sitter is not known */
+  pole: CircuitWinnerDriver | null;
+}
+
 /** The entities that have most wins, poles, podiums, fastest laps and points in a circuit, from best to worst */
 export type CircuitRecordsDTO = Record<
   CircuitRecordStat,

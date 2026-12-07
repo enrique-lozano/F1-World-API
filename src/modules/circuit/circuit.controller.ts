@@ -2,7 +2,11 @@ import { Get, Path, Queries, Response, Route, Tags } from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
 import { IncludeQueryParam } from '../../models/include-filter';
 import { CommonQueryParams } from '../../models/query-params';
-import { CircuitDTO, CircuitRecordsDTO } from '../../models/dto';
+import {
+  CircuitDTO,
+  CircuitRecordsDTO,
+  CircuitWinnerDTO
+} from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
 import { CircuitRecordEntity, CircuitService } from './circuit.service';
 
@@ -65,5 +69,15 @@ export class CircuitController extends CommonController {
     @Queries() query: CircuitRecordsQueryParams
   ): Promise<CircuitRecordsDTO> {
     return this.tryKyselyExecution(new CircuitService().getRecords(id, query));
+  }
+
+  /** Get the winner and the pole sitter of every race held in a circuit, whatever the layout, from the oldest to the newest
+   *
+   * @param id The ID of the circuit
+   * */
+  @Get('/{id}/winners')
+  @Response<JsonApiError>('4XX', 'Client error')
+  getWinners(@Path() id: string): Promise<CircuitWinnerDTO[]> {
+    return this.tryKyselyExecution(new CircuitService().getWinners(id));
   }
 }

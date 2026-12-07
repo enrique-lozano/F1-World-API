@@ -11,7 +11,8 @@ import {
   CircuitDTO,
   CircuitLayoutGeometry,
   CircuitRecordHolder,
-  CircuitRecordsDTO
+  CircuitRecordsDTO,
+  CircuitWinnerDTO
 } from '../../models/dto';
 import { DbService } from '../../services/db.service';
 import { CountryService } from '../countries/countries.service';
@@ -46,7 +47,8 @@ export type CircuitRecordEntity = keyof typeof recordEntities;
 
 export class CircuitService
   extends DbService
-  implements Pick<CircuitController, 'get' | 'getById' | 'getRecords'>
+  implements
+    Pick<CircuitController, 'get' | 'getById' | 'getRecords' | 'getWinners'>
 {
   /** First (`min`) or last (`max`) season of the events held in the circuit, `NULL` if there are none */
   private static seasonExpression(fn: 'min' | 'max') {
@@ -273,5 +275,65 @@ export class CircuitService
         resultStat('points', `TOTAL(raceResults.points)`)
       ])
     ) as CircuitRecordsDTO;
+  }
+
+  /** The winner (with his team) and the pole sitter of every race of the circuit */
+  async getWinners(id: string): Promise<CircuitWinnerDTO[]> {
+    await this.getById(id);
+
+    const { rows } = await sql<{
+      season: number;
+      round: number;
+      eventName: string;
+      winnerId: string | null;
+      winnerName: string | null;
+      teamId: string | null;
+      teamName: string | null;
+      poleId: string | null;
+      poleName: string | null;
+    }>`
+      SELECT CAST(SUBSTR(events.id, 1, 4) AS INT) AS season,
+        CAST(SUBSTR(events.id, 6) AS INT) AS round,
+        events.name AS eventName,
+        (SELECT d.id FROM raceResults r JOIN entries e ON e.id = r.entryId
+          JOIN drivers d ON d.id = e.driverId
+          WHERE r.sessionId = sessions.id AND r.positionText = '1' LIMIT 1) AS winnerId,
+        (SELECT d.name FROM raceResults r JOIN entries e ON e.id = r.entryId
+          JOIN drivers d ON d.id = e.driverId
+          WHERE r.sessionId = sessions.id AND r.positionText = '1' LIMIT 1) AS winnerName,
+        (SELECT es.entrantId FROM raceResults r JOIN entries e ON e.id = r.entryId
+          JOIN entrantSeasons es ON es.id = e.entrantSeasonId
+          WHERE r.sessionId = sessions.id AND r.positionText = '1' LIMIT 1) AS teamId,
+        (SELECT en.name FROM raceResults r JOIN entries e ON e.id = r.entryId
+          JOIN entrantSeasons es ON es.id = e.entrantSeasonId
+          JOIN entrants en ON en.id = es.entrantId
+          WHERE r.sessionId = sessions.id AND r.positionText = '1' LIMIT 1) AS teamName,
+        (SELECT d.id FROM raceResults r JOIN entries e ON e.id = r.entryId
+          JOIN drivers d ON d.id = e.driverId
+          WHERE r.sessionId = sessions.id AND r.gridPosition = 1 LIMIT 1) AS poleId,
+        (SELECT d.name FROM raceResults r JOIN entries e ON e.id = r.entryId
+          JOIN drivers d ON d.id = e.driverId
+          WHERE r.sessionId = sessions.id AND r.gridPosition = 1 LIMIT 1) AS poleName
+      FROM sessions
+      JOIN events ON events.id = sessions.eventId
+      JOIN circuitLayouts ON circuitLayouts.id = events.circuitLayoutId
+      WHERE circuitLayouts.circuitId = ${id} AND sessions.abbreviation = 'R'
+      ORDER BY events.id`.execute(this.db);
+
+    return rows.map((x) => ({
+      season: x.season,
+      round: x.round,
+      eventName: x.eventName,
+      winner:
+        x.winnerId == null
+          ? null
+          : {
+              id: x.winnerId,
+              name: x.winnerName!,
+              teamId: x.teamId!,
+              teamName: x.teamName!
+            },
+      pole: x.poleId == null ? null : { id: x.poleId, name: x.poleName! }
+    }));
   }
 }
