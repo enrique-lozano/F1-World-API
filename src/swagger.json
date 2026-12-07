@@ -503,6 +503,16 @@
 						"format": "double",
 						"description": "Number of layouts (configurations) that the circuit has had"
 					},
+					"poleRaces": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of races held in the circuit whose pole sitter is known. Only returned if it is asked for in `include` (`include=poleRaces`)"
+					},
+					"poleWins": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of those races that the pole sitter won. Only returned if it is asked for in `include` (`include=poleWins`)"
+					},
 					"geometry": {
 						"allOf": [
 							{
@@ -530,6 +540,8 @@
 					"lastSeason",
 					"races",
 					"layouts",
+					"poleRaces",
+					"poleWins",
 					"geometry"
 				],
 				"type": "object",
@@ -3995,6 +4007,343 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"RecordsEntityDTO": {
+				"description": "A driver or constructor in an all-time ranking",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string",
+						"description": "Name to display (`name` of the driver or constructor)"
+					},
+					"countryId": {
+						"type": "string",
+						"description": "Country (alpha-2 code) of the nationality of the driver, or of origin of the constructor"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"countryId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LeaderboardEntryDTO": {
+				"description": "Career totals of a driver or a constructor, as in `/drivers/{driverId}/stats` and `/constructors/{constructorId}/stats` (see `CareerStats`), plus the best win streak",
+				"properties": {
+					"rank": {
+						"type": "number",
+						"format": "double",
+						"description": "Position in the ranking of the sorted column, among all the drivers/constructors (not only the ones that match the `name` filter). Ties share the position"
+					},
+					"entity": {
+						"$ref": "#/components/schemas/RecordsEntityDTO",
+						"description": "The driver or the constructor"
+					},
+					"races": {
+						"type": "number",
+						"format": "double"
+					},
+					"starts": {
+						"type": "number",
+						"format": "double"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double"
+					},
+					"podiums": {
+						"type": "number",
+						"format": "double"
+					},
+					"poles": {
+						"type": "number",
+						"format": "double"
+					},
+					"fastestLaps": {
+						"type": "number",
+						"format": "double"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"championships": {
+						"type": "number",
+						"format": "double"
+					},
+					"winStreak": {
+						"type": "number",
+						"format": "double",
+						"description": "Most consecutive races won (by a driver, or by any car of a constructor)"
+					}
+				},
+				"required": [
+					"rank",
+					"entity",
+					"races",
+					"starts",
+					"wins",
+					"podiums",
+					"poles",
+					"fastestLaps",
+					"points",
+					"championships",
+					"winStreak"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LeaderboardQueryParams": {
+				"properties": {
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
+					},
+					"pageNo": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Page to retrieve, starting at 0",
+						"default": 0,
+						"minimum": 0
+					},
+					"pageSize": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Size of the page to retrieve",
+						"default": 10,
+						"minimum": 1
+					},
+					"name": {
+						"type": "string",
+						"description": "If specified, returns only the entries whose name contains this value"
+					},
+					"countryId": {
+						"type": "string",
+						"description": "If specified, returns only the drivers of this nationality or the constructors of this country (alpha-2 code, e.g. `GB`)"
+					},
+					"sort": {
+						"type": "string",
+						"description": "Comma-separated list of columns to sort by, with an optional `-` prefix for the descending order: `name`, `races`, `starts`, `wins`, `podiums`, `poles`, `fastestLaps`, `points`, `championships` and `winStreak`. The ranking (`rank`) follows the first one",
+						"example": "-podiums",
+						"default": "-wins"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"RecordKey": {
+				"type": "string",
+				"enum": [
+					"youngestWinner",
+					"oldestWinner",
+					"longestWinStreak",
+					"longestPodiumStreak",
+					"longestPointsStreak",
+					"biggestWinningMargin",
+					"mostWinsInSeason",
+					"mostPolesInSeason"
+				],
+				"description": "The record book keys, each of them with its `unit`"
+			},
+			"RecordUnit": {
+				"type": "string",
+				"enum": [
+					"days",
+					"races",
+					"milliseconds",
+					"wins",
+					"poles"
+				]
+			},
+			"RecordRaceDTO": {
+				"description": "The race of a record (or the last one of a streak)",
+				"properties": {
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"round": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Round of the race. `null` in the records of a whole season"
+					},
+					"eventName": {
+						"type": "string",
+						"nullable": true,
+						"description": "Name of the event (e.g. `Hungarian Grand Prix`). `null` in the records of a whole season"
+					},
+					"from": {
+						"properties": {
+							"round": {
+								"type": "number",
+								"format": "double"
+							},
+							"season": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"required": [
+							"round",
+							"season"
+						],
+						"type": "object",
+						"description": "In the streaks, the first race of the streak"
+					}
+				},
+				"required": [
+					"season",
+					"round",
+					"eventName"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"RecordEntryDTO": {
+				"properties": {
+					"driver": {
+						"$ref": "#/components/schemas/RecordsEntityDTO",
+						"description": "The driver that holds this place of the record"
+					},
+					"value": {
+						"type": "number",
+						"format": "double",
+						"description": "The value of the record, in the `unit` of the record"
+					},
+					"race": {
+						"$ref": "#/components/schemas/RecordRaceDTO"
+					}
+				},
+				"required": [
+					"driver",
+					"value",
+					"race"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"RecordDTO": {
+				"properties": {
+					"key": {
+						"$ref": "#/components/schemas/RecordKey"
+					},
+					"unit": {
+						"$ref": "#/components/schemas/RecordUnit"
+					},
+					"entries": {
+						"items": {
+							"$ref": "#/components/schemas/RecordEntryDTO"
+						},
+						"type": "array",
+						"description": "The best entries of the record, the first one is the record holder. A driver appears at most once"
+					}
+				},
+				"required": [
+					"key",
+					"unit",
+					"entries"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TrendPeriodDTO": {
+				"description": "Statistics of the main races of a season or a decade",
+				"properties": {
+					"period": {
+						"type": "number",
+						"format": "double",
+						"description": "The season (`2021`) or the first year of the decade (`2020`)"
+					},
+					"races": {
+						"type": "number",
+						"format": "double"
+					},
+					"distinctWinners": {
+						"type": "number",
+						"format": "double",
+						"description": "Distinct drivers that won at least one race"
+					},
+					"distinctWinningConstructors": {
+						"type": "number",
+						"format": "double",
+						"description": "Distinct constructors that won at least one race"
+					},
+					"starts": {
+						"type": "number",
+						"format": "double",
+						"description": "Cars that took the start"
+					},
+					"retirements": {
+						"type": "number",
+						"format": "double",
+						"description": "Cars that took the start and retired (`DNF`) or were not classified (`NC`)"
+					},
+					"retirementRate": {
+						"type": "number",
+						"format": "double",
+						"description": "`retirements` / `starts`, between 0 and 1"
+					},
+					"avgPositionChange": {
+						"type": "number",
+						"format": "double",
+						"description": "Average of the positions between the grid and the finish (absolute value) of the classified cars that started from the grid"
+					}
+				},
+				"required": [
+					"period",
+					"races",
+					"distinctWinners",
+					"distinctWinningConstructors",
+					"starts",
+					"retirements",
+					"retirementRate",
+					"avgPositionChange"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TrendGroupBy": {
+				"type": "string",
+				"enum": [
+					"season",
+					"decade"
+				],
+				"description": "Grouping of the trends: each season, or each decade (`1950`, `1960`...)"
+			},
+			"TrendNationalityWinsDTO": {
+				"properties": {
+					"period": {
+						"type": "number",
+						"format": "double",
+						"description": "The season or the first year of the decade"
+					},
+					"countryId": {
+						"type": "string",
+						"description": "Country (alpha-2 code) of the nationality of the driver"
+					},
+					"countryName": {
+						"type": "string",
+						"description": "Translated name of the country"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"period",
+					"countryId",
+					"countryName",
+					"wins"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"RaceNeutralisationKind": {
 				"description": "What happened to the pace of the race",
 				"enum": [
@@ -4180,6 +4529,135 @@
 						"description": "If specified, returns only the neutralisations of this kind"
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"OnThisDayRace": {
+				"properties": {
+					"season": {
+						"type": "number",
+						"format": "double",
+						"description": "Season of the race"
+					},
+					"round": {
+						"type": "number",
+						"format": "double",
+						"description": "Round of the race in its season"
+					},
+					"name": {
+						"type": "string",
+						"description": "Name of the event, e.g. `Monaco Grand Prix`"
+					},
+					"year": {
+						"type": "number",
+						"format": "double",
+						"description": "Year in which the race was held"
+					},
+					"grandPrixId": {
+						"type": "string"
+					},
+					"countryCode": {
+						"type": "string",
+						"nullable": true,
+						"description": "Alpha-2 code of the country of the grand prix. `null` if it has none (the Europe GP)"
+					},
+					"winner": {
+						"properties": {
+							"countryCode": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"id": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"countryCode",
+							"name",
+							"id"
+						],
+						"type": "object",
+						"nullable": true,
+						"description": "The driver that won the race. `null` if there is no result"
+					}
+				},
+				"required": [
+					"season",
+					"round",
+					"name",
+					"year",
+					"grandPrixId",
+					"countryCode",
+					"winner"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"OnThisDayBirth": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"year": {
+						"type": "number",
+						"format": "double",
+						"description": "Year of birth"
+					},
+					"countryCode": {
+						"type": "string",
+						"description": "Alpha-2 code of the nationality of the driver"
+					},
+					"deceased": {
+						"type": "boolean",
+						"description": "Whether the driver has died"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"year",
+					"countryCode",
+					"deceased"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"OnThisDayDTO": {
+				"properties": {
+					"month": {
+						"type": "number",
+						"format": "double"
+					},
+					"day": {
+						"type": "number",
+						"format": "double"
+					},
+					"races": {
+						"items": {
+							"$ref": "#/components/schemas/OnThisDayRace"
+						},
+						"type": "array",
+						"description": "Races held on this day of the year, most recent first"
+					},
+					"births": {
+						"items": {
+							"$ref": "#/components/schemas/OnThisDayBirth"
+						},
+						"type": "array",
+						"description": "Drivers born on this day of the year, youngest first"
+					}
+				},
+				"required": [
+					"month",
+					"day",
+					"races",
+					"births"
+				],
 				"type": "object",
 				"additionalProperties": false
 			}
@@ -9435,6 +9913,334 @@
 				"parameters": []
 			}
 		},
+		"/records/leaderboards/drivers": {
+			"get": {
+				"operationId": "RecordsController_getDriversLeaderboard",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/PageMetadata"
+										},
+										{
+											"properties": {
+												"data": {
+													"items": {
+														"$ref": "#/components/schemas/LeaderboardEntryDTO"
+													},
+													"type": "array"
+												}
+											},
+											"required": [
+												"data"
+											],
+											"type": "object"
+										}
+									]
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "All-time ranking of the drivers, with the same career totals as `/drivers/{driverId}/stats` (only main races, see there the definition of every column) and their longest win streak. Sorted by wins by default",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"in": "query",
+						"name": "locale",
+						"required": false,
+						"schema": {
+							"default": "en",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Page to retrieve, starting at 0",
+						"in": "query",
+						"name": "pageNo",
+						"required": false,
+						"schema": {
+							"default": 0,
+							"format": "int32",
+							"type": "integer",
+							"minimum": 0
+						}
+					},
+					{
+						"description": "Size of the page to retrieve",
+						"in": "query",
+						"name": "pageSize",
+						"required": false,
+						"schema": {
+							"default": 10,
+							"format": "int32",
+							"type": "integer",
+							"minimum": 1
+						}
+					},
+					{
+						"description": "If specified, returns only the entries whose name contains this value",
+						"in": "query",
+						"name": "name",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, returns only the drivers of this nationality or the constructors of this country (alpha-2 code, e.g. `GB`)",
+						"in": "query",
+						"name": "countryId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Comma-separated list of columns to sort by, with an optional `-` prefix for the descending order: `name`, `races`, `starts`, `wins`, `podiums`, `poles`, `fastestLaps`, `points`, `championships` and `winStreak`. The ranking (`rank`) follows the first one",
+						"in": "query",
+						"name": "sort",
+						"required": false,
+						"schema": {
+							"default": "-wins",
+							"type": "string"
+						},
+						"example": "-podiums"
+					}
+				]
+			}
+		},
+		"/records/leaderboards/constructors": {
+			"get": {
+				"operationId": "RecordsController_getConstructorsLeaderboard",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/PageMetadata"
+										},
+										{
+											"properties": {
+												"data": {
+													"items": {
+														"$ref": "#/components/schemas/LeaderboardEntryDTO"
+													},
+													"type": "array"
+												}
+											},
+											"required": [
+												"data"
+											],
+											"type": "object"
+										}
+									]
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "All-time ranking of the constructors (the designers of the chassis), with the same career totals as `/constructors/{constructorId}/stats` and their longest win streak. Sorted by wins by default",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"in": "query",
+						"name": "locale",
+						"required": false,
+						"schema": {
+							"default": "en",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Page to retrieve, starting at 0",
+						"in": "query",
+						"name": "pageNo",
+						"required": false,
+						"schema": {
+							"default": 0,
+							"format": "int32",
+							"type": "integer",
+							"minimum": 0
+						}
+					},
+					{
+						"description": "Size of the page to retrieve",
+						"in": "query",
+						"name": "pageSize",
+						"required": false,
+						"schema": {
+							"default": 10,
+							"format": "int32",
+							"type": "integer",
+							"minimum": 1
+						}
+					},
+					{
+						"description": "If specified, returns only the entries whose name contains this value",
+						"in": "query",
+						"name": "name",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, returns only the drivers of this nationality or the constructors of this country (alpha-2 code, e.g. `GB`)",
+						"in": "query",
+						"name": "countryId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Comma-separated list of columns to sort by, with an optional `-` prefix for the descending order: `name`, `races`, `starts`, `wins`, `podiums`, `poles`, `fastestLaps`, `points`, `championships` and `winStreak`. The ranking (`rank`) follows the first one",
+						"in": "query",
+						"name": "sort",
+						"required": false,
+						"schema": {
+							"default": "-wins",
+							"type": "string"
+						},
+						"example": "-podiums"
+					}
+				]
+			}
+		},
+		"/records/book": {
+			"get": {
+				"operationId": "RecordsController_getRecordBook",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/RecordDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "The record book: the best five drivers of each record (youngest and oldest winners, longest streaks, biggest winning margin and best seasons), each with the race in which it was set (the last one for the streaks)",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": []
+			}
+		},
+		"/records/trends": {
+			"get": {
+				"operationId": "RecordsController_getTrends",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrendPeriodDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Statistics of the main races of each season or decade: distinct winners, retirement rate and average position change between the grid and the finish",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Period of every item",
+						"in": "query",
+						"name": "groupBy",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/TrendGroupBy"
+						}
+					}
+				]
+			}
+		},
+		"/records/trends/nationalities": {
+			"get": {
+				"operationId": "RecordsController_getNationalityWins",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrendNationalityWinsDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Races won by the drivers of each nationality in each season or decade, sorted by period and, in each one, by wins. The country names are translated with the `locale` query param",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Period of every item",
+						"in": "query",
+						"name": "groupBy",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/TrendGroupBy"
+						}
+					}
+				]
+			}
+		},
 		"/race-neutralisations": {
 			"get": {
 				"operationId": "RaceNeutralisationController_get",
@@ -9589,6 +10395,64 @@
 						"required": false,
 						"schema": {
 							"$ref": "#/components/schemas/RaceNeutralisationKind"
+						}
+					}
+				]
+			}
+		},
+		"/on-this-day": {
+			"get": {
+				"operationId": "OnThisDayController_get",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OnThisDayDTO"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "What happened on a day of the year across the history of F1: the races held and the drivers born. Defaults to today (UTC). Impossible dates (Apr 31) just return nothing",
+				"tags": [
+					"On this day"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Month (1-12). Defaults to the current one",
+						"in": "query",
+						"name": "month",
+						"required": false,
+						"schema": {
+							"format": "int32",
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 12
+						}
+					},
+					{
+						"description": "Day of the month (1-31). Defaults to the current one",
+						"in": "query",
+						"name": "day",
+						"required": false,
+						"schema": {
+							"format": "int32",
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 31
 						}
 					}
 				]

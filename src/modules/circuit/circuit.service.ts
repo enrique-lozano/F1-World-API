@@ -67,6 +67,19 @@ export class CircuitService
     SELECT COUNT(*) FROM circuitLayouts WHERE circuitLayouts.circuitId = circuits.id
   )`;
 
+  /** Races of the circuit with a pole sitter (`gridPosition = 1`), and among them the ones that he won */
+  private static poleExpression(onlyWon: boolean) {
+    return sql<number>`(
+      SELECT COUNT(DISTINCT raceResults.sessionId) FROM raceResults
+      JOIN sessions ON sessions.id = raceResults.sessionId
+      JOIN events ON events.id = sessions.eventId
+      JOIN circuitLayouts ON circuitLayouts.id = events.circuitLayoutId
+      WHERE circuitLayouts.circuitId = circuits.id AND sessions.abbreviation = 'R'
+        AND raceResults.gridPosition = 1
+        ${sql.raw(onlyWon ? `AND raceResults.positionText = '1'` : '')}
+    )`;
+  }
+
   static getCircuitsSelect<T extends keyof DB>(
     qb: SelectQueryBuilder<DB, T | 'circuits', object>,
     fieldsParam?: IncludeParam
@@ -110,6 +123,12 @@ export class CircuitService
       )
       .$if(fieldsParam.shouldSelectKey('layouts'), (qb) =>
         qb.select(CircuitService.layoutsExpression.as('layouts'))
+      )
+      .$if(fieldsParam.shouldSelectKeyOnlyIfAsked('poleRaces'), (qb) =>
+        qb.select(CircuitService.poleExpression(false).as('poleRaces'))
+      )
+      .$if(fieldsParam.shouldSelectKeyOnlyIfAsked('poleWins'), (qb) =>
+        qb.select(CircuitService.poleExpression(true).as('poleWins'))
       )
       .$if(fieldsParam.shouldSelectKeyOnlyIfAsked('geometry'), (qb) =>
         qb.select(

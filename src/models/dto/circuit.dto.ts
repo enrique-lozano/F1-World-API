@@ -30,6 +30,12 @@ export interface CircuitDTO extends Omit<Circuits, circuitOmittedAttr> {
   /** Number of layouts (configurations) that the circuit has had */
   layouts: number;
 
+  /** Number of races held in the circuit whose pole sitter is known. Only returned if it is asked for in `include` (`include=poleRaces`) */
+  poleRaces: number;
+
+  /** Number of those races that the pole sitter won. Only returned if it is asked for in `include` (`include=poleWins`) */
+  poleWins: number;
+
   /** The shape of the most recent layout of the circuit that has one, `null` if none has. Only returned if it is asked for in `include` (`include=geometry`), for drawing the circuit in a list */
   geometry: CircuitLayoutGeometry | null;
 }

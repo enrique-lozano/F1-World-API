@@ -56,6 +56,19 @@ describe('Test circuits functionality', () => {
     expect(res.lastSeason).toBe(2023);
   });
 
+  test('The poles and the pole sitters that won are only returned when they are asked for', async () => {
+    const without =
+      await getUrlResponseForTesting<CircuitDTO>('/circuits/monza');
+    const res = await getUrlResponseForTesting<CircuitDTO>('/circuits/monza', {
+      include: 'id,poleRaces,poleWins'
+    });
+
+    expect(without).not.toHaveProperty('poleWins');
+    expect(res.poleRaces).toBeGreaterThan(50);
+    expect(res.poleWins).toBeGreaterThan(0);
+    expect(res.poleWins).toBeLessThanOrEqual(res.poleRaces);
+  });
+
   test('The shape of the latest layout is only returned when it is asked for', async () => {
     const without = await getUrlResponseForTesting<CircuitDTO>(
       '/circuits/silverstone'

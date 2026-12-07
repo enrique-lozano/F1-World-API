@@ -51,3 +51,7 @@ CREATE INDEX idx_driversFamilyRelationships_driverB ON driversFamilyRelationship
 CREATE INDEX idx_stints_sessionId ON stints (sessionId);
 
 -- Corners and sectors are looked up by their PK (circuitLayoutId, ...) prefix.
+
+-- "On this day": races and birthdays by month and day (MM-DD)
+CREATE INDEX idx_sessions_races_monthDay ON sessions (substr(startDateTime, 6, 5)) WHERE abbreviation = 'R';
+CREATE INDEX idx_drivers_monthDay ON drivers (substr(dateOfBirth, 6, 5));
