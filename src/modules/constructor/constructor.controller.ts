@@ -19,6 +19,9 @@ export interface ConstructorQueryParams extends CommonQueryParams {
 
   /** If specified, returns only the constructors of this country (alpha-2 code, e.g. `GB`) */
   countryId?: string;
+
+  /** If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season */
+  lastSeasonFrom?: number;
 }
 
 /**

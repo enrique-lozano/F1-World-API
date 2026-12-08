@@ -26,6 +26,9 @@ export interface DriverQueryParams extends CommonQueryParams {
   /** If specified, returns only drivers of this nationality */
   nationalityId?: string;
 
+  /** If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season */
+  lastSeasonFrom?: number;
+
   /** If specified, return only the drivers whose birth is before this value.
    * The param value should have the format `YYYY-MM-DD`
    *
@@ -160,6 +163,9 @@ export class DriverService
       )
       .$if(obj.nationalityId != undefined, (qb) =>
         qb.where('nationalityCountryId', '==', obj.nationalityId!)
+      )
+      .$if(obj.lastSeasonFrom != undefined, (qb) =>
+        qb.where(DriverService.lastSeasonExpression, '>=', obj.lastSeasonFrom!)
       )
       .$if(obj.gender != undefined, (qb) =>
         qb.where('gender', '==', obj.gender!)

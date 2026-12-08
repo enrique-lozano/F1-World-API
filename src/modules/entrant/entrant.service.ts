@@ -139,6 +139,13 @@ export class EntrantService
           `%${obj.name!.toLocaleLowerCase()}%`
         )
       )
+      .$if(obj.lastSeasonFrom != undefined, (qb) =>
+        qb.where(
+          EntrantService.seasonExpression('max'),
+          '>=',
+          obj.lastSeasonFrom!
+        )
+      )
       .$if(obj.season != undefined, (qb) =>
         qb.where(({ exists, selectFrom }) =>
           exists(

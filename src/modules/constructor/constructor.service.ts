@@ -116,6 +116,13 @@ export class ConstructorService
       })
       .$if(obj.countryId != undefined, (qb) =>
         qb.where('constructors.countryId', '==', obj.countryId!)
+      )
+      .$if(obj.lastSeasonFrom != undefined, (qb) =>
+        qb.where(
+          ConstructorService.lastSeasonExpression,
+          '>=',
+          obj.lastSeasonFrom!
+        )
       );
 
     return this.paginateSelect(

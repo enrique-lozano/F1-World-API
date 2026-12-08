@@ -22,6 +22,9 @@ export interface EntrantQueryParams extends CommonQueryParams {
 
   /** If specified, returns only the entrants that had at least one entry in this season */
   season?: number;
+
+  /** If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season */
+  lastSeasonFrom?: number;
 }
 
 /**
