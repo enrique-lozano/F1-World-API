@@ -16,8 +16,8 @@ export interface DriverEventResultDTO {
   season: number;
   round: number;
   grandPrixId: string;
-  /** Country of the grand prix (alpha-2 code) */
-  grandPrixCountryId: string | null;
+  /** Country of the grand prix. `null` in the ones without a country (e.g. the Europe GP) */
+  grandPrixCountry: CountryDTO | null;
   scheduledLaps: number | null;
   entryId: string;
   driverNumber: number;

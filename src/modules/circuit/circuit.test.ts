@@ -1,3 +1,4 @@
+import { CircuitPositionChangesDTO } from '../../models/dto/circuit.dto';
 import { describe, expect, test } from 'vitest';
 import { PaginatedItems } from '../../models/pagination';
 import {
@@ -168,5 +169,18 @@ describe('Test circuits functionality', () => {
     const res = await getUrlForTesting('/circuits/nowhere/records');
 
     expect(res.status).toBe(404);
+  });
+
+  test('Position changes: the index of Monaco is lower than the one of Spa', async () => {
+    const monaco = await getUrlResponseForTesting<CircuitPositionChangesDTO>(
+      '/circuits/monaco/position-changes'
+    );
+    const spa = await getUrlResponseForTesting<CircuitPositionChangesDTO>(
+      '/circuits/spa-francorchamps/position-changes'
+    );
+
+    expect(monaco.average).toBeLessThan(spa.average!);
+    expect(monaco.percentile).toBeLessThan(spa.percentile!);
+    expect(monaco.races.every((r) => r.season >= 1996)).toBe(true);
   });
 });

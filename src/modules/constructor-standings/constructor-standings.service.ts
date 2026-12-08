@@ -4,6 +4,7 @@ import { DbService } from '../../services/db.service';
 import { getRoundFromIdColumn } from '../../utils/f1-sql-common-utils';
 import { ConstructorService } from '../constructor/constructor.service';
 import { EngineManufacturerService } from '../engine/engine.service';
+import type { ConstructorsTitle } from '../../models/dto';
 import type {
   ConstructorChampResult,
   ConstructorStandingController
@@ -72,6 +73,15 @@ export class ConstructorStandingService
   ): Promise<ConstructorChampResult[]> {
     if (season < FIRST_CONSTRUCTORS_SEASON) return [];
 
+    const rows = await this.getRows(season, round);
+
+    const standings = ConstructorStandingService.calculate(rows, season);
+
+    return this.withDetails(standings);
+  }
+
+  /** The results that count for the constructors of a season (until `round`, if given) */
+  private async getRows(season: number, round?: number) {
     const rows: ChampionshipRow[] = await this.db
       .selectFrom('raceResults')
       .innerJoin('entries', 'entries.id', 'raceResults.entryId')
@@ -108,12 +118,65 @@ export class ConstructorStandingService
         ).map((e) => e.id)
       : [];
 
-    const standings = ConstructorStandingService.calculate(
-      rows.filter((r) => !excludedEvents.includes(r.sessionId.slice(0, 7))),
-      season
+    return rows.filter(
+      (r) => !excludedEvents.includes(r.sessionId.slice(0, 7))
     );
+  }
 
-    return this.withDetails(standings);
+  /**
+   * How the Constructors' Championship of a season was won, if the constructor won it
+   * (with any engine). `null` if it did not.
+   */
+  async getTitle(
+    season: number,
+    constructorId: string
+  ): Promise<ConstructorsTitle | null> {
+    if (season < FIRST_CONSTRUCTORS_SEASON) return null;
+
+    const rows = await this.getRows(season);
+    const final = ConstructorStandingService.calculate(rows, season);
+    const champion = final[0];
+    if (!champion || champion.constructorId !== constructorId) return null;
+
+    const rounds = Math.max(
+      ...rows.map((r) => Number(r.sessionId.slice(5, 7)))
+    );
+    // The most that a constructor scored in a single race that season
+    const bestHaul = Math.max(
+      ...final.flatMap((team) => team.races.map((r) => r.points))
+    );
+    const key = (x: { constructorId: string; engineBrandId: string }) =>
+      `${x.constructorId}|${x.engineBrandId}`;
+
+    let decidedAfterRound = rounds;
+    for (let round = 1; round <= rounds; round++) {
+      const standings = ConstructorStandingService.calculate(
+        rows.filter((r) => Number(r.sessionId.slice(5, 7)) <= round),
+        season
+      );
+      const mine = standings.find((x) => key(x) === key(champion));
+      const others = standings.filter((x) => key(x) !== key(champion));
+      const rival = Math.max(0, ...others.map((x) => x.points));
+      if (mine && mine.points - rival > (rounds - round) * bestHaul) {
+        decidedAfterRound = round;
+        break;
+      }
+    }
+
+    const runnerUp = final[1];
+    const details = await this.withDetails(final.slice(0, 2));
+
+    return {
+      season,
+      points: champion.points,
+      rounds,
+      runnerUp: runnerUp
+        ? { name: details[1]!.name, points: runnerUp.points }
+        : null,
+      margin: champion.points - (runnerUp?.points ?? 0),
+      decidedAfterRound,
+      roundsLeft: rounds - decidedAfterRound
+    };
   }
 
   /** Points and wins of every (chassis constructor, engine brand), applying the rules of the season */

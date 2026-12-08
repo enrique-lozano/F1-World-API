@@ -12,6 +12,7 @@ import {
   CircuitLayoutGeometry,
   CircuitRecordHolder,
   CircuitRecordsDTO,
+  CircuitPositionChangesDTO,
   CircuitWinnerDTO
 } from '../../models/dto';
 import { DbService } from '../../services/db.service';
@@ -48,7 +49,10 @@ export type CircuitRecordEntity = keyof typeof recordEntities;
 export class CircuitService
   extends DbService
   implements
-    Pick<CircuitController, 'get' | 'getById' | 'getRecords' | 'getWinners'>
+    Pick<
+      CircuitController,
+      'get' | 'getById' | 'getRecords' | 'getWinners' | 'getPositionChanges'
+    >
 {
   /** First (`min`) or last (`max`) season of the events held in the circuit, `NULL` if there are none */
   private static seasonExpression(fn: 'min' | 'max') {
@@ -335,5 +339,96 @@ export class CircuitService
             },
       pole: x.poleId == null ? null : { id: x.poleId, name: x.poleName! }
     }));
+  }
+
+  /** Index of position changes of every race with lap times, calculated once for all the circuits */
+  private static positionChanges?: Promise<
+    Map<string, { season: number; round: number; value: number }[]>
+  >;
+
+  private getAllPositionChanges() {
+    CircuitService.positionChanges ??= this.buildPositionChanges().catch(
+      (err) => {
+        CircuitService.positionChanges = undefined;
+        throw err;
+      }
+    );
+
+    return CircuitService.positionChanges;
+  }
+
+  /**
+   * Drivers that changed position between two consecutive laps, per lap. The first lap and the laps in which
+   * the driver stopped in the pits are left out: only the position at the end of each lap is known, so
+   * these are changes of position, not overtakes.
+   */
+  private async buildPositionChanges() {
+    const { rows } = await sql<{
+      circuitId: string;
+      season: number;
+      round: number;
+      changes: number;
+      laps: number;
+    }>`
+      WITH l AS (
+        SELECT rl.sessionId, rl.entryId, rl.lap, rl.position,
+          LAG(rl.position) OVER (PARTITION BY rl.sessionId, rl.entryId ORDER BY rl.lap) AS prev,
+          EXISTS (SELECT 1 FROM pitStops p WHERE p.sessionId = rl.sessionId
+            AND p.entryId = rl.entryId AND p.lap = rl.lap) AS pitted
+        FROM raceLaps rl
+        WHERE rl.position IS NOT NULL AND SUBSTR(rl.sessionId, 9) = 'R'
+      )
+      SELECT cl.circuitId AS circuitId,
+        CAST(SUBSTR(ev.id, 1, 4) AS INT) AS season,
+        CAST(SUBSTR(ev.id, 6) AS INT) AS round,
+        SUM(CASE WHEN l.lap > 1 AND l.prev IS NOT NULL AND l.prev <> l.position
+          AND NOT l.pitted THEN 1 ELSE 0 END) AS changes,
+        COUNT(DISTINCT CASE WHEN l.lap > 1 THEN l.lap END) AS laps
+      FROM l
+      JOIN sessions s ON s.id = l.sessionId
+      JOIN events ev ON ev.id = s.eventId
+      JOIN circuitLayouts cl ON cl.id = ev.circuitLayoutId
+      GROUP BY l.sessionId
+      HAVING laps >= 10
+      ORDER BY ev.id`.execute(this.db);
+
+    const byCircuit = new Map<
+      string,
+      { season: number; round: number; value: number }[]
+    >();
+
+    for (const r of rows) {
+      const list = byCircuit.get(r.circuitId) ?? [];
+      list.push({
+        season: r.season,
+        round: r.round,
+        value: Math.round((r.changes / r.laps) * 100) / 100
+      });
+      byCircuit.set(r.circuitId, list);
+    }
+
+    return byCircuit;
+  }
+
+  async getPositionChanges(id: string): Promise<CircuitPositionChangesDTO> {
+    await this.getById(id);
+
+    const all = await this.getAllPositionChanges();
+    const races = all.get(id) ?? [];
+    const mean = (list: { value: number }[]) =>
+      list.reduce((sum, x) => sum + x.value, 0) / list.length;
+
+    if (!races.length)
+      return { average: null, percentile: null, circuits: all.size, races };
+
+    const average = mean(races);
+    const lower = [...all.values()].filter((r) => mean(r) < average).length;
+
+    return {
+      average: Math.round(average * 100) / 100,
+      percentile: Math.round((lower / all.size) * 100),
+      circuits: all.size,
+      races
+    };
   }
 }

@@ -7,13 +7,15 @@ import { SuccessionType } from '../../models/enums';
 import { DB, Entrants } from '../../models/db';
 import {
   CareerStats,
+  ConstructorsTitle,
   EntrantChampionship,
   EntrantConstructorUsage,
   EntrantDTO,
   EntrantLineage,
   EntrantLineageItem,
   EntrantNameUsage,
-  EntrantSeasonDTO
+  EntrantSeasonDTO,
+  SeasonStats
 } from '../../models/dto';
 import { DbService } from '../../services/db.service';
 import { HttpException } from '../../utils/custom-error';
@@ -49,6 +51,8 @@ export class EntrantService
       | 'getConstructors'
       | 'getStats'
       | 'getChampionships'
+      | 'getSeasonStats'
+      | 'getTitles'
     >
 {
   static getEntrantsSelect<T extends keyof DB>(
@@ -345,6 +349,25 @@ export class EntrantService
       id,
       ...(lineage?.predecessors.map((x) => x.entrant.id) ?? [])
     ]);
+  }
+
+  async getSeasonStats(id: string): Promise<SeasonStats[]> {
+    await this.checkExists(id);
+
+    return new CareerService().getSeasonStats('entrantId', id);
+  }
+
+  async getTitles(id: string): Promise<ConstructorsTitle[]> {
+    const standings = new ConstructorStandingService();
+    const titles: ConstructorsTitle[] = [];
+
+    for (const c of await this.getChampionships(id)) {
+      if (c.position !== 1) continue;
+      const title = await standings.getTitle(c.season, c.constructor.id);
+      if (title) titles.push(title);
+    }
+
+    return titles;
   }
 
   async getChampionships(id: string): Promise<EntrantChampionship[]> {

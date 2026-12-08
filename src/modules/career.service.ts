@@ -1,5 +1,5 @@
 import { sql } from 'kysely';
-import { CareerStats } from '../models/dto';
+import { CareerStats, SeasonStats } from '../models/dto';
 import { DbService } from '../services/db.service';
 import { getSessionIdFromIdColumn } from '../utils/f1-sql-common-utils';
 
@@ -136,6 +136,97 @@ export class CareerService extends DbService {
       ...stats,
       fastestLaps: await this.countFastestLaps(column, ids)
     };
+  }
+
+  /** Statistics of every season in which the entity had a race entry, in ascending order. See `SeasonStats` */
+  async getSeasonStats(
+    column: CareerEntityColumn,
+    entityId: string
+  ): Promise<SeasonStats[]> {
+    const isRace = sql`${getSessionIdFromIdColumn('raceResults.sessionId')} = 'R'`;
+
+    // One row per race of the entity, with what its cars did in it
+    const res = await sql<Omit<SeasonStats, 'maxPoints' | 'qualifyingGap'>>`
+      SELECT
+        season,
+        SUM(isEntry) AS races,
+        SUM(started) AS starts,
+        SUM(won) AS wins,
+        SUM(podiums) AS podiums,
+        SUM(pole) AS poles,
+        SUM(oneTwo) AS oneTwos,
+        TOTAL(points) AS points
+      FROM (
+        SELECT
+          CAST(substr(raceResults.sessionId, 1, 4) AS INT) AS season,
+          MAX(COALESCE(resultStatuses.raceEntry, 1)) AS isEntry,
+          MAX(COALESCE(resultStatuses.started, 1)) AS started,
+          MAX(raceResults.positionText = '1') AS won,
+          COUNT(DISTINCT CASE WHEN raceResults.positionText IN ('1', '2', '3') THEN raceResults.positionText END) AS podiums,
+          MAX(raceResults.gridPosition = 1) AS pole,
+          MAX(raceResults.positionText = '1') * MAX(raceResults.positionText = '2') AS oneTwo,
+          TOTAL(raceResults.points) AS points
+        FROM raceResults
+        ${entryJoins('raceResults', column)}
+        LEFT JOIN resultStatuses ON resultStatuses.code = raceResults.positionText
+        WHERE ${entityColumn(column)} = ${entityId} AND ${isRace}
+        GROUP BY raceResults.sessionId
+      )
+      GROUP BY season
+      ORDER BY season`.execute(this.db);
+
+    const [maxPoints, gaps] = await Promise.all([
+      this.getMaxPoints(),
+      this.getQualifyingGaps(column, entityId)
+    ]);
+
+    return res.rows.map((row) => ({
+      ...row,
+      maxPoints: maxPoints.get(row.season) ?? 0,
+      qualifyingGap: gaps.get(row.season) ?? null
+    }));
+  }
+
+  /** Points of the first and second places of every race and sprint of each season */
+  private async getMaxPoints() {
+    const res = await sql<{ season: number; maxPoints: number }>`
+      SELECT season, TOTAL(best) AS maxPoints FROM (
+        SELECT CAST(substr(sessionId, 1, 4) AS INT) AS season,
+          MAX(CASE WHEN positionText = '1' THEN points END) +
+          COALESCE(MAX(CASE WHEN positionText = '2' THEN points END), 0) AS best
+        FROM raceResults
+        WHERE substr(sessionId, 9) IN ('R', 'SR')
+        GROUP BY sessionId
+      ) GROUP BY season`.execute(this.db);
+
+    return new Map(res.rows.map((r) => [r.season, r.maxPoints]));
+  }
+
+  /** Average gap (%) between the best qualifying lap of the entity and the pole, by season */
+  private async getQualifyingGaps(
+    column: CareerEntityColumn,
+    entityId: string
+  ) {
+    const res = await sql<{ season: number; gap: number }>`
+      WITH q AS (
+        SELECT substr(sessionId, 1, 7) AS race, entryId, MIN(time) AS t
+        FROM qualifyingResults
+        WHERE time IS NOT NULL AND substr(sessionId, 9) IN ('Q', 'Q1', 'Q2', 'Q3')
+        GROUP BY race, entryId
+      ), pole AS (SELECT race, MIN(t) AS p FROM q GROUP BY race)
+      SELECT CAST(substr(best.race, 1, 4) AS INT) AS season,
+        AVG((best.t * 1.0 / pole.p - 1) * 100) AS gap
+      FROM (
+        SELECT q.race, MIN(q.t) AS t FROM q
+        ${entryJoins('q', column)}
+        WHERE ${entityColumn(column)} = ${entityId}
+        GROUP BY q.race
+      ) best JOIN pole ON pole.race = best.race
+      GROUP BY season`.execute(this.db);
+
+    return new Map(
+      res.rows.map((r) => [r.season, Math.round(r.gap * 1000) / 1000])
+    );
   }
 
   /** Number of races (session `R`) in which the entity set the fastest lap */

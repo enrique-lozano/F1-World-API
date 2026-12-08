@@ -1,8 +1,21 @@
-import { Get, Path, Produces, Queries, Response, Route, Tags } from 'tsoa';
+import {
+  Get,
+  Path,
+  Produces,
+  Queries,
+  Query,
+  Response,
+  Route,
+  Tags
+} from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
 import { IncludeQueryParam } from '../../models/include-filter';
 import { CommonQueryParams } from '../../models/query-params';
-import { CircuitLayoutDTO, CircuitLayoutGeometry } from '../../models/dto';
+import {
+  CircuitLayoutDTO,
+  CircuitLayoutGeometry,
+  CircuitLayoutRecordDTO
+} from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
 import { CircuitLayoutService } from './circuitLayout.service';
 
@@ -55,5 +68,21 @@ export class CircuitLayoutController extends CommonController {
     this.setHeader('Cache-Control', 'public, max-age=86400');
 
     return geometry;
+  }
+
+  /** How the record of the layout evolved: every race (or qualifying) that beat the best time of the previous ones, from the oldest to the newest. The race laps only exist from 1996. With it, the record "as of" an event is the last item before it, and an event that is in the list broke the record
+   *
+   * @param id The ID of the circuit layout (e.g. `silverstone-2010`)
+   * @param type `lap`: fastest lap of a race. `track`: fastest lap of a qualifying session (sprint qualifying left out)
+   */
+  @Get('/{id}/record-history')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getRecordHistory(
+    @Path() id: string,
+    @Query() type: 'lap' | 'track' = 'lap'
+  ): Promise<CircuitLayoutRecordDTO[]> {
+    return this.tryKyselyExecution(
+      new CircuitLayoutService().getRecordHistory(id, type)
+    );
   }
 }

@@ -5,6 +5,8 @@ import { CommonQueryParams } from '../../models/query-params';
 import {
   ConstructorCareerStats,
   ConstructorDTO,
+  ConstructorsTitle,
+  SeasonStats,
   ConstructorEntrantUsage,
   ConstructorEngineSupplier
 } from '../../models/dto';
@@ -117,5 +119,27 @@ export class ConstructorController extends CommonController {
     return this.tryKyselyExecution(
       new ConstructorService().getConstructorEntrants(id)
     );
+  }
+
+  /** Get what the cars with the chassis of the constructor did in each season: races, starts, wins, podiums, poles, 1-2 finishes and points of all its drivers, whatever the team. Ascending order of season
+   *
+   * @param id The ID of the constructor
+   * @example id "ferrari"
+   */
+  @Get('{id}/season-stats')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getSeasonStats(@Path() id: string): Promise<SeasonStats[]> {
+    return this.tryKyselyExecution(new ConstructorService().getSeasonStats(id));
+  }
+
+  /** Get the Constructors' Championships won by the constructor (with any engine), with the runner-up, the margin and when the title was decided. Ascending order of season. It only contains the seasons it won
+   *
+   * @param id The ID of the constructor
+   * @example id "ferrari"
+   */
+  @Get('{id}/titles')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getTitles(@Path() id: string): Promise<ConstructorsTitle[]> {
+    return this.tryKyselyExecution(new ConstructorService().getTitles(id));
   }
 }

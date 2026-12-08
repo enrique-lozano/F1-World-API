@@ -8,6 +8,7 @@ import { PaginatedItems } from '../../models/pagination';
 import {
   CircuitLayoutDTO,
   CircuitLayoutGeometry,
+  CircuitLayoutRecordDTO,
   EventDTO
 } from '../../models/dto';
 import {
@@ -16,6 +17,23 @@ import {
 } from '../../utils/test/test-utils';
 
 describe('Test circuit layouts functionality', () => {
+  test('The record history of a layout only goes down, in chronological order', async () => {
+    for (const type of ['lap', 'track']) {
+      const res = await getUrlResponseForTesting<CircuitLayoutRecordDTO[]>(
+        '/circuit-layouts/silverstone-2010/record-history',
+        { type }
+      );
+
+      expect(res.length).toBeGreaterThan(0);
+      for (let i = 1; i < res.length; i++) {
+        expect(res[i].time).toBeLessThan(res[i - 1].time);
+        expect(res[i].season * 100 + res[i].round).toBeGreaterThan(
+          res[i - 1].season * 100 + res[i - 1].round
+        );
+      }
+    }
+  });
+
   test('Silverstone has a layout for each configuration of its history', async () => {
     const res = await getUrlResponseForTesting<
       PaginatedItems<CircuitLayoutDTO>

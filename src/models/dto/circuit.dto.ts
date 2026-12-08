@@ -65,6 +65,18 @@ export interface CircuitWinnerDTO {
   pole: CircuitWinnerDriver | null;
 }
 
+/** How often the drivers swap places in the races of a circuit (races with lap times, 1996 onwards) */
+export interface CircuitPositionChangesDTO {
+  /** Average number of drivers that change position between two consecutive laps, in all the races of the circuit. `null` if there are no races with lap times */
+  average: number | null;
+  /** Share (0 to 100) of the circuits with lap times that have a lower average than this one. `null` if `average` is `null` */
+  percentile: number | null;
+  /** Circuits with lap times that were compared */
+  circuits: number;
+  /** The same index for each race, from the oldest to the newest */
+  races: { season: number; round: number; value: number }[];
+}
+
 /** The entities that have most wins, poles, podiums, fastest laps and points in a circuit, from best to worst */
 export type CircuitRecordsDTO = Record<
   CircuitRecordStat,
@@ -111,8 +123,8 @@ export interface CircuitLayoutRecordDTO {
   time: number;
   driverId: string;
   driverName: string;
-  /** Alpha-2 code of the nationality of the driver */
-  driverCountry: string | null;
+  /** Nationality of the driver */
+  driverCountry: CountryDTO | null;
   season: number;
   round: number;
   /** Name of the event, e.g. `2023 Italian Grand Prix` */

@@ -6,7 +6,9 @@ import {
   EntrantDTO,
   EntrantLineage,
   EntrantNameUsage,
-  EntrantSeasonDTO
+  EntrantSeasonDTO,
+  ConstructorsTitle,
+  SeasonStats
 } from '../../models/dto';
 import {
   getUrlForTesting,
@@ -163,6 +165,52 @@ describe('Test entrants functionality', () => {
     expect(res.every((x) => x.constructor.id.length > 0)).toBe(true);
   });
 
+  test('Season stats of McLaren add up to its career stats', async () => {
+    const seasons = await getUrlResponseForTesting<SeasonStats[]>(
+      '/entrants/mclaren/season-stats'
+    );
+    const career = await getUrlResponseForTesting<CareerStats>(
+      '/entrants/mclaren/stats'
+    );
+
+    expect(seasons[0].season).toBe(1966);
+    expect(seasons.find((x) => x.season === 1968)).toMatchObject({
+      wins: 3,
+      oneTwos: 1
+    });
+    expect(seasons.reduce((n, x) => n + x.wins, 0)).toBe(career.wins);
+    expect(seasons.reduce((n, x) => n + x.poles, 0)).toBe(career.poles);
+  });
+
+  test('Titles of Ferrari say how they were decided', async () => {
+    const res = await getUrlResponseForTesting<ConstructorsTitle[]>(
+      '/entrants/scuderia-ferrari/titles'
+    );
+
+    expect(res.length).toBeGreaterThanOrEqual(16);
+    const t2008 = res.find((x) => x.season === 2008)!;
+    expect(t2008.points).toBe(172);
+    expect(t2008.margin).toBe(t2008.points - t2008.runnerUp!.points);
+    expect(t2008.decidedAfterRound).toBeLessThanOrEqual(t2008.rounds);
+    expect(t2008.roundsLeft).toBe(t2008.rounds - t2008.decidedAfterRound);
+  });
+
+  test('Race results can be filtered by entrant', async () => {
+    const res = await getUrlResponseForTesting<
+      PaginatedItems<{ positionText: string }>
+    >('/races/results', {
+      entrantId: 'mclaren',
+      maxPos: '1',
+      session: 'R',
+      pageSize: '1'
+    });
+    const career = await getUrlResponseForTesting<CareerStats>(
+      '/entrants/mclaren/stats'
+    );
+
+    expect(res.totalElements).toBeGreaterThanOrEqual(career.wins);
+  });
+
   test('Unknown entrants are a client error', async () => {
     await getUrlForTesting('/entrants/not-a-team').expect(404);
     await getUrlForTesting('/entrants/not-a-team/lineage').expect(404);
@@ -171,5 +219,6 @@ describe('Test entrants functionality', () => {
       includePredecessors: 'true'
     }).expect(404);
     await getUrlForTesting('/entrants/not-a-team/championships').expect(404);
+    await getUrlForTesting('/entrants/not-a-team/season-stats').expect(404);
   });
 });

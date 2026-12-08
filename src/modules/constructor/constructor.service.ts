@@ -6,6 +6,8 @@ import { Sorter } from '../../models/sorter';
 import { Constructors, DB } from '../../models/db';
 import {
   ConstructorCareerStats,
+  ConstructorsTitle,
+  SeasonStats,
   ConstructorDTO,
   ConstructorEngineSupplier,
   ConstructorEntrantUsage
@@ -32,6 +34,8 @@ export class ConstructorService
       | 'getById'
       | 'getConstructorSeasons'
       | 'getConstructorStats'
+      | 'getSeasonStats'
+      | 'getTitles'
       | 'getConstructorEngineSuppliers'
       | 'getConstructorEntrants'
     >
@@ -142,6 +146,30 @@ export class ConstructorService
     await this.checkExists(id);
 
     return new CareerService().getEntrySeasons('constructorId', id);
+  }
+
+  async getSeasonStats(id: string): Promise<SeasonStats[]> {
+    await this.checkExists(id);
+
+    return new CareerService().getSeasonStats('constructorId', id);
+  }
+
+  async getTitles(id: string): Promise<ConstructorsTitle[]> {
+    await this.checkExists(id);
+
+    const seasons = await new CareerService().getEntrySeasons(
+      'constructorId',
+      id
+    );
+    const standings = new ConstructorStandingService();
+    const titles: ConstructorsTitle[] = [];
+
+    for (const season of seasons) {
+      const title = await standings.getTitle(season, id);
+      if (title) titles.push(title);
+    }
+
+    return titles;
   }
 
   async getConstructorStats(id: string): Promise<ConstructorCareerStats> {

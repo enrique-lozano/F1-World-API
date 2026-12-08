@@ -33,3 +33,58 @@ export interface DriverCareerStats extends CareerStats {
   /** Number of drivers' world championships won, that is, seasons that the driver finished in the first position of the standings (see `/championships/{season}/drivers`). A season still in progress is counted if the driver leads it */
   championships: number;
 }
+
+/** What an entrant or a constructor did in one season. Only the main races (session `R`) are taken into account, except for the points */
+export interface SeasonStats {
+  season: number;
+
+  /** Races of the season with a race entry (see `CareerStats.races`) */
+  races: number;
+
+  /** Races of the season started (see `CareerStats.starts`) */
+  starts: number;
+
+  /** Races of the season won */
+  wins: number;
+
+  /** Podium positions obtained in the season's races. A race counts at most 3 times */
+  podiums: number;
+
+  /** Races of the season started from the first position of the grid */
+  poles: number;
+
+  /** Races of the season in which two of its cars finished first and second ("1-2" finishes) */
+  oneTwos: number;
+
+  /** Sum of the points of all the race results of the season, including the results dropped from the championship */
+  points: number;
+
+  /** Most points that two cars could score in the season under its rules: the points of the first and second places of every race and sprint (the point for the fastest lap is not counted) */
+  maxPoints: number;
+
+  /** Average over the races of the season of how much slower (in %) its best qualifying lap was than the pole position. `null` if there are no qualifying times */
+  qualifyingGap: number | null;
+}
+
+/** A Constructors' Championship won by an entrant (with its own constructor) or by a constructor, with how it was decided. See `/championships/{season}/constructors` for the rules of the calculated standings */
+export interface ConstructorsTitle {
+  season: number;
+
+  /** Points of the champion in the calculated standings */
+  points: number;
+
+  /** Races in the season counted for the Constructors' Championship */
+  rounds: number;
+
+  /** The second placed constructor. `null` if there was only one */
+  runnerUp: { name: string; points: number } | null;
+
+  /** Points between the champion and the runner-up at the end of the season */
+  margin: number;
+
+  /** The first round after which the title was mathematically decided: the lead over the runner-up was bigger than the points that could still be scored (the best haul of one constructor in a single race of that season, times the rounds left). If it was not decided before, it is the last round */
+  decidedAfterRound: number;
+
+  /** Rounds left when the title was decided (`rounds - decidedAfterRound`) */
+  roundsLeft: number;
+}

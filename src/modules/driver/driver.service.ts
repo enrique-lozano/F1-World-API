@@ -215,7 +215,15 @@ export class DriverService
         ? sql`AND substr(s.eventId, 1, 4) = ${String(season)}`
         : sql``;
 
-    const { rows } = await sql<DriverEventResultDTO>`
+    const { rows } = await sql<
+      Omit<DriverEventResultDTO, 'grandPrixCountry'> & {
+        countryAlpha2Code: string | null;
+        countryAlpha3Code: string;
+        countryRegion: string;
+        countrySubregion: string | null;
+        countryCommonName: string;
+      }
+    >`
       WITH results AS (
         SELECT s.eventId, r.entryId, r.positionText, r.points, r.laps, r.positionOrder
           FROM raceResults r
@@ -244,19 +252,43 @@ export class DriverService
       SELECT results.eventId,
         CAST(substr(results.eventId, 1, 4) AS INT) AS season,
         CAST(substr(results.eventId, 6, 2) AS INT) AS round,
-        ev.grandPrixId, gp.countryId AS grandPrixCountryId, ev.scheduledLaps,
+        ev.grandPrixId, ev.scheduledLaps,
+        cn.alpha2Code AS countryAlpha2Code, cn.alpha3Code AS countryAlpha3Code,
+        cn.region AS countryRegion, cn.subregion AS countrySubregion,
+        CASE WHEN cn.alpha2Code IS NOT NULL THEN country_name(cn.alpha2Code) END AS countryCommonName,
         results.entryId, e.driverNumber,
         co.id AS constructorId, co.name AS constructorName,
         results.positionText, results.points, results.laps
       FROM results
       JOIN events ev ON ev.id = results.eventId
       JOIN grandsPrix gp ON gp.id = ev.grandPrixId
+      LEFT JOIN countries cn ON cn.alpha2Code = gp.countryId
       JOIN entries e ON e.id = results.entryId
       JOIN chassis c ON c.id = e.chassisId
       JOIN constructors co ON co.id = c.constructorId
       ORDER BY results.eventId, results.positionOrder`.execute(this.db);
 
-    return rows;
+    return rows.map(
+      ({
+        countryAlpha2Code,
+        countryAlpha3Code,
+        countryRegion,
+        countrySubregion,
+        countryCommonName,
+        ...result
+      }) => ({
+        ...result,
+        grandPrixCountry: countryAlpha2Code
+          ? {
+              alpha2Code: countryAlpha2Code,
+              alpha3Code: countryAlpha3Code,
+              region: countryRegion,
+              subregion: countrySubregion,
+              commonName: countryCommonName
+            }
+          : null
+      })
+    );
   }
 
   async getDriverStats(driverId: string): Promise<DriverCareerStats> {

@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
   LeaderboardEntryDTO,
+  RecentRecordDTO,
+  RecordCatalogItemDTO,
+  RecordHistoryItemDTO,
   RecordDTO,
   RecordKey,
   TrendNationalityWinsDTO,
@@ -173,5 +176,87 @@ describe('Test records functionality', () => {
     expect(sprintRaces).toBeGreaterThanOrEqual(
       trends.reduce((sum, d) => sum + d.races, 0)
     );
+  });
+
+  describe('Catalogue of records', () => {
+    test('The catalogue lists the records with their holders', async () => {
+      const res = await getUrlResponseForTesting<RecordCatalogItemDTO[]>(
+        '/records/catalog',
+        { limit: '3' }
+      );
+      const byId = new Map(res.map((r) => [r.id, r]));
+
+      expect(res.length).toBeGreaterThanOrEqual(30);
+      expect(byId.get('wins')?.entries[0]).toMatchObject({
+        driver: { id: 'lewis-hamilton' },
+        value: expect.any(Number)
+      });
+      expect(byId.get('wins')?.entries).toHaveLength(3);
+      expect(byId.get('winsInSeason')?.entries[0].value).toBe(19);
+      expect(byId.get('youngestWinner')?.entries[0].driver.id).toBe(
+        'max-verstappen'
+      );
+      expect(byId.get('youngestWinner')?.lowerIsBetter).toBe(true);
+      expect(byId.get('winStreak')?.entries[0].race.date).toBeTruthy();
+    });
+
+    test('The values of the catalogue match the leaderboard', async () => {
+      const board = await getUrlResponseForTesting<Page>(
+        '/records/leaderboards/drivers',
+        { pageSize: '1', sort: '-poles' }
+      );
+      const item = await getUrlResponseForTesting<RecordCatalogItemDTO>(
+        '/records/catalog/poles',
+        { limit: '1' }
+      );
+
+      expect(item.entries[0].driver.id).toBe(board.data[0].entity.id);
+      expect(item.entries[0].value).toBe(board.data[0].poles);
+    });
+
+    test('Only the drivers of a country compete', async () => {
+      const item = await getUrlResponseForTesting<RecordCatalogItemDTO>(
+        '/records/catalog/wins',
+        { countryId: 'ES', limit: '2' }
+      );
+
+      expect(item.entries.map((e) => e.driver.country.alpha2Code)).toEqual([
+        'ES',
+        'ES'
+      ]);
+      expect(item.entries[0].driver.id).toBe('alonso');
+    });
+
+    test('The history ends with the current holder and only goes up', async () => {
+      const history = await getUrlResponseForTesting<RecordHistoryItemDTO[]>(
+        '/records/catalog/wins/history'
+      );
+      const records = history.filter((h) => h.kind === 'record');
+
+      expect(history[0]).toMatchObject({ kind: 'record', value: 1 });
+      expect(records.at(-1)?.driver.id).toBe('lewis-hamilton');
+      expect(records.map((h) => h.value)).toEqual(
+        [...records.map((h) => h.value)].sort((a, b) => a - b)
+      );
+    });
+
+    test('An unknown record is a 404', async () => {
+      const res = await getUrlResponseForTesting<{ status: number }>(
+        '/records/catalog/nope'
+      );
+
+      expect(res.status).toBe(404);
+    });
+
+    test('The recent records are the newest first', async () => {
+      const res = await getUrlResponseForTesting<RecentRecordDTO[]>(
+        '/records/recent',
+        { limit: '4' }
+      );
+
+      expect(res).toHaveLength(4);
+      const dates = res.map((r) => r.race.date ?? '');
+      expect(dates).toEqual([...dates].sort().reverse());
+    });
   });
 });

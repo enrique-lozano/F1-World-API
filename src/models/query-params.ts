@@ -38,6 +38,9 @@ export interface SessionEntryQueryParams extends SessionQueryParams {
   /** Return only the items of the cars with a chassis designed by this constructor */
   constructorId?: string;
 
+  /** Return only the items of the entries run by this entrant (team), e.g. `mclaren` */
+  entrantId?: string;
+
   //TODO: Add filters by engines...
 }
 

@@ -776,6 +776,62 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CircuitPositionChangesDTO": {
+				"description": "How often the drivers swap places in the races of a circuit (races with lap times, 1996 onwards)",
+				"properties": {
+					"average": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Average number of drivers that change position between two consecutive laps, in all the races of the circuit. `null` if there are no races with lap times"
+					},
+					"percentile": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Share (0 to 100) of the circuits with lap times that have a lower average than this one. `null` if `average` is `null`"
+					},
+					"circuits": {
+						"type": "number",
+						"format": "double",
+						"description": "Circuits with lap times that were compared"
+					},
+					"races": {
+						"items": {
+							"properties": {
+								"value": {
+									"type": "number",
+									"format": "double"
+								},
+								"round": {
+									"type": "number",
+									"format": "double"
+								},
+								"season": {
+									"type": "number",
+									"format": "double"
+								}
+							},
+							"required": [
+								"value",
+								"round",
+								"season"
+							],
+							"type": "object"
+						},
+						"type": "array",
+						"description": "The same index for each race, from the oldest to the newest"
+					}
+				},
+				"required": [
+					"average",
+					"percentile",
+					"circuits",
+					"races"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CircuitLayoutRecordDTO": {
 				"description": "The fastest lap of a layout",
 				"properties": {
@@ -791,9 +847,13 @@
 						"type": "string"
 					},
 					"driverCountry": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CountryDTO"
+							}
+						],
 						"nullable": true,
-						"description": "Alpha-2 code of the nationality of the driver"
+						"description": "Nationality of the driver"
 					},
 					"season": {
 						"type": "number",
@@ -1799,6 +1859,138 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"SeasonStats": {
+				"description": "What an entrant or a constructor did in one season. Only the main races (session `R`) are taken into account, except for the points",
+				"properties": {
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"races": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season with a race entry (see `CareerStats.races`)"
+					},
+					"starts": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season started (see `CareerStats.starts`)"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season won"
+					},
+					"podiums": {
+						"type": "number",
+						"format": "double",
+						"description": "Podium positions obtained in the season's races. A race counts at most 3 times"
+					},
+					"poles": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season started from the first position of the grid"
+					},
+					"oneTwos": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season in which two of its cars finished first and second (\"1-2\" finishes)"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"description": "Sum of the points of all the race results of the season, including the results dropped from the championship"
+					},
+					"maxPoints": {
+						"type": "number",
+						"format": "double",
+						"description": "Most points that two cars could score in the season under its rules: the points of the first and second places of every race and sprint (the point for the fastest lap is not counted)"
+					},
+					"qualifyingGap": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Average over the races of the season of how much slower (in %) its best qualifying lap was than the pole position. `null` if there are no qualifying times"
+					}
+				},
+				"required": [
+					"season",
+					"races",
+					"starts",
+					"wins",
+					"podiums",
+					"poles",
+					"oneTwos",
+					"points",
+					"maxPoints",
+					"qualifyingGap"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ConstructorsTitle": {
+				"description": "A Constructors' Championship won by an entrant (with its own constructor) or by a constructor, with how it was decided. See `/championships/{season}/constructors` for the rules of the calculated standings",
+				"properties": {
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"description": "Points of the champion in the calculated standings"
+					},
+					"rounds": {
+						"type": "number",
+						"format": "double",
+						"description": "Races in the season counted for the Constructors' Championship"
+					},
+					"runnerUp": {
+						"properties": {
+							"points": {
+								"type": "number",
+								"format": "double"
+							},
+							"name": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"points",
+							"name"
+						],
+						"type": "object",
+						"nullable": true,
+						"description": "The second placed constructor. `null` if there was only one"
+					},
+					"margin": {
+						"type": "number",
+						"format": "double",
+						"description": "Points between the champion and the runner-up at the end of the season"
+					},
+					"decidedAfterRound": {
+						"type": "number",
+						"format": "double",
+						"description": "The first round after which the title was mathematically decided: the lead over the runner-up was bigger than the points that could still be scored (the best haul of one constructor in a single race of that season, times the rounds left). If it was not decided before, it is the last round"
+					},
+					"roundsLeft": {
+						"type": "number",
+						"format": "double",
+						"description": "Rounds left when the title was decided (`rounds - decidedAfterRound`)"
+					}
+				},
+				"required": [
+					"season",
+					"points",
+					"rounds",
+					"runnerUp",
+					"margin",
+					"decidedAfterRound",
+					"roundsLeft"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"ConstructorQueryParams": {
 				"properties": {
 					"locale": {
@@ -2288,10 +2480,14 @@
 					"grandPrixId": {
 						"type": "string"
 					},
-					"grandPrixCountryId": {
-						"type": "string",
+					"grandPrixCountry": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CountryDTO"
+							}
+						],
 						"nullable": true,
-						"description": "Country of the grand prix (alpha-2 code)"
+						"description": "Country of the grand prix. `null` in the ones without a country (e.g. the Europe GP)"
 					},
 					"scheduledLaps": {
 						"type": "number",
@@ -2331,7 +2527,7 @@
 					"season",
 					"round",
 					"grandPrixId",
-					"grandPrixCountryId",
+					"grandPrixCountry",
 					"scheduledLaps",
 					"entryId",
 					"driverNumber",
@@ -3116,6 +3312,10 @@
 						"type": "string",
 						"description": "Return only the items of the cars with a chassis designed by this constructor"
 					},
+					"entrantId": {
+						"type": "string",
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`"
+					},
 					"position": {
 						"type": "number",
 						"format": "double"
@@ -3249,6 +3449,10 @@
 					"constructorId": {
 						"type": "string",
 						"description": "Return only the items of the cars with a chassis designed by this constructor"
+					},
+					"entrantId": {
+						"type": "string",
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`"
 					},
 					"minPos": {
 						"type": "integer",
@@ -3509,6 +3713,10 @@
 						"type": "string",
 						"description": "Return only the items of the cars with a chassis designed by this constructor"
 					},
+					"entrantId": {
+						"type": "string",
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`"
+					},
 					"minPos": {
 						"type": "integer",
 						"format": "int32",
@@ -3540,6 +3748,10 @@
 					"hasStarted": {
 						"type": "boolean",
 						"description": "If `true`, return only the results of entries that started the race (as determined by the result status)"
+					},
+					"eventName": {
+						"type": "string",
+						"description": "Return only the results of the races whose event name contains this text (case insensitive), e.g. `monaco`"
 					}
 				},
 				"type": "object",
@@ -3691,6 +3903,10 @@
 					"constructorId": {
 						"type": "string",
 						"description": "Return only the items of the cars with a chassis designed by this constructor"
+					},
+					"entrantId": {
+						"type": "string",
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`"
 					},
 					"lap": {
 						"type": "integer",
@@ -4016,6 +4232,10 @@
 						"type": "string",
 						"description": "Return only the items of the cars with a chassis designed by this constructor"
 					},
+					"entrantId": {
+						"type": "string",
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`"
+					},
 					"compound": {
 						"$ref": "#/components/schemas/TyreCompound",
 						"description": "If specified, returns only the stints on this compound"
@@ -4093,15 +4313,15 @@
 						"type": "string",
 						"description": "Name to display (`name` of the driver or constructor)"
 					},
-					"countryId": {
-						"type": "string",
-						"description": "Country (alpha-2 code) of the nationality of the driver, or of origin of the constructor"
+					"country": {
+						"$ref": "#/components/schemas/CountryDTO",
+						"description": "Country of the nationality of the driver, or of origin of the constructor"
 					}
 				},
 				"required": [
 					"id",
 					"name",
-					"countryId"
+					"country"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4252,6 +4472,11 @@
 						"type": "string",
 						"nullable": true,
 						"description": "Name of the event (e.g. `Hungarian Grand Prix`). `null` in the records of a whole season"
+					},
+					"date": {
+						"type": "string",
+						"nullable": true,
+						"description": "`YYYY-MM-DD`, if known. `null` in the records of a whole season"
 					},
 					"from": {
 						"properties": {
@@ -4416,6 +4641,148 @@
 					"countryId",
 					"countryName",
 					"wins"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"RecordCategoryDTO": {
+				"type": "string",
+				"enum": [
+					"wins",
+					"poles",
+					"podiums",
+					"fastestLaps",
+					"championships",
+					"age",
+					"career",
+					"races"
+				]
+			},
+			"RecordCatalogUnit": {
+				"type": "string",
+				"enum": [
+					"count",
+					"races",
+					"days",
+					"milliseconds",
+					"percent"
+				],
+				"description": "`count`, `races` (streaks), `days` (ages), `milliseconds` and `percent` (0 to 100)"
+			},
+			"RecordCatalogItemDTO": {
+				"description": "A record of the catalogue, with its best entries",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Identifier of the record (`wins`, `winStreak`, `youngestWinner`...)"
+					},
+					"category": {
+						"$ref": "#/components/schemas/RecordCategoryDTO"
+					},
+					"unit": {
+						"$ref": "#/components/schemas/RecordCatalogUnit"
+					},
+					"lowerIsBetter": {
+						"type": "boolean",
+						"description": "The best value is the smallest one (the youngest...)"
+					},
+					"entries": {
+						"items": {
+							"$ref": "#/components/schemas/RecordEntryDTO"
+						},
+						"type": "array",
+						"description": "The best entries, the first one is the record holder. A driver appears at most once"
+					}
+				},
+				"required": [
+					"id",
+					"category",
+					"unit",
+					"lowerIsBetter",
+					"entries"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"RecentRecordDTO": {
+				"description": "A record broken recently, with the mark that it beat",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"category": {
+						"$ref": "#/components/schemas/RecordCategoryDTO"
+					},
+					"unit": {
+						"$ref": "#/components/schemas/RecordCatalogUnit"
+					},
+					"driver": {
+						"$ref": "#/components/schemas/RecordsEntityDTO"
+					},
+					"value": {
+						"type": "number",
+						"format": "double"
+					},
+					"race": {
+						"$ref": "#/components/schemas/RecordRaceDTO"
+					},
+					"previous": {
+						"properties": {
+							"value": {
+								"type": "number",
+								"format": "double"
+							},
+							"driver": {
+								"$ref": "#/components/schemas/RecordsEntityDTO"
+							}
+						},
+						"required": [
+							"value",
+							"driver"
+						],
+						"type": "object",
+						"description": "The mark that was beaten. Missing if it is the first one"
+					}
+				},
+				"required": [
+					"id",
+					"category",
+					"unit",
+					"driver",
+					"value",
+					"race"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"RecordHistoryItemDTO": {
+				"description": "One step in the history of a record",
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"record",
+							"tie"
+						],
+						"description": "`record`: the previous mark was beaten. `tie`: the mark was equalled"
+					},
+					"driver": {
+						"$ref": "#/components/schemas/RecordsEntityDTO"
+					},
+					"value": {
+						"type": "number",
+						"format": "double"
+					},
+					"race": {
+						"$ref": "#/components/schemas/RecordRaceDTO",
+						"description": "Race in which it happened (the last one of a streak)"
+					}
+				},
+				"required": [
+					"kind",
+					"driver",
+					"value",
+					"race"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4791,6 +5158,15 @@
 						"required": false,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"description": "If `true`, only the countries that are the nationality of a driver with at least one race result",
+						"in": "query",
+						"name": "withDrivers",
+						"required": false,
+						"schema": {
+							"type": "boolean"
 						}
 					}
 				]
@@ -5270,6 +5646,49 @@
 				]
 			}
 		},
+		"/circuits/{id}/position-changes": {
+			"get": {
+				"operationId": "CircuitController_getPositionChanges",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CircuitPositionChangesDTO"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get how often the drivers swap places in the races of a circuit (average number of drivers that change position between two consecutive laps, leaving out the first lap and the laps in the pits), with the percentile among the circuits. Only races with lap times (1996 onwards). They are changes of position at the end of the lap, not overtakes",
+				"tags": [
+					"Circuits"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the circuit",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
 		"/circuit-layouts": {
 			"get": {
 				"operationId": "CircuitLayoutController_get",
@@ -5503,6 +5922,66 @@
 						"required": true,
 						"schema": {
 							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/circuit-layouts/{id}/record-history": {
+			"get": {
+				"operationId": "CircuitLayoutController_getRecordHistory",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/CircuitLayoutRecordDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "How the record of the layout evolved: every race (or qualifying) that beat the best time of the previous ones, from the oldest to the newest. The race laps only exist from 1996. With it, the record \"as of\" an event is the last item before it, and an event that is in the list broke the record",
+				"tags": [
+					"Circuit layouts"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the circuit layout (e.g. `silverstone-2010`)",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "`lap`: fastest lap of a race. `track`: fastest lap of a qualifying session (sprint qualifying left out)",
+						"in": "query",
+						"name": "type",
+						"required": false,
+						"schema": {
+							"default": "lap",
+							"type": "string",
+							"enum": [
+								"lap",
+								"track"
+							]
 						}
 					}
 				]
@@ -6249,6 +6728,100 @@
 				]
 			}
 		},
+		"/entrants/{id}/season-stats": {
+			"get": {
+				"operationId": "EntrantController_getSeasonStats",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/SeasonStats"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get what the entrant did in each season it had a race entry: races, starts, wins, podiums, poles, 1-2 finishes and points. Ascending order of season",
+				"tags": [
+					"Entrants"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the entrant",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "scuderia-ferrari"
+					}
+				]
+			}
+		},
+		"/entrants/{id}/titles": {
+			"get": {
+				"operationId": "EntrantController_getTitles",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/ConstructorsTitle"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the Constructors' Championships won by the own constructor of the entrant, with the runner-up, the margin and when the title was decided. Ascending order of season. It only contains the seasons it won",
+				"tags": [
+					"Entrants"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the entrant",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "scuderia-ferrari"
+					}
+				]
+			}
+		},
 		"/constructors": {
 			"get": {
 				"operationId": "ConstructorController_get",
@@ -6636,6 +7209,100 @@
 							"type": "string"
 						},
 						"example": "tyrrell"
+					}
+				]
+			}
+		},
+		"/constructors/{id}/season-stats": {
+			"get": {
+				"operationId": "ConstructorController_getSeasonStats",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/SeasonStats"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get what the cars with the chassis of the constructor did in each season: races, starts, wins, podiums, poles, 1-2 finishes and points of all its drivers, whatever the team. Ascending order of season",
+				"tags": [
+					"Constructors"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the constructor",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "ferrari"
+					}
+				]
+			}
+		},
+		"/constructors/{id}/titles": {
+			"get": {
+				"operationId": "ConstructorController_getTitles",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/ConstructorsTitle"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the Constructors' Championships won by the constructor (with any engine), with the runner-up, the margin and when the title was decided. Ascending order of season. It only contains the seasons it won",
+				"tags": [
+					"Constructors"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the constructor",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "ferrari"
 					}
 				]
 			}
@@ -8037,6 +8704,15 @@
 						}
 					},
 					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
 						"in": "query",
 						"name": "position",
 						"required": false,
@@ -8223,6 +8899,15 @@
 						}
 					},
 					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
 						"in": "query",
 						"name": "position",
 						"required": false,
@@ -8393,6 +9078,15 @@
 						"description": "Return only the items of the cars with a chassis designed by this constructor",
 						"in": "query",
 						"name": "constructorId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -8605,6 +9299,15 @@
 						}
 					},
 					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
 						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
 						"in": "query",
 						"name": "minPos",
@@ -8811,6 +9514,15 @@
 						}
 					},
 					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
 						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
 						"in": "query",
 						"name": "minPos",
@@ -8875,6 +9587,15 @@
 						"required": false,
 						"schema": {
 							"type": "boolean"
+						}
+					},
+					{
+						"description": "Return only the results of the races whose event name contains this text (case insensitive), e.g. `monaco`",
+						"in": "query",
+						"name": "eventName",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -9040,6 +9761,15 @@
 						"description": "Return only the items of the cars with a chassis designed by this constructor",
 						"in": "query",
 						"name": "constructorId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
 						"required": false,
 						"schema": {
 							"type": "string"
@@ -9971,6 +10701,15 @@
 						}
 					},
 					{
+						"description": "Return only the items of the entries run by this entrant (team), e.g. `mclaren`",
+						"in": "query",
+						"name": "entrantId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
 						"description": "If specified, returns only the stints on this compound",
 						"in": "query",
 						"name": "compound",
@@ -10358,6 +11097,209 @@
 						"required": false,
 						"schema": {
 							"$ref": "#/components/schemas/TrendGroupBy"
+						}
+					}
+				]
+			}
+		},
+		"/records/catalog": {
+			"get": {
+				"operationId": "RecordsController_getCatalog",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/RecordCatalogItemDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "The catalogue of records (wins, poles, streaks, ages, titles...): the best entries of each one, with the race (and date) in which they were set",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Alpha-2 code: only the drivers of this nationality compete",
+						"in": "query",
+						"name": "countryId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Entries of every record",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"default": 5,
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/records/recent": {
+			"get": {
+				"operationId": "RecordsController_getRecentRecords",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/RecentRecordDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "The records that were broken most recently, newest first, with the mark that they beat",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Number of records",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"default": 8,
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/records/catalog/{id}": {
+			"get": {
+				"operationId": "RecordsController_getCatalogItem",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RecordCatalogItemDTO"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "A record of the catalogue with up to `limit` entries",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Identifier of the record, as in `/records/catalog`",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Alpha-2 code: only the drivers of this nationality compete",
+						"in": "query",
+						"name": "countryId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Entries of the record",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"default": 5,
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/records/catalog/{id}/history": {
+			"get": {
+				"operationId": "RecordsController_getRecordHistory",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/RecordHistoryItemDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "How the record changed hands: every time the mark was beaten (`record`) or equalled (`tie`), oldest first",
+				"tags": [
+					"Records"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Identifier of the record, as in `/records/catalog`",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Alpha-2 code: only the drivers of this nationality compete",
+						"in": "query",
+						"name": "countryId",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]

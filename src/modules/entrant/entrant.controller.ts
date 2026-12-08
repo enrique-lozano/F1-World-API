@@ -4,12 +4,14 @@ import { IncludeQueryParam } from '../../models/include-filter';
 import { CommonQueryParams } from '../../models/query-params';
 import {
   CareerStats,
+  ConstructorsTitle,
   EntrantChampionship,
   EntrantConstructorUsage,
   EntrantDTO,
   EntrantLineage,
   EntrantNameUsage,
-  EntrantSeasonDTO
+  EntrantSeasonDTO,
+  SeasonStats
 } from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
 import { EntrantService } from './entrant.service';
@@ -128,5 +130,27 @@ export class EntrantController extends CommonController {
   @Response<JsonApiError>('4XX', 'Client error')
   async getChampionships(@Path() id: string): Promise<EntrantChampionship[]> {
     return this.tryKyselyExecution(new EntrantService().getChampionships(id));
+  }
+
+  /** Get what the entrant did in each season it had a race entry: races, starts, wins, podiums, poles, 1-2 finishes and points. Ascending order of season
+   *
+   * @param id The ID of the entrant
+   * @example id "scuderia-ferrari"
+   */
+  @Get('{id}/season-stats')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getSeasonStats(@Path() id: string): Promise<SeasonStats[]> {
+    return this.tryKyselyExecution(new EntrantService().getSeasonStats(id));
+  }
+
+  /** Get the Constructors' Championships won by the own constructor of the entrant, with the runner-up, the margin and when the title was decided. Ascending order of season. It only contains the seasons it won
+   *
+   * @param id The ID of the entrant
+   * @example id "scuderia-ferrari"
+   */
+  @Get('{id}/titles')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getTitles(@Path() id: string): Promise<ConstructorsTitle[]> {
+    return this.tryKyselyExecution(new EntrantService().getTitles(id));
   }
 }

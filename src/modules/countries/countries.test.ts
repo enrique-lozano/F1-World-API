@@ -20,6 +20,18 @@ describe('Test countries functionality', () => {
     expect(res.commonName).toBe('España');
   });
 
+  test('Only the countries with drivers', async () => {
+    const all = await getUrlResponseForTesting<CountryDTO[]>('/countries');
+    const res = await getUrlResponseForTesting<CountryDTO[]>('/countries', {
+      withDrivers: 'true'
+    });
+    const codes = res.map((c) => c.alpha2Code);
+
+    expect(codes).toContain('GB');
+    expect(codes).not.toContain('AW');
+    expect(res.length).toBeLessThan(all.length);
+  });
+
   test('Nested countries are translated too', async () => {
     const res = await getUrlResponseForTesting<{
       data: { country: CountryDTO }[];

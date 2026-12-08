@@ -8,7 +8,7 @@ import { CountryController } from './countries.controller';
 
 export class CountryService
   extends DbService
-  implements Pick<CountryController, 'getById' | 'get'>
+  implements Pick<CountryController, 'getById'>
 {
   static getCountriesSelect<T extends keyof DB>(
     qb: SelectQueryBuilder<DB, T | 'countries', object>,
@@ -36,10 +36,18 @@ export class CountryService
       ) as SelectQueryBuilder<DB, 'countries' | T, CountryDTO>;
   }
 
-  get(): Promise<CountryDTO[]> {
-    return CountryService.getCountriesSelect(
-      this.db.selectFrom('countries')
-    ).execute();
+  get(withDrivers?: boolean): Promise<CountryDTO[]> {
+    return CountryService.getCountriesSelect(this.db.selectFrom('countries'))
+      .$if(!!withDrivers, (qb) =>
+        qb.where(
+          sql<boolean>`EXISTS (
+            SELECT 1 FROM drivers
+              JOIN entries ON entries.driverId = drivers.id
+              JOIN raceResults ON raceResults.entryId = entries.id
+              WHERE drivers.nationalityCountryId = countries.alpha2Code)`
+        )
+      )
+      .execute();
   }
 
   getById(countryId: string): Promise<CountryDTO> {

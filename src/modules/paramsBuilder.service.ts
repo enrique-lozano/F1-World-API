@@ -45,8 +45,20 @@ export class ParamsBuilderService extends DbService {
     obj: SessionEntryQueryParams
   ): SelectQueryBuilder<DB, T, Partial<unknown>> {
     return this.getSessionsWithParamas(fromTable as any, obj)
-      .$if(obj.driverId != undefined || obj.constructorId != undefined, (qb) =>
-        qb.innerJoin('entries', 'entries.id', `${fromTable}.entryId`)
+      .$if(
+        obj.driverId != undefined ||
+          obj.constructorId != undefined ||
+          obj.entrantId != undefined,
+        (qb) => qb.innerJoin('entries', 'entries.id', `${fromTable}.entryId`)
+      )
+      .$if(obj.entrantId != undefined, (qb) =>
+        qb
+          .innerJoin(
+            'entrantSeasons',
+            'entrantSeasons.id',
+            'entries.entrantSeasonId'
+          )
+          .where('entrantSeasons.entrantId', '==', obj.entrantId!)
       )
       .$if(obj.driverId != undefined, (qb) =>
         qb.where('entries.driverId', '==', obj.driverId!)

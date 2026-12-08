@@ -3,16 +3,23 @@ import { getCountryName } from '../../i18n/country-names';
 import {
   LeaderboardEntryDTO,
   RecordDTO,
+  RecordCatalogItemDTO,
   RecordEntryDTO,
+  RecordHistoryItemDTO,
+  RecordRaceDTO,
+  RecentRecordDTO,
   RecordsEntityDTO,
   TrendNationalityWinsDTO,
   TrendPeriodDTO
 } from '../../models/dto/records.dto';
+import type { Countries } from '../../models/db/country.db';
+import type { CountryDTO } from '../../models/dto/country.dto';
 import { PageMetadata, Paginator } from '../../models/pagination';
 import { DbService } from '../../services/db.service';
 import { HttpException } from '../../utils/custom-error';
 import { ConstructorStandingService } from '../constructor-standings/constructor-standings.service';
 import { DriverStandingService } from '../driver-standings/driver-standings.service';
+import { Catalog, catalogSpec } from './records.catalog';
 import type {
   LeaderboardQueryParams,
   TrendGroupBy
@@ -43,6 +50,8 @@ interface Race {
   season: number;
   round: number;
   eventName: string;
+  sessionId: string;
+  grandPrixId: string;
 
   /** `YYYY-MM-DD` */
   date: string | null;
@@ -59,13 +68,20 @@ interface Streak {
 
 type Totals = Omit<LeaderboardEntryDTO, 'rank' | 'entity'>;
 
+/** A driver or constructor as it is kept in the dataset. The country is resolved when answering, because its name depends on the locale of the request */
+type EntityRow = { id: string; name: string; countryId: string };
+type StoredEntry = Omit<RecordEntryDTO, 'driver'> & { driver: EntityRow };
+type StoredRecord = Omit<RecordDTO, 'entries'> & { entries: StoredEntry[] };
+
 interface Dataset {
   races: Race[];
-  drivers: Map<string, RecordsEntityDTO & { dateOfBirth: string }>;
-  constructors: Map<string, RecordsEntityDTO>;
+  countries: Map<string, Countries>;
+  drivers: Map<string, EntityRow & { dateOfBirth: string }>;
+  constructors: Map<string, EntityRow>;
   totals: Record<Kind, Map<string, Totals>>;
   streaks: Record<'win' | 'podium' | 'points', Map<string, Streak>>;
-  records: RecordDTO[];
+  records: StoredRecord[];
+  catalog: Catalog;
 }
 
 const emptyTotals = (): Totals => ({
@@ -131,6 +147,15 @@ export class RecordsService extends DbService {
       });
 
     const entities = kind === 'driver' ? data.drivers : data.constructors;
+    const toDTO = ({
+      entity,
+      ...item
+    }: {
+      entity: EntityRow;
+    } & Totals & { rank: number }): LeaderboardEntryDTO => ({
+      ...item,
+      entity: toEntityDTO(data.countries, entity)
+    });
     const all = [...data.totals[kind]]
       .map(([id, totals]) => ({ entity: entities.get(id)!, ...totals }))
       .sort((a, b) => {
@@ -172,15 +197,127 @@ export class RecordsService extends DbService {
         paginator.pageNo,
         paginator.pageSize
       ),
-      data: filtered.slice(
-        paginator.sqlOffset,
-        paginator.sqlOffset + paginator.pageSize
-      )
+      data: filtered
+        .slice(paginator.sqlOffset, paginator.sqlOffset + paginator.pageSize)
+        .map(toDTO)
+    };
+  }
+
+  /** The catalogue: the best entries of every record, optionally only among the drivers of a country */
+  async getCatalog(
+    countryId?: string,
+    limit = RECORD_ENTRIES
+  ): Promise<RecordCatalogItemDTO[]> {
+    const { catalog, drivers, countries } = await this.getDataset();
+
+    return catalog.specs.map((spec) =>
+      this.catalogItem(catalog, drivers, countries, spec.id, countryId, limit)
+    );
+  }
+
+  async getCatalogItem(
+    id: string,
+    countryId?: string,
+    limit = RECORD_ENTRIES
+  ): Promise<RecordCatalogItemDTO> {
+    const { catalog, drivers, countries } = await this.getDataset();
+    if (!catalogSpec(id)) throw HttpException.resourceNotFound('default');
+
+    return this.catalogItem(catalog, drivers, countries, id, countryId, limit);
+  }
+
+  async getRecordHistory(
+    id: string,
+    countryId?: string
+  ): Promise<RecordHistoryItemDTO[]> {
+    const { catalog, drivers, countries } = await this.getDataset();
+    const spec = catalogSpec(id);
+    if (!spec) throw HttpException.resourceNotFound('default');
+
+    return catalog.history(spec, countryId).map((h) => ({
+      kind: h.kind,
+      driver: entityOf(drivers, countries, h.driverId),
+      value: h.value,
+      race: raceOf(catalog, h.race, h.from)
+    }));
+  }
+
+  /** The records that were broken most recently (not only equalled), with the mark that they beat */
+  async getRecentRecords(limit: number): Promise<RecentRecordDTO[]> {
+    const { catalog, drivers, countries } = await this.getDataset();
+
+    return catalog.specs
+      .flatMap((spec) => {
+        const history = catalog.history(spec);
+        const last = history.at(-1);
+        if (!last || last.kind !== 'record') return [];
+        const previous = history.filter(
+          (h) => h.race !== last.race || h.driverId !== last.driverId
+        );
+        const before = [...previous].reverse().find((h) => h.race < last.race);
+
+        return [
+          {
+            id: spec.id,
+            category: spec.category,
+            unit: spec.unit,
+            driver: entityOf(drivers, countries, last.driverId),
+            value: last.value,
+            race: raceOf(catalog, last.race, last.from),
+            previous: before && {
+              driver: entityOf(drivers, countries, before.driverId),
+              value: before.value
+            },
+            order: last.race
+          }
+        ];
+      })
+      .sort((a, b) => b.order - a.order)
+      .slice(0, limit)
+      .map((r) => ({
+        id: r.id,
+        category: r.category,
+        unit: r.unit,
+        driver: r.driver,
+        value: r.value,
+        race: r.race,
+        previous: r.previous
+      }));
+  }
+
+  private catalogItem(
+    catalog: Catalog,
+    drivers: Dataset['drivers'],
+    countries: Dataset['countries'],
+    id: string,
+    countryId: string | undefined,
+    limit: number
+  ): RecordCatalogItemDTO {
+    const spec = catalogSpec(id)!;
+
+    return {
+      id: spec.id,
+      category: spec.category,
+      unit: spec.unit,
+      lowerIsBetter: !!spec.lowerIsBetter,
+      entries: catalog.entries(spec, limit, countryId).map((e) => ({
+        driver: entityOf(drivers, countries, e.driverId),
+        value: e.value,
+        race: raceOf(catalog, e.race, e.from)
+      }))
     };
   }
 
   async getRecordBook(): Promise<RecordDTO[]> {
-    return (await this.getDataset()).records;
+    const { records, countries } = await this.getDataset();
+
+    return records.map((record) => ({
+      ...record,
+      entries: record.entries.map(({ driver, ...entry }) => ({
+        ...entry,
+        driver: toEntityDTO(countries, driver)
+      }))
+    }));
   }
 
   async getTrends(groupBy: TrendGroupBy): Promise<TrendPeriodDTO[]> {
@@ -285,7 +422,7 @@ export class RecordsService extends DbService {
   }
 
   private async buildDataset(): Promise<Dataset> {
-    const [rowsRes, sessionsRes, driversRes, constructorsRes] =
+    const [rowsRes, sessionsRes, driversRes, constructorsRes, countriesRes] =
       await Promise.all([
         sql<ResultRow & { sessionId: string }>`
           SELECT rr.sessionId, e.driverId, ch.constructorId, rr.positionText, rr.positionOrder,
@@ -297,8 +434,13 @@ export class RecordsService extends DbService {
           LEFT JOIN resultStatuses rs ON rs.code = rr.positionText
           WHERE substr(rr.sessionId, 9) = 'R'
           ORDER BY rr.sessionId, rr.positionOrder`.execute(this.db),
-        sql<{ id: string; eventName: string; date: string | null }>`
-          SELECT s.id, gp.fullName AS eventName, NULLIF(substr(s.startDateTime, 1, 10), '') AS date
+        sql<{
+          id: string;
+          eventName: string;
+          grandPrixId: string;
+          date: string | null;
+        }>`
+          SELECT s.id, gp.id AS grandPrixId, gp.fullName AS eventName, NULLIF(substr(s.startDateTime, 1, 10), '') AS date
           FROM sessions s JOIN events ev ON ev.id = s.eventId
           JOIN grandsPrix gp ON gp.id = ev.grandPrixId
           WHERE s.abbreviation = 'R'
@@ -315,9 +457,13 @@ export class RecordsService extends DbService {
           id: string;
           name: string;
           countryId: string;
-        }>`SELECT id, name, countryId FROM constructors`.execute(this.db)
+        }>`SELECT id, name, countryId FROM constructors`.execute(this.db),
+        sql<Countries>`SELECT alpha2Code, alpha3Code, region, subregion FROM countries`.execute(
+          this.db
+        )
       ]);
 
+    const countries = new Map(countriesRes.rows.map((c) => [c.alpha2Code, c]));
     const drivers = new Map(driversRes.rows.map((d) => [d.id, d]));
     const constructors = new Map(constructorsRes.rows.map((c) => [c.id, c]));
 
@@ -334,6 +480,8 @@ export class RecordsService extends DbService {
         season: Number(s.id.slice(0, 4)),
         round: Number(s.id.slice(5, 7)),
         eventName: s.eventName,
+        sessionId: s.id,
+        grandPrixId: s.grandPrixId,
         date: s.date,
         results: resultsBySession.get(s.id)!
       }));
@@ -424,7 +572,8 @@ export class RecordsService extends DbService {
       }
     });
 
-    await this.addPointsFastestLapsAndChampionships(totals, races);
+    const { fastestLaps, champions } =
+      await this.addPointsFastestLapsAndChampionships(totals, races);
 
     for (const [id, streak] of streaks.win) {
       totals.driver.get(id)!.winStreak = streak.best;
@@ -440,11 +589,18 @@ export class RecordsService extends DbService {
 
     const dataset: Dataset = {
       races,
+      countries,
       drivers,
       constructors,
       totals,
       streaks,
-      records: []
+      records: [],
+      catalog: new Catalog({
+        races,
+        drivers,
+        champions,
+        fastestLaps
+      })
     };
 
     this.setConstructorWinStreaks(dataset);
@@ -479,7 +635,10 @@ export class RecordsService extends DbService {
   private async addPointsFastestLapsAndChampionships(
     totals: Dataset['totals'],
     races: Race[]
-  ) {
+  ): Promise<{
+    fastestLaps: Map<string, Set<string>>;
+    champions: Map<number, string>;
+  }> {
     const [pointsRes, fastestRes] = await Promise.all([
       sql<{
         driverId: string;
@@ -492,7 +651,7 @@ export class RecordsService extends DbService {
         JOIN chassis ch ON ch.id = e.chassisId
         GROUP BY e.driverId, ch.constructorId`.execute(this.db),
       // Fastest lap of each race: the minimum lap time of the session
-      sql<{ driverId: string; constructorId: string }>`
+      sql<{ sessionId: string; driverId: string; constructorId: string }>`
         SELECT DISTINCT l.sessionId, e.driverId, ch.constructorId
         FROM raceLaps l
         JOIN (SELECT sessionId, MIN(time) AS best FROM raceLaps
@@ -517,6 +676,7 @@ export class RecordsService extends DbService {
     }
 
     // A race with a tie for the fastest lap between two cars of the same constructor counts once
+    const fastestLaps = new Map<string, Set<string>>();
     const seenConstructors = new Set<string>();
     for (const row of fastestRes.rows as {
       sessionId: string;
@@ -524,6 +684,9 @@ export class RecordsService extends DbService {
       constructorId: string;
     }[]) {
       get('driver', row.driverId).fastestLaps++;
+      const inRace = fastestLaps.get(row.sessionId) ?? new Set<string>();
+      inRace.add(row.driverId);
+      fastestLaps.set(row.sessionId, inRace);
 
       const key = `${row.sessionId}/${row.constructorId}`;
       if (!seenConstructors.has(key)) {
@@ -550,14 +713,20 @@ export class RecordsService extends DbService {
       })
     );
 
-    for (const { driverId, constructorId } of champions) {
-      if (driverId) get('driver', driverId).championships++;
+    const championOf = new Map<number, string>();
+    champions.forEach(({ driverId, constructorId }, i) => {
+      if (driverId) {
+        get('driver', driverId).championships++;
+        championOf.set(seasons[i], driverId);
+      }
       if (constructorId) get('constructor', constructorId).championships++;
-    }
+    });
+
+    return { fastestLaps, champions: championOf };
   }
 
-  private buildRecords({ races, drivers, streaks }: Dataset): RecordDTO[] {
-    const driverOf = (id: string): RecordsEntityDTO => {
+  private buildRecords({ races, drivers, streaks }: Dataset): StoredRecord[] {
+    const driverOf = (id: string): EntityRow => {
       const { name, countryId } = drivers.get(id)!;
       return { id, name, countryId };
     };
@@ -565,6 +734,7 @@ export class RecordsService extends DbService {
       season: races[index].season,
       round: races[index].round,
       eventName: races[index].eventName,
+      date: races[index].date,
       ...(from !== undefined && from !== index
         ? { from: { season: races[from].season, round: races[from].round } }
         : {})
@@ -572,7 +742,7 @@ export class RecordsService extends DbService {
 
     /** The best entry of each driver, sorted from best to worst (the earliest first in a tie) */
     const top = (
-      entries: (RecordEntryDTO & { index: number })[],
+      entries: (StoredEntry & { index: number })[],
       direction: 1 | -1
     ) => {
       const bestOfDriver = new Map<string, (typeof entries)[number]>();
@@ -591,9 +761,9 @@ export class RecordsService extends DbService {
     };
 
     // Age of the winners in the day of the race
-    const winnerAges: (RecordEntryDTO & { index: number })[] = [];
+    const winnerAges: (StoredEntry & { index: number })[] = [];
     // Margin between the first and the second classified
-    const margins: (RecordEntryDTO & { index: number })[] = [];
+    const margins: (StoredEntry & { index: number })[] = [];
     // Wins and poles of each driver in each season
     const winsInSeason = new Map<string, number>();
     const polesInSeason = new Map<string, number>();
@@ -760,19 +930,60 @@ const withoutIndex = ({
   driver,
   value,
   race
-}: RecordEntryDTO & { index: number }): RecordEntryDTO => ({
+}: StoredEntry & { index: number }): StoredEntry => ({
   driver,
   value,
   race
 });
 
 /** The biggest margins (a driver can appear several times) */
-function topMargins(margins: (RecordEntryDTO & { index: number })[]) {
+function topMargins(margins: (StoredEntry & { index: number })[]) {
   return margins
     .sort((a, b) => b.value - a.value || a.index - b.index)
     .slice(0, RECORD_ENTRIES)
     .map(withoutIndex);
 }
+
+const toEntityDTO = (
+  countries: Dataset['countries'],
+  { id, name, countryId }: EntityRow
+): RecordsEntityDTO => ({
+  id,
+  name,
+  country: {
+    ...countries.get(countryId)!,
+    commonName: getCountryName(countryId)
+  } satisfies CountryDTO
+});
+
+const entityOf = (
+  drivers: Dataset['drivers'],
+  countries: Dataset['countries'],
+  id: string
+): RecordsEntityDTO => toEntityDTO(countries, drivers.get(id)!);
+
+const raceOf = (
+  catalog: Catalog,
+  index: number,
+  from?: number
+): RecordRaceDTO => {
+  const race = catalog.races[index];
+
+  return {
+    season: race.season,
+    round: race.round,
+    eventName: race.eventName,
+    date: race.date,
+    ...(from !== undefined && from !== index
+      ? {
+          from: {
+            season: catalog.races[from].season,
+            round: catalog.races[from].round
+          }
+        }
+      : {})
+  };
+};
 
 const periodOf = (season: number, groupBy: TrendGroupBy) =>
   groupBy === 'decade' ? Math.floor(season / 10) * 10 : season;
@@ -781,8 +992,8 @@ const round = (value: number, decimals: number) =>
   Math.round(value * 10 ** decimals) / 10 ** decimals;
 
 function compare(
-  a: { entity: RecordsEntityDTO } & Totals,
-  b: { entity: RecordsEntityDTO } & Totals,
+  a: { entity: EntityRow } & Totals,
+  b: { entity: EntityRow } & Totals,
   key: SortKey
 ) {
   return key === 'name'

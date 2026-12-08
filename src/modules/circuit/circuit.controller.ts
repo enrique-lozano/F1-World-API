@@ -5,6 +5,7 @@ import { CommonQueryParams } from '../../models/query-params';
 import {
   CircuitDTO,
   CircuitRecordsDTO,
+  CircuitPositionChangesDTO,
   CircuitWinnerDTO
 } from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
@@ -79,5 +80,15 @@ export class CircuitController extends CommonController {
   @Response<JsonApiError>('4XX', 'Client error')
   getWinners(@Path() id: string): Promise<CircuitWinnerDTO[]> {
     return this.tryKyselyExecution(new CircuitService().getWinners(id));
+  }
+
+  /** Get how often the drivers swap places in the races of a circuit (average number of drivers that change position between two consecutive laps, leaving out the first lap and the laps in the pits), with the percentile among the circuits. Only races with lap times (1996 onwards). They are changes of position at the end of the lap, not overtakes
+   *
+   * @param id The ID of the circuit
+   * */
+  @Get('/{id}/position-changes')
+  @Response<JsonApiError>('4XX', 'Client error')
+  getPositionChanges(@Path() id: string): Promise<CircuitPositionChangesDTO> {
+    return this.tryKyselyExecution(new CircuitService().getPositionChanges(id));
   }
 }

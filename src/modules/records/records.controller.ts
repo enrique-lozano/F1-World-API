@@ -1,8 +1,11 @@
-import { Get, Queries, Query, Response, Route, Tags } from 'tsoa';
+import { Get, Path, Queries, Query, Response, Route, Tags } from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
 import {
   LeaderboardEntryDTO,
+  RecentRecordDTO,
+  RecordCatalogItemDTO,
   RecordDTO,
+  RecordHistoryItemDTO,
   TrendNationalityWinsDTO,
   TrendPeriodDTO
 } from '../../models/dto/records.dto';
@@ -80,6 +83,68 @@ export class RecordsController extends CommonController {
   ): Promise<TrendNationalityWinsDTO[]> {
     return this.tryKyselyExecution(
       new RecordsService().getNationalityWins(groupBy)
+    );
+  }
+
+  /** The catalogue of records (wins, poles, streaks, ages, titles...): the best entries of each one, with the race (and date) in which they were set
+   *
+   * @param countryId Alpha-2 code: only the drivers of this nationality compete
+   * @param limit Entries of every record
+   */
+  @Get('/catalog')
+  async getCatalog(
+    @Query() countryId?: string,
+    @Query() limit: number = 5
+  ): Promise<RecordCatalogItemDTO[]> {
+    return this.tryKyselyExecution(
+      new RecordsService().getCatalog(countryId, Math.min(limit, 100))
+    );
+  }
+
+  /** The records that were broken most recently, newest first, with the mark that they beat
+   *
+   * @param limit Number of records
+   */
+  @Get('/recent')
+  async getRecentRecords(
+    @Query() limit: number = 8
+  ): Promise<RecentRecordDTO[]> {
+    return this.tryKyselyExecution(
+      new RecordsService().getRecentRecords(Math.min(limit, 50))
+    );
+  }
+
+  /** A record of the catalogue with up to `limit` entries
+   *
+   * @param id Identifier of the record, as in `/records/catalog`
+   * @param countryId Alpha-2 code: only the drivers of this nationality compete
+   * @param limit Entries of the record
+   */
+  @Get('/catalog/{id}')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getCatalogItem(
+    @Path() id: string,
+    @Query() countryId?: string,
+    @Query() limit: number = 5
+  ): Promise<RecordCatalogItemDTO> {
+    return this.tryKyselyExecution(
+      new RecordsService().getCatalogItem(id, countryId, Math.min(limit, 100))
+    );
+  }
+
+  /** How the record changed hands: every time the mark was beaten (`record`) or equalled (`tie`), oldest first
+   *
+   * @param id Identifier of the record, as in `/records/catalog`
+   * @param countryId Alpha-2 code: only the drivers of this nationality compete
+   */
+  @Get('/catalog/{id}/history')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getRecordHistory(
+    @Path() id: string,
+    @Query() countryId?: string
+  ): Promise<RecordHistoryItemDTO[]> {
+    return this.tryKyselyExecution(
+      new RecordsService().getRecordHistory(id, countryId)
     );
   }
 }
