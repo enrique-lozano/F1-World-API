@@ -23,6 +23,9 @@ export interface RaceResultQueryParams extends ResultsFiltersQueryParams {
 
   /** If `true`, return only the results of entries that started the race (as determined by the result status) */
   hasStarted?: boolean;
+
+  /** Return only the results of the races whose event name contains this text (case insensitive), e.g. `monaco` */
+  eventName?: string;
 }
 
 @Route('races/results')
@@ -132,6 +135,15 @@ export class RaceResultService extends DbService {
           ) = (
             SELECT MIN(time) FROM raceLaps AS sessionLaps
             WHERE sessionLaps.sessionId = raceResults.sessionId
+          )`
+        )
+      )
+      .$if(!!obj.eventName?.trim(), (qb) =>
+        qb.where(
+          sql<boolean>`EXISTS (
+            SELECT 1 FROM events
+            WHERE events.id = substr(raceResults.sessionId, 1, 7)
+              AND LOWER(events.name) LIKE ${`%${obj.eventName!.trim().toLowerCase()}%`}
           )`
         )
       )
