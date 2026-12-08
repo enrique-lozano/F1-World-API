@@ -9,7 +9,8 @@ import { DB, Drivers } from '../../models/db';
 import {
   DriverCareerStats,
   DriverDTO,
-  DriverEventResultDTO
+  DriverEventResultDTO,
+  SeasonStats
 } from '../../models/dto';
 import { DbService } from '../../services/db.service';
 import { HttpException } from '../../utils/custom-error';
@@ -295,6 +296,19 @@ export class DriverService
           : null
       })
     );
+  }
+
+  /** What the driver did in each season (see `SeasonStats`), in ascending order */
+  async getSeasonStats(driverId: string): Promise<SeasonStats[]> {
+    const driver = await this.db
+      .selectFrom('drivers')
+      .select('id')
+      .where('id', '==', driverId)
+      .executeTakeFirst();
+
+    if (!driver) throw HttpException.resourceNotFound('default');
+
+    return new CareerService().getSeasonStats('driverId', driverId);
   }
 
   async getDriverStats(driverId: string): Promise<DriverCareerStats> {

@@ -52,6 +52,8 @@ interface Fact {
   pole: boolean;
   front: boolean;
   points: boolean;
+  /** Took the start and did not finish (or was not classified) */
+  retired: boolean;
   grid: number | null;
   finish: number | null;
 }
@@ -71,6 +73,7 @@ export const RECORD_IDS = [
   'winPct',
   'winPctInSeason',
   'winsAtSameGp',
+  'winsFromPole',
   'poles',
   'polesInSeason',
   'poleStreak',
@@ -80,6 +83,7 @@ export const RECORD_IDS = [
   'podiumStreak',
   'pointsStreak',
   'fastestLaps',
+  'hatTricks',
   'championships',
   'consecutiveTitles',
   'youngestChampion',
@@ -89,13 +93,20 @@ export const RECORD_IDS = [
   'youngestPodium',
   'oldestPodium',
   'youngestPole',
+  'youngestScorer',
+  'oldestScorer',
   'youngestStarter',
   'oldestStarter',
   'starts',
   'seasons',
+  'consecutiveStarts',
   'startsBeforeFirstWin',
   'startsBeforeFirstPodium',
+  'racesWithoutWin',
+  'racesWithoutPodium',
+  'dnfs',
   'winningMargin',
+  'smallestWinningMargin',
   'biggestClimb',
   'longestRace'
 ] as const;
@@ -135,6 +146,7 @@ function buildFacts(races: CatalogRace[]) {
         pole: false,
         front: false,
         points: false,
+        retired: false,
         grid: null,
         finish: null
       };
@@ -151,6 +163,8 @@ function buildFacts(races: CatalogRace[]) {
       f.pole ||= grid === 1;
       f.front ||= grid === 1 || grid === 2;
       f.points ||= (row.points ?? 0) > 0;
+      f.retired ||=
+        row.started === 1 && ['DNF', 'NC'].includes(row.positionText);
       f.grid ??= grid;
       f.finish = f.finish === null ? finish : Math.min(f.finish, finish ?? 99);
     }
@@ -290,6 +304,44 @@ const lastRaceOfSeasons = (races: CatalogRace[]) => {
   return last;
 };
 
+/** Gap between the winner and the second, in the races where both finished in the same lap */
+const winningMargins = ({ races }: Ctx): Emission[] =>
+  races.flatMap((race, index) => {
+    const winners = race.results.filter((r) => r.positionText === '1');
+    const second = race.results.filter((r) => r.positionText === '2');
+    if (winners.length !== 1 || second.length !== 1) return [];
+    const [w] = winners;
+    const [s] = second;
+
+    // Only when the cars finished in the same lap and the times are not the gap
+    return w.time && s.time && w.laps && w.laps === s.laps && s.time > w.time
+      ? [{ race: index, driverId: w.driverId, value: s.time - w.time }]
+      : [];
+  });
+
+/** Races in a row in which the driver took the start, without missing a single one of the calendar */
+const consecutiveStarts = ({ races, facts }: Ctx): Emission[] => {
+  const current = new Map<string, { n: number; from: number; last: number }>();
+  const out: Emission[] = [];
+
+  races.forEach((_, index) => {
+    for (const [driverId, f] of facts[index]) {
+      if (!f.started) continue;
+      const previous = current.get(driverId);
+      const s =
+        previous && previous.last === index - 1
+          ? previous
+          : { n: 0, from: index, last: index };
+      s.n++;
+      s.last = index;
+      current.set(driverId, s);
+      out.push({ race: index, driverId, value: s.n, from: s.from });
+    }
+  });
+
+  return out;
+};
+
 const SPECS: Spec[] = [
   {
     id: 'wins',
@@ -336,6 +388,12 @@ const SPECS: Spec[] = [
       (f) => f.win,
       (r) => r.grandPrixId
     )
+  },
+  {
+    id: 'winsFromPole',
+    category: 'wins',
+    unit: 'count',
+    emissions: running((f) => f.win && f.pole)
   },
   {
     id: 'poles',
@@ -401,6 +459,27 @@ const SPECS: Spec[] = [
 
       races.forEach((race, index) => {
         for (const driverId of fastestLaps.get(race.sessionId) ?? []) {
+          const value = (counts.get(driverId) ?? 0) + 1;
+          counts.set(driverId, value);
+          out.push({ race: index, driverId, value });
+        }
+      });
+
+      return out;
+    }
+  },
+  {
+    id: 'hatTricks',
+    category: 'fastestLaps',
+    unit: 'count',
+    emissions: ({ races, facts, fastestLaps }) => {
+      const counts = new Map<string, number>();
+      const out: Emission[] = [];
+
+      races.forEach((race, index) => {
+        for (const [driverId, f] of facts[index]) {
+          if (!f.win || !f.pole) continue;
+          if (!fastestLaps.get(race.sessionId)?.has(driverId)) continue;
           const value = (counts.get(driverId) ?? 0) + 1;
           counts.set(driverId, value);
           out.push({ race: index, driverId, value });
@@ -516,6 +595,19 @@ const SPECS: Spec[] = [
     emissions: age((f) => f.pole)
   },
   {
+    id: 'youngestScorer',
+    category: 'age',
+    unit: 'days',
+    lowerIsBetter: true,
+    emissions: age((f) => f.points)
+  },
+  {
+    id: 'oldestScorer',
+    category: 'age',
+    unit: 'days',
+    emissions: age((f) => f.points)
+  },
+  {
     id: 'youngestStarter',
     category: 'age',
     unit: 'days',
@@ -557,6 +649,12 @@ const SPECS: Spec[] = [
     }
   },
   {
+    id: 'consecutiveStarts',
+    category: 'career',
+    unit: 'races',
+    emissions: consecutiveStarts
+  },
+  {
     id: 'startsBeforeFirstWin',
     category: 'career',
     unit: 'count',
@@ -569,26 +667,35 @@ const SPECS: Spec[] = [
     emissions: startsBefore((f) => f.podium)
   },
   {
+    id: 'racesWithoutWin',
+    category: 'career',
+    unit: 'races',
+    emissions: streak((f) => !f.win)
+  },
+  {
+    id: 'racesWithoutPodium',
+    category: 'career',
+    unit: 'races',
+    emissions: streak((f) => !f.podium)
+  },
+  {
+    id: 'dnfs',
+    category: 'career',
+    unit: 'count',
+    emissions: running((f) => f.retired)
+  },
+  {
     id: 'winningMargin',
     category: 'races',
     unit: 'milliseconds',
-    emissions: ({ races }) =>
-      races.flatMap((race, index) => {
-        const winners = race.results.filter((r) => r.positionText === '1');
-        const second = race.results.filter((r) => r.positionText === '2');
-        if (winners.length !== 1 || second.length !== 1) return [];
-        const [w] = winners;
-        const [s] = second;
-
-        // Only when the cars finished in the same lap and the times are not the gap
-        return w.time &&
-          s.time &&
-          w.laps &&
-          w.laps === s.laps &&
-          s.time > w.time
-          ? [{ race: index, driverId: w.driverId, value: s.time - w.time }]
-          : [];
-      })
+    emissions: winningMargins
+  },
+  {
+    id: 'smallestWinningMargin',
+    category: 'races',
+    unit: 'milliseconds',
+    lowerIsBetter: true,
+    emissions: winningMargins
   },
   {
     id: 'biggestClimb',

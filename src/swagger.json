@@ -1547,6 +1547,11 @@
 						"type": "number",
 						"format": "double",
 						"description": "If specified, returns only the entrants that had at least one entry in this season"
+					},
+					"lastSeasonFrom": {
+						"type": "number",
+						"format": "double",
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season"
 					}
 				},
 				"type": "object",
@@ -1901,10 +1906,23 @@
 						"format": "double",
 						"description": "Sum of the points of all the race results of the season, including the results dropped from the championship"
 					},
+					"positionCounts": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "How many results of the season's races were at each classified position: index 0 is the number of first places, index 1 of second places... up to the 20th. Lets any scoring system be applied to seasons of different eras"
+					},
 					"maxPoints": {
 						"type": "number",
 						"format": "double",
 						"description": "Most points that two cars could score in the season under its rules: the points of the first and second places of every race and sprint (the point for the fastest lap is not counted)"
+					},
+					"maxPointsPerCar": {
+						"type": "number",
+						"format": "double",
+						"description": "Most points that one car could score in the season under its rules: the points of the winner of every race and sprint (the point for the fastest lap is not counted)"
 					},
 					"qualifyingGap": {
 						"type": "number",
@@ -1922,7 +1940,9 @@
 					"poles",
 					"oneTwos",
 					"points",
+					"positionCounts",
 					"maxPoints",
+					"maxPointsPerCar",
 					"qualifyingGap"
 				],
 				"type": "object",
@@ -2027,6 +2047,11 @@
 					"countryId": {
 						"type": "string",
 						"description": "If specified, returns only the constructors of this country (alpha-2 code, e.g. `GB`)"
+					},
+					"lastSeasonFrom": {
+						"type": "number",
+						"format": "double",
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season"
 					}
 				},
 				"type": "object",
@@ -2365,6 +2390,11 @@
 					"nationalityId": {
 						"type": "string",
 						"description": "If specified, returns only drivers of this nationality"
+					},
+					"lastSeasonFrom": {
+						"type": "number",
+						"format": "double",
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season"
 					},
 					"birthBefore": {
 						"type": "string",
@@ -4426,6 +4456,11 @@
 						"description": "Comma-separated list of columns to sort by, with an optional `-` prefix for the descending order: `name`, `races`, `starts`, `wins`, `podiums`, `poles`, `fastestLaps`, `points`, `championships` and `winStreak`. The ranking (`rank`) follows the first one",
 						"example": "-podiums",
 						"default": "-wins"
+					},
+					"scoring": {
+						"type": "string",
+						"description": "Points of each finishing position, comma-separated, from the first (at most 20): `25,18,15,12,10,8,6,4,2,1`. If specified, `points` is calculated by applying this system to the race results of the whole career (no sprints, fastest-lap point or double points), so the careers of different eras can be compared. Also used when sorting by `points`",
+						"example": "25,18,15,12,10,8,6,4,2,1"
 					}
 				},
 				"type": "object",
@@ -6357,6 +6392,16 @@
 							"format": "double",
 							"type": "number"
 						}
+					},
+					{
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season",
+						"in": "query",
+						"name": "lastSeasonFrom",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
 					}
 				]
 			}
@@ -6959,6 +7004,16 @@
 						"required": false,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season",
+						"in": "query",
+						"name": "lastSeasonFrom",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					}
 				]
@@ -7590,6 +7645,16 @@
 						}
 					},
 					{
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season",
+						"in": "query",
+						"name": "lastSeasonFrom",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
 						"description": "If specified, return only the drivers whose birth is before this value.\nThe param value should have the format `YYYY-MM-DD`",
 						"in": "query",
 						"name": "birthBefore",
@@ -7784,6 +7849,53 @@
 				"parameters": [
 					{
 						"description": "The ID of the driver to get its statistics",
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "alonso"
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/season-stats": {
+			"get": {
+				"operationId": "DriverController_getSeasonStats",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/SeasonStats"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get what the driver did in each season: races, starts, wins, podiums, poles, points (as awarded and with the current scoring system) and the most points one car could score. Ascending order of season",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the driver",
 						"in": "path",
 						"name": "driverId",
 						"required": true,
@@ -10885,6 +10997,16 @@
 							"type": "string"
 						},
 						"example": "-podiums"
+					},
+					{
+						"description": "Points of each finishing position, comma-separated, from the first (at most 20): `25,18,15,12,10,8,6,4,2,1`. If specified, `points` is calculated by applying this system to the race results of the whole career (no sprints, fastest-lap point or double points), so the careers of different eras can be compared. Also used when sorting by `points`",
+						"in": "query",
+						"name": "scoring",
+						"required": false,
+						"schema": {
+							"type": "string"
+						},
+						"example": "25,18,15,12,10,8,6,4,2,1"
 					}
 				]
 			}
@@ -11000,6 +11122,16 @@
 							"type": "string"
 						},
 						"example": "-podiums"
+					},
+					{
+						"description": "Points of each finishing position, comma-separated, from the first (at most 20): `25,18,15,12,10,8,6,4,2,1`. If specified, `points` is calculated by applying this system to the race results of the whole career (no sprints, fastest-lap point or double points), so the careers of different eras can be compared. Also used when sorting by `points`",
+						"in": "query",
+						"name": "scoring",
+						"required": false,
+						"schema": {
+							"type": "string"
+						},
+						"example": "25,18,15,12,10,8,6,4,2,1"
 					}
 				]
 			}

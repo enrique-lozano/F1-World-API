@@ -37,6 +37,21 @@ describe('Test records functionality', () => {
     expect(res.totalElements).toBeGreaterThan(700);
   });
 
+  test('A custom scoring system recalculates the points of the careers', async () => {
+    const res = await getUrlResponseForTesting<Page>(
+      '/records/leaderboards/drivers',
+      { pageSize: '1', sort: '-points', scoring: '1' }
+    );
+
+    // One point per win: the ranking by points is the ranking by wins
+    expect(res.data[0].entity.id).toBe('lewis-hamilton');
+    expect(res.data[0].points).toBe(res.data[0].wins);
+
+    await getUrlForTesting('/records/leaderboards/drivers', {
+      scoring: '1,x'
+    }).expect(400);
+  });
+
   test('The leaderboard totals match the stats of the driver', async () => {
     const stats = await getUrlResponseForTesting<
       Omit<LeaderboardEntryDTO, 'rank' | 'entity' | 'winStreak'>
@@ -198,6 +213,18 @@ describe('Test records functionality', () => {
       );
       expect(byId.get('youngestWinner')?.lowerIsBetter).toBe(true);
       expect(byId.get('winStreak')?.entries[0].race.date).toBeTruthy();
+
+      const top = (id: string) => byId.get(id)?.entries[0];
+      expect(top('winsFromPole')?.driver.id).toBe('lewis-hamilton');
+      expect(top('hatTricks')?.driver.id).toBe('michael-schumacher');
+      expect(top('dnfs')?.driver.id).toBe('de-cesaris');
+      expect(top('racesWithoutWin')?.driver.id).toBe('de-cesaris');
+      expect(top('consecutiveStarts')?.value).toBeGreaterThan(200);
+      expect(top('youngestScorer')?.driver.id).toBe('max-verstappen');
+      expect(byId.get('smallestWinningMargin')?.lowerIsBetter).toBe(true);
+      expect(top('smallestWinningMargin')?.value).toBeLessThan(
+        top('winningMargin')!.value
+      );
     });
 
     test('The values of the catalogue match the leaderboard', async () => {

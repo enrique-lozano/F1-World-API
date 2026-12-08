@@ -79,6 +79,8 @@ interface Dataset {
   drivers: Map<string, EntityRow & { dateOfBirth: string }>;
   constructors: Map<string, EntityRow>;
   totals: Record<Kind, Map<string, Totals>>;
+  /** How many race results each driver/constructor has at each position (index 0 = first place), up to the 20th. Lets the leaderboards apply another scoring system */
+  positionCounts: Record<Kind, Map<string, number[]>>;
   streaks: Record<'win' | 'podium' | 'points', Map<string, Streak>>;
   records: StoredRecord[];
   catalog: Catalog;
@@ -97,6 +99,9 @@ const emptyTotals = (): Totals => ({
 });
 
 const isPodium = (row: ResultRow) => ['1', '2', '3'].includes(row.positionText);
+
+/** Positions that a custom scoring system can give points to */
+const SCORED_POSITIONS = 20;
 
 /** Keys that can be used in the `sort` of the leaderboards */
 const SORT_KEYS = [
@@ -146,6 +151,7 @@ export class RecordsService extends DbService {
         return { key, direction: descending ? -1 : 1 };
       });
 
+    const scoring = parseScoring(params.scoring);
     const entities = kind === 'driver' ? data.drivers : data.constructors;
     const toDTO = ({
       entity,
@@ -157,7 +163,17 @@ export class RecordsService extends DbService {
       entity: toEntityDTO(data.countries, entity)
     });
     const all = [...data.totals[kind]]
-      .map(([id, totals]) => ({ entity: entities.get(id)!, ...totals }))
+      .map(([id, totals]) => ({
+        entity: entities.get(id)!,
+        ...totals,
+        // With a custom system the points are those of the finishing positions only
+        ...(scoring && {
+          points: (data.positionCounts[kind].get(id) ?? []).reduce(
+            (sum, count, i) => sum + count * (scoring[i] ?? 0),
+            0
+          )
+        })
+      }))
       .sort((a, b) => {
         for (const { key, direction } of sortItems) {
           const diff = compare(a, b, key) * direction;
@@ -490,6 +506,10 @@ export class RecordsService extends DbService {
       driver: new Map(),
       constructor: new Map()
     };
+    const positionCounts: Dataset['positionCounts'] = {
+      driver: new Map(),
+      constructor: new Map()
+    };
     const streaks: Dataset['streaks'] = {
       win: new Map(),
       podium: new Map(),
@@ -528,6 +548,15 @@ export class RecordsService extends DbService {
           if (isPodium(row)) flags.podiums.add(row.positionText);
           flags.pole ||= row.gridPosition === 1;
           flags.points ||= (row.points ?? 0) > 0;
+
+          const position = Number(row.positionText);
+          if (position >= 1 && position <= SCORED_POSITIONS) {
+            const counts =
+              positionCounts[kind].get(id) ??
+              new Array<number>(SCORED_POSITIONS).fill(0);
+            counts[position - 1]++;
+            positionCounts[kind].set(id, counts);
+          }
         }
 
         for (const [id, flags] of perEntity) {
@@ -593,6 +622,7 @@ export class RecordsService extends DbService {
       drivers,
       constructors,
       totals,
+      positionCounts,
       streaks,
       records: [],
       catalog: new Catalog({
@@ -990,6 +1020,24 @@ const periodOf = (season: number, groupBy: TrendGroupBy) =>
 
 const round = (value: number, decimals: number) =>
   Math.round(value * 10 ** decimals) / 10 ** decimals;
+
+/** Points per position of the `scoring` parameter (`25,18,15`): positions after the last one score nothing */
+function parseScoring(scoring?: string) {
+  if (!scoring) return undefined;
+
+  const points = scoring.split(',').map(Number);
+  if (
+    points.length > SCORED_POSITIONS ||
+    points.some((p) => !Number.isFinite(p) || p < 0)
+  )
+    throw HttpException.fromStatusAndCode(400, 'validation_error', {
+      detail: {
+        fieldsErrors: `scoring: up to ${SCORED_POSITIONS} comma-separated non-negative numbers`
+      }
+    });
+
+  return points;
+}
 
 function compare(
   a: { entity: EntityRow } & Totals,

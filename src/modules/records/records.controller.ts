@@ -26,6 +26,12 @@ export interface LeaderboardQueryParams extends PageQueryParams {
    * @example "-podiums"
    */
   sort?: string;
+
+  /** Points of each finishing position, comma-separated, from the first (at most 20): `25,18,15,12,10,8,6,4,2,1`. If specified, `points` is calculated by applying this system to the race results of the whole career (no sprints, fastest-lap point or double points), so the careers of different eras can be compared. Also used when sorting by `points`
+   *
+   * @example "25,18,15,12,10,8,6,4,2,1"
+   */
+  scoring?: string;
 }
 
 /** Grouping of the trends: each season, or each decade (`1950`, `1960`...) */

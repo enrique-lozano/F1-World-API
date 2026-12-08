@@ -59,8 +59,14 @@ export interface SeasonStats {
   /** Sum of the points of all the race results of the season, including the results dropped from the championship */
   points: number;
 
+  /** How many results of the season's races were at each classified position: index 0 is the number of first places, index 1 of second places... up to the 20th. Lets any scoring system be applied to seasons of different eras */
+  positionCounts: number[];
+
   /** Most points that two cars could score in the season under its rules: the points of the first and second places of every race and sprint (the point for the fastest lap is not counted) */
   maxPoints: number;
+
+  /** Most points that one car could score in the season under its rules: the points of the winner of every race and sprint (the point for the fastest lap is not counted) */
+  maxPointsPerCar: number;
 
   /** Average over the races of the season of how much slower (in %) its best qualifying lap was than the pole position. `null` if there are no qualifying times */
   qualifyingGap: number | null;

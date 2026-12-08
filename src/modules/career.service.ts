@@ -146,7 +146,13 @@ export class CareerService extends DbService {
     const isRace = sql`${getSessionIdFromIdColumn('raceResults.sessionId')} = 'R'`;
 
     // One row per race of the entity, with what its cars did in it
-    const res = await sql<Omit<SeasonStats, 'maxPoints' | 'qualifyingGap'>>`
+    const res = await sql<
+      Omit<
+        SeasonStats,
+        'maxPoints' | 'maxPointsPerCar' | 'qualifyingGap' | 'positionCounts'
+      > &
+        Record<`p${number}`, number>
+    >`
       SELECT
         season,
         SUM(isEntry) AS races,
@@ -155,7 +161,27 @@ export class CareerService extends DbService {
         SUM(podiums) AS podiums,
         SUM(pole) AS poles,
         SUM(oneTwo) AS oneTwos,
-        TOTAL(points) AS points
+        TOTAL(points) AS points,
+        TOTAL(p1) AS p1,
+        TOTAL(p2) AS p2,
+        TOTAL(p3) AS p3,
+        TOTAL(p4) AS p4,
+        TOTAL(p5) AS p5,
+        TOTAL(p6) AS p6,
+        TOTAL(p7) AS p7,
+        TOTAL(p8) AS p8,
+        TOTAL(p9) AS p9,
+        TOTAL(p10) AS p10,
+        TOTAL(p11) AS p11,
+        TOTAL(p12) AS p12,
+        TOTAL(p13) AS p13,
+        TOTAL(p14) AS p14,
+        TOTAL(p15) AS p15,
+        TOTAL(p16) AS p16,
+        TOTAL(p17) AS p17,
+        TOTAL(p18) AS p18,
+        TOTAL(p19) AS p19,
+        TOTAL(p20) AS p20
       FROM (
         SELECT
           CAST(substr(raceResults.sessionId, 1, 4) AS INT) AS season,
@@ -165,7 +191,27 @@ export class CareerService extends DbService {
           COUNT(DISTINCT CASE WHEN raceResults.positionText IN ('1', '2', '3') THEN raceResults.positionText END) AS podiums,
           MAX(raceResults.gridPosition = 1) AS pole,
           MAX(raceResults.positionText = '1') * MAX(raceResults.positionText = '2') AS oneTwo,
-          TOTAL(raceResults.points) AS points
+          TOTAL(raceResults.points) AS points,
+          TOTAL(raceResults.positionText = '1') AS p1,
+          TOTAL(raceResults.positionText = '2') AS p2,
+          TOTAL(raceResults.positionText = '3') AS p3,
+          TOTAL(raceResults.positionText = '4') AS p4,
+          TOTAL(raceResults.positionText = '5') AS p5,
+          TOTAL(raceResults.positionText = '6') AS p6,
+          TOTAL(raceResults.positionText = '7') AS p7,
+          TOTAL(raceResults.positionText = '8') AS p8,
+          TOTAL(raceResults.positionText = '9') AS p9,
+          TOTAL(raceResults.positionText = '10') AS p10,
+          TOTAL(raceResults.positionText = '11') AS p11,
+          TOTAL(raceResults.positionText = '12') AS p12,
+          TOTAL(raceResults.positionText = '13') AS p13,
+          TOTAL(raceResults.positionText = '14') AS p14,
+          TOTAL(raceResults.positionText = '15') AS p15,
+          TOTAL(raceResults.positionText = '16') AS p16,
+          TOTAL(raceResults.positionText = '17') AS p17,
+          TOTAL(raceResults.positionText = '18') AS p18,
+          TOTAL(raceResults.positionText = '19') AS p19,
+          TOTAL(raceResults.positionText = '20') AS p20
         FROM raceResults
         ${entryJoins('raceResults', column)}
         LEFT JOIN resultStatuses ON resultStatuses.code = raceResults.positionText
@@ -180,18 +226,30 @@ export class CareerService extends DbService {
       this.getQualifyingGaps(column, entityId)
     ]);
 
-    return res.rows.map((row) => ({
-      ...row,
-      maxPoints: maxPoints.get(row.season) ?? 0,
-      qualifyingGap: gaps.get(row.season) ?? null
-    }));
+    return res.rows.map((row) => {
+      const stats = Object.fromEntries(
+        Object.entries(row).filter(([key]) => !/^p\d+$/.test(key))
+      ) as Omit<
+        SeasonStats,
+        'maxPoints' | 'maxPointsPerCar' | 'qualifyingGap' | 'positionCounts'
+      >;
+
+      return {
+        ...stats,
+        positionCounts: Array.from({ length: 20 }, (_, i) => row[`p${i + 1}`]),
+        maxPoints: maxPoints.get(row.season)?.twoCars ?? 0,
+        maxPointsPerCar: maxPoints.get(row.season)?.oneCar ?? 0,
+        qualifyingGap: gaps.get(row.season) ?? null
+      };
+    });
   }
 
-  /** Points of the first and second places of every race and sprint of each season */
+  /** Points of the winner (one car) and of the first and second places (two cars) of every race and sprint of each season */
   private async getMaxPoints() {
-    const res = await sql<{ season: number; maxPoints: number }>`
-      SELECT season, TOTAL(best) AS maxPoints FROM (
+    const res = await sql<{ season: number; oneCar: number; twoCars: number }>`
+      SELECT season, TOTAL(winner) AS oneCar, TOTAL(best) AS twoCars FROM (
         SELECT CAST(substr(sessionId, 1, 4) AS INT) AS season,
+          MAX(CASE WHEN positionText = '1' THEN points END) AS winner,
           MAX(CASE WHEN positionText = '1' THEN points END) +
           COALESCE(MAX(CASE WHEN positionText = '2' THEN points END), 0) AS best
         FROM raceResults
@@ -199,7 +257,7 @@ export class CareerService extends DbService {
         GROUP BY sessionId
       ) GROUP BY season`.execute(this.db);
 
-    return new Map(res.rows.map((r) => [r.season, r.maxPoints]));
+    return new Map(res.rows.map((r) => [r.season, r]));
   }
 
   /** Average gap (%) between the best qualifying lap of the entity and the pole, by season */

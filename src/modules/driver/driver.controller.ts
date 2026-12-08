@@ -1,6 +1,6 @@
 import { Get, Path, Queries, Query, Response, Route, Tags } from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
-import { DriverCareerStats } from '../../models/dto';
+import { DriverCareerStats, SeasonStats } from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
 import { DriverQueryParams, DriverService } from './driver.service';
 
@@ -66,6 +66,19 @@ export class DriverController extends CommonController {
   async getDriverStats(@Path() driverId: string): Promise<DriverCareerStats> {
     return this.tryKyselyExecution(
       new DriverService().getDriverStats(driverId)
+    );
+  }
+
+  /** Get what the driver did in each season: races, starts, wins, podiums, poles, points (as awarded and with the current scoring system) and the most points one car could score. Ascending order of season
+   *
+   * @param driverId The ID of the driver
+   * @example driverId "alonso"
+   */
+  @Get('{driverId}/season-stats')
+  @Response<JsonApiError>('4XX', 'Client error')
+  async getSeasonStats(@Path() driverId: string): Promise<SeasonStats[]> {
+    return this.tryKyselyExecution(
+      new DriverService().getSeasonStats(driverId)
     );
   }
 

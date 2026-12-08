@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { PaginatedItems } from '../../models/pagination';
-import { DriverCareerStats, DriverDTO } from '../../models/dto';
+import { DriverCareerStats, DriverDTO, SeasonStats } from '../../models/dto';
 import {
   getUrlForTesting,
   getUrlResponseForTesting
@@ -149,6 +149,18 @@ describe('Test drivers functionality', () => {
 
     expect(res.championships).toBe(5);
     expect(res.wins).toBe(24);
+  });
+
+  test('Season stats include the points with the current scoring system', async () => {
+    const res = await getUrlResponseForTesting<SeasonStats[]>(
+      '/drivers/michael-schumacher/season-stats'
+    );
+    const season2004 = res.find((x) => x.season === 2004)!;
+
+    expect(season2004.wins).toBe(13);
+    expect(season2004.positionCounts).toHaveLength(20);
+    expect(season2004.positionCounts[0]).toBe(13);
+    expect(season2004.maxPointsPerCar).toBe(180);
   });
 
   test('The stats of a driver that does not exist are a client error', async () => {

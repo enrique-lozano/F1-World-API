@@ -13,7 +13,6 @@ export class CountryController extends CommonController {
   @Get('/')
   @Response<JsonApiError>('4XX', 'Client error')
   // `locale` is applied by the middleware of app.ts, it's declared here for the docs/validation
-   
   get(@Query() locale?: string, @Query() withDrivers?: boolean) {
     return this.tryKyselyExecution(new CountryService().get(withDrivers));
   }
