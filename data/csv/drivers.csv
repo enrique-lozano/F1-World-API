@@ -146,6 +146,7 @@ de-tornaco,Charles de Tornaco,Charles,De Tornaco,Charles de Tornaco,DET,,MALE,19
 leclerc,Charles Leclerc,Charles,Leclerc,Charles Leclerc,LEC,16,MALE,1997-10-16,,Monte Carlo,MC,MC,,https://en.wikipedia.org/wiki/Charles_Leclerc,https://enrique-lozano.github.io/racedex-assets/drivers/leclerc.webp
 charles-pic,Charles Pic,Charles,Pic,Charles Pic,PIC,,MALE,1990-02-15,,Montélimar,FR,FR,,https://en.wikipedia.org/wiki/Charles_Pic,https://enrique-lozano.github.io/racedex-assets/drivers/charles-pic.webp
 pozzi,Charles Pozzi,Charles,Pozzi,Charles Pozzi,POZ,,MALE,1909-08-27,2001-02-28,Paris,FR,FR,,https://en.wikipedia.org/wiki/Charles_Pozzi,https://enrique-lozano.github.io/racedex-assets/drivers/pozzi.webp
+van-acker,Charles Van Acker,Charles,Van Acker,Charles Edward Van Acker,VAN,,MALE,1912-03-14,1998-05-31,Brussels,BE,US,BE,https://en.wikipedia.org/wiki/Charles_Van_Acker,
 miller,Chet Miller,Chet,Miller,Chet Miller,MIL,,MALE,1902-07-19,1953-05-15,Detroit,US,US,,https://en.wikipedia.org/wiki/Chet_Miller,https://enrique-lozano.github.io/racedex-assets/drivers/miller.webp
 landi,Chico Landi,Chico,Landi,Francisco Sacco Land,LAN,,MALE,1907-07-14,1989-06-07,São Paulo,BR,BR,,https://en.wikipedia.org/wiki/Chico_Landi,https://enrique-lozano.github.io/racedex-assets/drivers/landi.webp
 serra,Chico Serra,Chico,Serra,Francisco Serra,SER,,MALE,1957-02-03,,São Paulo,BR,BR,,https://en.wikipedia.org/wiki/Chico_Serra,https://enrique-lozano.github.io/racedex-assets/drivers/serra.webp
@@ -227,6 +228,7 @@ carter,Duane Carter,Duane,Carter,Duane Carter,CAR,,MALE,1913-05-05,1993-05-07,Fr
 dinsmore,Duke Dinsmore,Duke,Dinsmore,J. Carlyle Dinsmore,DIN,,MALE,1913-04-10,1985-10-13,Williamstown,US,US,,https://en.wikipedia.org/wiki/Duke_Dinsmore,https://enrique-lozano.github.io/racedex-assets/drivers/dinsmore.webp
 nalon,Duke Nalon,Dennis,Nalon,Dennis Nalon,NAL,,MALE,1913-03-02,2001-02-26,Chicago,US,US,,https://en.wikipedia.org/wiki/Duke_Nalon,https://enrique-lozano.github.io/racedex-assets/drivers/nalon.webp
 duncan-hamilton,Duncan Hamilton,Duncan,Hamilton,James Duncan Hamilton,HAM,,MALE,1920-04-30,1994-05-13,Cork,IE,IE,,https://en.wikipedia.org/wiki/Duncan_Hamilton_(racing_driver),https://enrique-lozano.github.io/racedex-assets/drivers/duncan-hamilton.webp
+ebb-rose,Ebb Rose,Ebb,Rose,Jesse Ethelbert Rose,ROS,,MALE,1925-02-27,2007-08-27,Houston,US,US,,https://en.wikipedia.org/wiki/Ebb_Rose,
 elisian,Ed Elisian,Ed,Elisian,Ed Elisian,ELI,,MALE,1926-12-09,1959-08-30,Oakland,US,US,,https://en.wikipedia.org/wiki/Ed_Elisian,https://enrique-lozano.github.io/racedex-assets/drivers/elisian.webp
 cheever,Eddie Cheever,Eddie,Cheever,Edward McKay Cheever Jr.,CHE,,MALE,1958-01-10,,Phoenix,US,US,,https://en.wikipedia.org/wiki/Eddie_Cheever,https://enrique-lozano.github.io/racedex-assets/drivers/cheever.webp
 irvine,Eddie Irvine,Eddie,Irvine,Edmund Irvine Jr.,IRV,,MALE,1965-11-10,,Newtownards,GB,GB,,https://en.wikipedia.org/wiki/Eddie_Irvine,https://enrique-lozano.github.io/racedex-assets/drivers/irvine.webp
@@ -310,6 +312,7 @@ george-amick,George Amick,George,Amick,George R. Amick,AMI,,MALE,1924-10-24,1959
 connor,George Connor,George,Connor,George Connor,CON,,MALE,1906-08-16,2001-03-28,Rialto,US,US,,https://en.wikipedia.org/wiki/George_Connor_(racing_driver),https://enrique-lozano.github.io/racedex-assets/drivers/connor.webp
 constantine,George Constantine,George,Constantine,George J. Constantine,CON,,MALE,1918-02-22,1968-01-07,Southbridge,US,US,,https://en.wikipedia.org/wiki/George_Constantine_(racing_driver),https://enrique-lozano.github.io/racedex-assets/drivers/constantine.webp
 eaton,George Eaton,George,Eaton,George Ross Eaton,EAT,,MALE,1945-11-12,,Toronto,CA,CA,,https://en.wikipedia.org/wiki/George_Eaton_(racing_driver),https://enrique-lozano.github.io/racedex-assets/drivers/eaton.webp
+st-john,Keith St John,Keith,St John,Keith St John,STJ,,MALE,1937-05-05,2018-11-21,London,GB,GB,,,
 kenny-eaton,Kenny Eaton,Kenny,Eaton,Kenneth H. Eaton,EAT,,MALE,1916-08-16,1980-12-31,Lewisville,US,US,,,
 follmer,George Follmer,George,Follmer,George Follmer,FOL,,MALE,1934-01-27,,Phoenix,US,US,,https://en.wikipedia.org/wiki/George_Follmer,https://enrique-lozano.github.io/racedex-assets/drivers/follmer.webp
 fonder,George Fonder,George,Fonder,George Fonder,FON,,MALE,1917-06-22,1958-06-14,Elmhurst,US,US,,https://en.wikipedia.org/wiki/George_Fonder,https://enrique-lozano.github.io/racedex-assets/drivers/fonder.webp
@@ -580,6 +583,7 @@ perez-sala,Luis Pérez-Sala,Luis,Pérez-Sala,Luis Pérez-Sala Valls-Taberner,PER
 bueno,Luiz Bueno,Luiz,Bueno,Luiz Pereira Bueno,BUE,,MALE,1937-01-16,2011-02-08,São Paulo,BR,BR,,https://en.wikipedia.org/wiki/Luiz_Bueno,https://enrique-lozano.github.io/racedex-assets/drivers/bueno.webp
 razia,Luiz Razia,Luiz,Razia,Luiz Tadeu Razia Filho,RAZ,,MALE,1989-04-04,,Barreiras,BR,BR,,https://en.wikipedia.org/wiki/Luiz_Razia,
 botha,Luki Botha,Luki,Botha,Lukas Botha,BOT,,MALE,1930-01-16,2006-10-01,Pretoria,ZA,ZA,,https://en.wikipedia.org/wiki/Luki_Botha,https://enrique-lozano.github.io/racedex-assets/drivers/botha.webp
+gavin,Oliver Gavin,Oliver,Gavin,Oliver Benjamin Gavin,GAV,,MALE,1972-09-29,,Huntingdon,GB,GB,,https://en.wikipedia.org/wiki/Oliver_Gavin,
 ma-qinghua,Qing Hua Ma,Qing Hua,Ma,Qing Hua Ma,QIN,,MALE,1987-12-25,,Shanghai,CN,CN,,https://en.wikipedia.org/wiki/Ma_Qinghua,
 hellings,Mack Hellings,Mack,Hellings,Ronald Hellings,HEL,,MALE,1915-09-14,1951-11-11,Fort Dodge,US,US,,https://en.wikipedia.org/wiki/Mack_Hellings,https://enrique-lozano.github.io/racedex-assets/drivers/hellings.webp
 manfred-winkelhock,Manfred Winkelhock,Manfred,Winkelhock,Manfred Winkelhock,WIN,,MALE,1951-10-06,1985-08-12,Waiblingen,DE,DE,,https://en.wikipedia.org/wiki/Manfred_Winkelhock,https://enrique-lozano.github.io/racedex-assets/drivers/manfred-winkelhock.webp

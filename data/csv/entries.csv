@@ -73,7 +73,7 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1950-MAU,johnny-mauro,25,1950-johnny-mauro,Johnny Mauro,alfa-romeo-8c-308,alfa-romeo-158,,firestone,0
 1950-ADE,ader,27,1950-sampson-manufacturing,Sampson Manufacturing,rae-unknown,offenhauser-l4-c-3,,firestone,0
 1950-AGA-28,agabashian,28,1950-kurtis-kraft-inc,Wynn's Friction / Kurtis-Kraft,kurtis-3000,offenhauser-l4-c-3,,firestone,0
-1950-WAC,wacker,29,1950-redmer,Redmer,stevens-unknown,offenhauser-l4-4-5,,firestone,0
+1950-VAN,van-acker,29,1950-redmer,Redmer,stevens-unknown,offenhauser-l4-4-5,,firestone,0
 1950-ROS-31,rose,31,1950-howard-keck,Offenhauser/Howard Keck,deidt-tuffanelli-derrico,offenhauser-l4-4-5,,firestone,0
 1950-NAL,nalon,38,1950-novi-mobil,Novi Mobil,kurtis-unknown,novi-l8-c-3,,firestone,0
 1950-KLA,kladis,39,1950-federal-engineering,Federal Engineering,maserati-8ctf,maserati-l8-c-3,,firestone,0
@@ -2216,7 +2216,7 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1960-CHR,christie,38,1960-federal-auto-associates,Federal Engineering,kurtis-500c,offenhauser-l4-4-5,,firestone,0
 1960-HAL-39,norm-hall,39,1960-ridgewood-builders,Ridgewood Builders,kuzma-indy-roadster,offenhauser-l4-4-5,,firestone,0
 1960-HOM,homeier,39,1960-norman-hall,Ridgewood Builders,kuzma-indy-roadster,offenhauser-l4-4-5,,firestone,0
-1960-ROS,rose,41,1960-john-zink,John Zink,moore-unknown,offenhauser-l4-4-5,,firestone,0
+1960-ROS,ebb-rose,41,1960-john-zink,John Zink,moore-unknown,offenhauser-l4-4-5,,firestone,0
 1960-VEI,veith,44,1960-peter-schmidt,Peter Schmidt,meskowski-unknown,offenhauser-l4-4-5,,firestone,0
 1960-RUS,eddie-russo,46,1960-c-o-prather,Go-Kart/C.O. Prather,kurtis-500g,offenhauser-l4-4-5,,firestone,0
 1960-HAR,gene-hartley,48,1960-chapman-s-root,Sumar/Chapman Root,kurtis-500g,offenhauser-l4-4-5,,firestone,0
@@ -3730,7 +3730,7 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1968-SIF-17,siffert,17,1968-rrc-walker-racing-team,Rob Walker / Jack Durlacher Racing Team,lotus-49,cosworth-dfv,ford,firestone,0
 1968-BON-18,bonnier,18,1968-joakim-bonnier-racing-team,Joakim Bonnier Racing Team,mclaren-m5a,brm-p101,,goodyear,0
 1968-GUR-19,gurney,19,1968-anglo-american-racers,Anglo American Racers,eagle-t1g,weslake-58,,goodyear,0
-1968-BLO,blokdyk,20,1968-ken-sheppherd,Ken Sheppherd,mclaren-m2b,climax-v8,,goodyear,0
+1968-STJ,st-john,20,1968-ken-sheppherd,Ken Sheppherd,mclaren-m2b,climax-v8,,goodyear,0
 1968-MOS-21,moser,21,1968-charles-vogele-racing,Charles Vögele Racing,brabham-bt20,repco-620,,goodyear,0
 1968-HOB-22,hobbs,22,1968-bernard-white-racing,Bernard White Racing,brm-p261,brm-p101,,goodyear,0
 1968-HIL-1,graham-hill,1,1968-team-lotus,Gold Leaf Team Lotus,lotus-49b,cosworth-dfv,ford,firestone,0
@@ -6407,7 +6407,7 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1995-MAG,jan-magnussen,8,1995-mclaren,Marlboro McLaren Mercedes,mclaren-mp4-10b,mercedes-fo-110,,goodyear,0
 1995-YAM,katsumi-yamamoto,16,1995-pacific-racing,Pacific Grand Prix Ltd,pacific-pr02,cosworth-edc,ford,goodyear,0
 1995-NOD-22,noda,22,1995-forti,Parmalat Forti Ford,forti-fg01-95,cosworth-edd,ford,goodyear,0
-1995-SER,servoz-gavin,17,1995-pacific-racing,Pacific Grand Prix Ltd,pacific-pr02,cosworth-edc,ford,goodyear,0
+1995-GAV,gavin,17,1995-pacific-racing,Pacific Grand Prix Ltd,pacific-pr02,cosworth-edc,ford,goodyear,0
 1996-MSC,michael-schumacher,1,1996-scuderia-ferrari,Scuderia Ferrari,ferrari-f310,ferrari-046,,goodyear,0
 1996-IRV,irvine,2,1996-scuderia-ferrari,Scuderia Ferrari,ferrari-f310,ferrari-046,,goodyear,0
 1996-ALE,alesi,3,1996-benetton,Mild Seven Benetton Renault,benetton-b196,renault-rs8,,goodyear,0
