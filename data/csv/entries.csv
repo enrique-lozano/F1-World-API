@@ -1689,7 +1689,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1958-DAV,davis,28,1958-osca-automobili,OSCA Automobili,osca-f2,osca-372,,pirelli,0
 1958-GON,jose-froilan-gonzalez,30,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-MIE,mieres,32,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
-1958-MON,montgomerie-charrington,2,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-GOD-4,godia,4,1958-francesco-godia-sales,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-BEH-6,behra,6,1958-owen-racing-organisation,Owen Racing Organisation,brm-p25,brm-258,,dunlop,0
 1958-SCH-8-b,schell,8,1958-owen-racing-organisation,Owen Racing Organisation,brm-p25,brm-258,,dunlop,0
@@ -3129,7 +3128,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1964-IRE-46,ireland,46,1964-british-racing-partnership,British Racing Partnership,brp-mk-2,brm-p56-v8-1-5,,dunlop,0
 1964-TRI-48,trintignant,48,1964-maurice-trintignant,Privé,brm-p57,brm-p56-v8-1-5,,dunlop,0
 1964-DEA,cabral,50,1964-derrington-francis-racing-team,Derrington-Francis Racing Team,derrington-francis-d-f,ats-100,,goodyear,0
-1964-GUB,gubby,52,1964-dw-racing-enterprises,Privé,lotus-24,climax-fpf-l4-1-5,,dunlop,0
 1964-PIL-54,andre-pilette,54,1964-equipe-scirocco-belge,Equipe Scirocco Belge,scirocco-sp,climax-fwmv-v8-1-5,,dunlop,0
 1964-RAB-56,raby,56,1964-ian-raby-racing,Ian Raby Racing,brabham-bt3,brm-p56-v8-1-5,,dunlop,0
 1964-TAY-58,john-taylor,58,1964-bob-gerard,Bob Gerard Racing,cooper-t60,climax-fwmv-v8-1-5,,dunlop,0
@@ -5680,7 +5678,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1982-LEE-33,lees,33,1982-theodore-racing,Theodore Racing Team,theodore-ty02,cosworth-dfv,ford,goodyear,0
 1982-MOR,moreno,12,1982-team-lotus,John Player Team Lotus,lotus-91,cosworth-dfv,ford,goodyear,0
 1982-TAM,tambay,27,1982-scuderia-ferrari,Scuderia Ferrari SpA SEFAC,ferrari-126c2,ferrari-021,,goodyear,0
-1982-GHI,ghinzani,32,1982-osella,Osella Squadra Corse,osella-fa1c,cosworth-dfv,ford,pirelli,0
 1982-LEE-12,lees,12,1982-team-lotus,John Player Team Lotus,lotus-91,cosworth-dfv,ford,goodyear,0
 1982-SER-b,serra,20,1982-fittipaldi-automotive,Fittipaldi Automotive,fittipaldi-f9,cosworth-dfv,ford,pirelli,0
 1982-KEE-a,keegan,17,1982-march-engineering,Rothmans March Grand Prix Team,march-821,cosworth-dfv,ford,avon,0
@@ -6620,7 +6617,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 2003-VER,jos-verstappen,19,2003-minardi,European Minardi Cosworth,minardi-ps03,cosworth-cr-3,,bridgestone,0
 2003-PAN,panis,20,2003-toyota-racing,Panasonic Toyota Racing,toyota-tf103,toyota-rvx-03,,michelin,0
 2003-DAM,da-matta,21,2003-toyota-racing,Panasonic Toyota Racing,toyota-tf103,toyota-rvx-03,,michelin,0
-2003-BER,bernoldi,23,2003-team-arrows-f1,Team Arrows F1,arrows-a23,asiatech-v10,,bridgestone,0
 2003-MCN,mcnish,34,2003-renault-f1-team,Mild Seven Renault F1 Team,renault-r23,renault-rs23,,michelin,1
 2003-BOB,bobbi,39,2003-minardi,European Minardi Cosworth,minardi-ps03,cosworth-cr-3,,bridgestone,1
 2003-MSC-b,michael-schumacher,1,2003-scuderia-ferrari,Scuderia Ferrari Marlboro,ferrari-f2003-ga,ferrari-052,,bridgestone,0
