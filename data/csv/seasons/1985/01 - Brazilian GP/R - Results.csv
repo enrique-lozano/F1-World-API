@@ -24,3 +24,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1985-MAN,23,DNF,,5,,8,0,1,1,0,,exhaust
 1985-BAL,24,DNF,,24,,7,0,1,1,0,,turbo
 1985-PIQ,25,DNF,,8,,2,0,1,1,0,,transmission
+1985-WAT-20,26,WD,,,,,0,1,1,,,
+1985-JOH-19,27,WD,,,,,0,1,1,,,

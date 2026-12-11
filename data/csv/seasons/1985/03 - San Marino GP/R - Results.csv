@@ -25,3 +25,4 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1985-PAT-a,24,DNF,,18,,4,0,1,1,0,,engine
 1985-PRO,25,DSQ,,6,,60,0,1,1,0,,car-underweight
 1985-PAL,26,DNS,,17,,,0,1,1,0,,engine
+1985-WAT-20,27,WD,,,,,0,1,1,,,

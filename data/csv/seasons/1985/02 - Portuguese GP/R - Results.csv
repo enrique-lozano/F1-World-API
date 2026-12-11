@@ -25,3 +25,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1985-ALL-10,24,DNF,,20,,3,0,1,1,0,,spun-off
 1985-HES-8,25,DNF,,19,,3,0,1,1,0,,electrical
 1985-PAL,26,DNF,,23,,2,0,1,1,0,,suspension
+1985-WAT-20,27,WD,,,,,0,1,1,,,
+1985-JOH-19,28,WD,,,,,0,1,1,,,

@@ -58,7 +58,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1950-RUS,paul-russo,7,1950-paul-russo-and-ray-nichels,Paul Russo & Ray Nichels,nichels-unknown,offenhauser-l4-4-5,,firestone,0
 1950-WAL-8,wallard,8,1950-blue-crown-spark-plug,Blue Crown Spark Plug/Moore,moore-unknown,offenhauser-l4-4-5,,firestone,0
 1950-LIN,linden,9,1950-bruce-and-louis-bromme,Bruce & Louis Bromme,bromme-unknown,offenhauser-l4-4-5,,firestone,0
-1950-ROS-9,rose,9,1950-bruce-and-louis-bromme,Bruce & Louis Bromme,bromme-unknown,offenhauser-l4-4-5,,firestone,0
 1950-VUK,vukovich,10,1950-indianapolis-race-cars,Indianapolis Race Cars,maserati-8ctf,maserati-l8-c-3,,firestone,0
 1950-BAN,banks,12,1950-indianapolis-race-cars,Indianapolis Race Cars,maserati-8ctf,offenhauser-l4-c-3,,firestone,0
 1950-BET-14,bettenhausen,14,1950-blue-crown-spark-plug,Blue Crown Spark Plug/Moore,deidt-tuffanelli-derrico,offenhauser-l4-4-5,,firestone,0
@@ -696,7 +695,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1953-NID-78,niday,78,1953-storey-and-ricketts,Storey-Ricketts,kurtis-4000,offenhauser-l4-4-5,,firestone,0
 1953-ARM,armi,79,1953-mel-rae-mel-wiggers,Mel-Rae/Mel Wiggers,kurtis-4000,offenhauser-l4-4-5,,firestone,0
 1953-DUN-81,duncan,81,1953-peter-schmidt,Central Excavating/Pete Salemi,trevis-indycar,offenhauser-l4-4-5,,firestone,0
-1953-GER-82,gerard,82,1953-william-lutes,William Burns,kurtis-2000,offenhauser-l4-4-5,,firestone,0
 1953-NAZ,nazaruk,83,1953-lee-elkins,Kalamazoo/Lee Elkins,turner-unknown,offenhauser-l4-4-5,,firestone,0
 1953-HOM-84,homeier,84,1953-coast-grain,Coast Grain,lesovsky-unknown,offenhauser-l4-4-5,,firestone,0
 1953-TOL-85,tolan,85,1953-blakely-oil,Blakely Oil,kurtis-4000,offenhauser-l4-4-5,,firestone,0
@@ -1691,7 +1689,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1958-DAV,davis,28,1958-osca-automobili,OSCA Automobili,osca-f2,osca-372,,pirelli,0
 1958-GON,jose-froilan-gonzalez,30,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-MIE,mieres,32,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
-1958-PIO-34,piotti,34,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-MON,montgomerie-charrington,2,1958-private-entry,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-GOD-4,godia,4,1958-francesco-godia-sales,Privé,maserati-250f,maserati-250f1-l6-2-5,,pirelli,0
 1958-BEH-6,behra,6,1958-owen-racing-organisation,Owen Racing Organisation,brm-p25,brm-258,,dunlop,0
@@ -1882,7 +1879,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1958-BRA-14,jack-brabham,14,1958-cooper-car-company,Cooper Car Company,cooper-t45,climax-fpf-l4-2-2,,dunlop,0
 1958-SAL-16,salvadori,16,1958-cooper-car-company,Cooper Car Company,cooper-t45,climax-fpf-l4-2,,dunlop,0
 1958-ALL-18-a,allison,18,1958-scuderia-centro-sud,Scuderia Centro Sud,maserati-250f,maserati-250f1-l6-2-5,,dunlop,0
-1958-ALL-18-b,allison,18,1958-team-lotus,Team Lotus,lotus-16,climax-fpf-l4-2,,dunlop,0
 1958-HIL-20,graham-hill,20,1958-team-lotus,Team Lotus,lotus-16,climax-fpf-l4-2-2,,dunlop,0
 1958-HAW-24,hawthorn,24,1958-scuderia-ferrari,Scuderia Ferrari,ferrari-d246,ferrari-143,,englebert,0
 1958-HIL-26-b,phil-hill,26,1958-scuderia-ferrari,Scuderia Ferrari,ferrari-d246,ferrari-143,,englebert,0
@@ -1997,7 +1993,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1959-DAY,daywalt,66,1959-federal-auto-associates,Federal Engineering,kurtis-500e,offenhauser-l4-4-5,,firestone,0
 1959-TEM,templeman,69,1959-frank-arciero,Frank Arciero,kurtis-500c,maserati-v8,,firestone,0
 1959-ARN-71,arnold,71,1959-karl-hall,Hall-Mar,kurtis-unknown,offenhauser-l4-4-5,,firestone,0
-1959-ARN-72,arnold,72,1959-speed-international,Speed International,kurtis-500c,offenhauser-l4-4-5,,firestone,0
 1959-RAT-73,dick-rathmann,73,1959-kalamazoo-sports-inc,McNamara/Kalamazoo Sports,watson-indy-roadster,offenhauser-l4-4-5,,firestone,0
 1959-VEI,veith,74,1959-john-zink,John Zink,moore-unknown,offenhauser-l4-4-5,,firestone,0
 1959-MAG,magill,77,1959-george-walther-jr,Dayton Steel Foundry,sutton-unknown,offenhauser-l4-4-5,,firestone,0
@@ -2739,7 +2734,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1962-GIN-5,ginther,5,1962-owen-racing-organisation,Owen Racing Organisation,brm-p57,brm-p56-v8-1-5,,dunlop,0
 1962-TRI-6,trintignant,6,1962-rrc-walker-racing-team,Rob Walker Racing Team,lotus-24,climax-fwmv-v8-1-5,,dunlop,0
 1962-TRI-21,trintignant,21,1962-rrc-walker-racing-team,Rob Walker Racing Team,lotus-24,climax-fwmv-v8-1-5,,dunlop,0
-1962-ROD-7,ricardo-rodriguez,7,1962-british-racing-partnership,Rob Walker Racing Team,lotus-24,climax-fwmv-v8-1-5,,dunlop,0
 1962-CLA-8,clark,8,1962-team-lotus,Team Lotus,lotus-25,climax-fwmv-v8-1-5,,dunlop,0
 1962-TAY-9,trevor-taylor,9,1962-team-lotus,Team Lotus,lotus-25,climax-fwmv-v8-1-5,,dunlop,0
 1962-GUR-10,gurney,10,1962-porsche-system-engineering,Porsche System Engineering,porsche-804,porsche-753,,dunlop,0
@@ -3066,7 +3060,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1964-HAI-36,hailwood,36,1964-reg-parnell-racing,Reg Parnell Racing,lotus-25,brm-p56-v8-1-5,,dunlop,0
 1964-REV-36,revson,36,1964-reg-parnell-racing,Reg Parnell Racing,lotus-25,brm-p56-v8-1-5,,dunlop,0
 1964-CLA-1-a,clark,1,1964-team-lotus,Team Lotus,lotus-25,climax-fwmv-v8-1-5,,dunlop,0
-1964-ARU-2,arundell,2,1964-team-lotus,Team Lotus,lotus-25,climax-fwmv-v8-1-5,,dunlop,0
 1964-SPE-2-a,spence,2,1964-team-lotus,Team Lotus,lotus-25,climax-fwmv-v8-1-5,,dunlop,0
 1964-HIL-3,graham-hill,3,1964-owen-racing-organisation,Owen Racing Organisation,brm-p261,brm-p60-v8-1-5,,dunlop,0
 1964-GIN-4,ginther,4,1964-owen-racing-organisation,Owen Racing Organisation,brm-p261,brm-p60-v8-1-5,,dunlop,0
@@ -4102,7 +4095,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1970-PET-14,peterson,14,1970-antique-automobiles-racing-team,Antique Automobiles Racing Team,march-701,cosworth-dfv,ford,goodyear,0
 1970-AND-15,mario-andretti,15,1970-stp-corporation,STP Corporation,march-701,cosworth-dfv,ford,firestone,0
 1970-MOS-16,moser,16,1970-silvio-moser,Silvio Moser Racing Team,bellasi-f1-70,cosworth-dfv,ford,goodyear,0
-1970-SUR-17-a,surtees,17,1970-team-surtees,Team Surtees,mclaren-m7c,cosworth-dfv,ford,firestone,0
 1970-BRA-18,jack-brabham,18,1970-brabham,Motor Racing Developments Ltd,brabham-bt33,cosworth-dfv,ford,goodyear,0
 1970-STO-19,stommelen,19,1970-auto-motor-und-sport,Auto Motor Und Sport,brabham-bt33,cosworth-dfv,ford,goodyear,0
 1970-RIN-20,rindt,20,1970-team-lotus,Gold Leaf Team Lotus,lotus-49c,cosworth-dfv,ford,firestone,0
@@ -4701,9 +4693,7 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1972-REG-19,regazzoni,19,1972-scuderia-ferrari,Scuderia Ferrari SpA SEFAC,ferrari-312b2,ferrari-001-1,,firestone,0
 1972-SCH-24,schenken,24,1972-team-surtees,Team Surtees,surtees-ts9b,cosworth-dfv,ford,firestone,0
 1972-HAI-25,hailwood,25,1972-team-surtees,Brooke Bond Oxo Team Surtees,surtees-ts9b,cosworth-dfv,ford,firestone,0
-1972-SUR-26,surtees,26,1972-team-surtees,Brooke Bond Oxo Team Surtees,surtees-ts9,cosworth-dfv,ford,firestone,0
 1972-MIG-29,migault,29,1972-darnval-connew-racing-team,Darnval Connew Racing Team,connew-pc1,cosworth-dfv,ford,firestone,0
-1972-AMO-30,amon,30,1972-matra-sports,Equipe Matra Sports,matra-ms120c,matra-ms72,,goodyear,0
 1972-FIT-31,emerson-fittipaldi,31,1972-team-lotus,John Player Team Lotus,lotus-72d,cosworth-dfv,ford,firestone,0
 1972-AND-3,mario-andretti,3,1972-scuderia-ferrari,Scuderia Ferrari SpA SEFAC,ferrari-312b2,ferrari-001-1,,firestone,0
 1972-REG-5,regazzoni,5,1972-scuderia-ferrari,Scuderia Ferrari SpA SEFAC,ferrari-312b2,ferrari-001-1,,firestone,0
@@ -4742,7 +4732,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1972-GET-16,gethin,16,1972-owen-racing-organisation,Marlboro BRM,brm-p160c,brm-p142,,firestone,0
 1972-BRA,brack,17,1972-owen-racing-organisation,Marlboro BRM,brm-p180,brm-p142,,firestone,0
 1972-REV-19-b,revson,19,1972-mclaren,Yardley Team McLaren,mclaren-m19c,cosworth-dfv,ford,goodyear,0
-1972-SCH-20,jody-scheckter,20,1972-mclaren,Yardley Team McLaren,mclaren-m19a,cosworth-dfv,ford,goodyear,0
 1972-SCH-22-b,schenken,22,1972-team-surtees,Team Surtees,surtees-ts9b,cosworth-dfv,ford,firestone,0
 1972-SUR-24,surtees,24,1972-team-surtees,Team Surtees,surtees-ts14,cosworth-dfv,ford,firestone,0
 1972-PET-25,peterson,25,1972-march-engineering,STP March Racing Team,march-721g,cosworth-dfv,ford,goodyear,0
