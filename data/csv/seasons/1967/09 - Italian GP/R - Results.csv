@@ -17,3 +17,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1967-IRW-38,16,DNF,,16,,16,0,1,1,0,,injection
 1967-SCA-10,17,DNF,,10,,5,0,1,1,0,,engine
 1967-GUR-8,18,DNF,,5,,4,0,1,1,0,,engine
+1967-DEA,19,DNP,,,,,0,1,1,,,
+1967-TAY,20,WD,,,,,0,1,1,,,
