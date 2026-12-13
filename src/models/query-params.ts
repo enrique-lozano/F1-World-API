@@ -17,10 +17,12 @@ export type { LocaleQueryParam } from './locale';
  * If you don't want to extend any of this interfaces you can always extend this interfaces individually
  */
 export interface CommonQueryParams
+  // `locale` is inherited by `PageQueryParams` and `IncludeQueryParam` too, so it is omitted from them
+  // to declare it just once (otherwise the swagger gets a duplicated `locale` parameter)
   extends
-    PageQueryParams,
+    Omit<PageQueryParams, 'locale'>,
     SorterQueryParams,
-    IncludeQueryParam,
+    Omit<IncludeQueryParam, 'locale'>,
     LocaleQueryParam {}
 
 export interface SessionQueryParams extends CommonQueryParams {

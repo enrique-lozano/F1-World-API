@@ -18,6 +18,6 @@ export interface Engines {
   /** In litres (`3`, `1.5`) */
   displacement: number | null;
   aspiration: EngineAspiration;
-  /** 1 if it has a hybrid system, 0 otherwise */
-  hybrid: number;
+  /** `true` if it has a hybrid system */
+  hybrid: boolean;
 }

@@ -92,7 +92,7 @@ export class ConstructorStandingService
         '==',
         season
       )
-      .where('raceResults.pointsCountForWCC', '==', 1)
+      .where('raceResults.pointsCountForWCC', '==', sql.lit(true))
       .$if(round != undefined, (qb) =>
         qb.where(getRoundFromIdColumn('raceResults.sessionId'), '<=', round!)
       )

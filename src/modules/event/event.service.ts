@@ -145,7 +145,7 @@ export class EventService
       race: string | null;
       raceOrder: number | null;
       otherSessions: number;
-      testDriver: number;
+      testDriver: boolean;
     }>`
       WITH x AS (
         SELECT s.abbreviation AS session, r.entryId, r.positionText, r.positionOrder
@@ -183,7 +183,7 @@ export class EventService
 
     return rows.map((r) => ({
       participation:
-        r.race ?? (r.testDriver === 1 && r.otherSessions === 0 ? 'TD' : null),
+        r.race ?? (r.testDriver && r.otherSessions === 0 ? 'TD' : null),
       entry: byId.get(r.entryId)!
     }));
   }

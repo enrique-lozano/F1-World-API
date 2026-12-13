@@ -547,13 +547,38 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Pick_PageQueryParams.Exclude_keyofPageQueryParams.locale__": {
+				"properties": {
+					"pageNo": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Page to retrieve, starting at 0",
+						"default": 0,
+						"minimum": 0
+					},
+					"pageSize": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Size of the page to retrieve",
+						"default": 10,
+						"minimum": 1
+					}
+				},
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Pick_IncludeQueryParam.Exclude_keyofIncludeQueryParam.locale__": {
+				"properties": {
+					"include": {
+						"type": "string",
+						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					}
+				},
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
 			"CircuitQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -575,6 +600,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"name": {
 						"type": "string",
@@ -1103,11 +1133,6 @@
 			},
 			"CircuitLayoutQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -1129,6 +1154,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"circuitId": {
 						"type": "string",
@@ -1402,11 +1432,6 @@
 			},
 			"CompanyQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -1428,6 +1453,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"name": {
 						"type": "string",
@@ -1512,11 +1542,6 @@
 			},
 			"EntrantQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -1538,6 +1563,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"name": {
 						"type": "string",
@@ -1766,12 +1796,12 @@
 					"races": {
 						"type": "number",
 						"format": "double",
-						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` = 1 in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
+						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
 					},
 					"starts": {
 						"type": "number",
 						"format": "double",
-						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` = 1 in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
+						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
 					},
 					"wins": {
 						"type": "number",
@@ -2013,11 +2043,6 @@
 			},
 			"ConstructorQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -2039,6 +2064,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"name": {
 						"type": "string",
@@ -2062,12 +2092,12 @@
 					"races": {
 						"type": "number",
 						"format": "double",
-						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` = 1 in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
+						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
 					},
 					"starts": {
 						"type": "number",
 						"format": "double",
-						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` = 1 in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
+						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
 					},
 					"wins": {
 						"type": "number",
@@ -2356,11 +2386,6 @@
 			},
 			"DriverQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -2382,6 +2407,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"name": {
 						"type": "string",
@@ -2442,12 +2472,12 @@
 					"races": {
 						"type": "number",
 						"format": "double",
-						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` = 1 in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
+						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
 					},
 					"starts": {
 						"type": "number",
 						"format": "double",
-						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` = 1 in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
+						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
 					},
 					"wins": {
 						"type": "number",
@@ -2649,9 +2679,8 @@
 						"$ref": "#/components/schemas/EngineAspiration"
 					},
 					"hybrid": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if it has a hybrid system, 0 otherwise"
+						"type": "boolean",
+						"description": "`true` if it has a hybrid system"
 					}
 				},
 				"required": [
@@ -2692,9 +2721,8 @@
 						"$ref": "#/components/schemas/EngineAspiration"
 					},
 					"hybrid": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if it has a hybrid system, 0 otherwise"
+						"type": "boolean",
+						"description": "`true` if it has a hybrid system"
 					},
 					"manufacturer": {
 						"allOf": [
@@ -2733,9 +2761,8 @@
 						"description": "Registered name of the entrant, sponsors included. It can change within a season"
 					},
 					"testDriver": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and his result of a GP without a race result is `TD`"
+						"type": "boolean",
+						"description": "`true` if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and his result of a GP without a race result is `TD`"
 					}
 				},
 				"required": [
@@ -2761,9 +2788,8 @@
 						"description": "Registered name of the entrant, sponsors included. It can change within a season"
 					},
 					"testDriver": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and his result of a GP without a race result is `TD`"
+						"type": "boolean",
+						"description": "`true` if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and his result of a GP without a race result is `TD`"
 					},
 					"driver": {
 						"allOf": [
@@ -2832,11 +2858,6 @@
 			},
 			"EntryQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -2858,6 +2879,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -3085,11 +3111,6 @@
 			},
 			"EventQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -3111,6 +3132,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"circuitId": {
 						"type": "string",
@@ -3296,11 +3322,6 @@
 			},
 			"LapQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -3322,6 +3343,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -3434,11 +3460,6 @@
 			},
 			"TimedSessionResultQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -3460,6 +3481,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -3521,11 +3547,13 @@
 				"properties": {
 					"points": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Points awarded by the result according to the scoring system of the season. Not an integer in some cases: shortened races award half points"
 					},
 					"positionOrder": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Final classification order (1, 2, 3...), also for the non-classified results (`DNF`, `DSQ`...), which come after the classified ones. Unlike `positionText` it is always a number"
 					},
 					"positionText": {
 						"type": "string",
@@ -3533,38 +3561,44 @@
 					},
 					"time": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Race time in milliseconds. `null` if the driver did not finish the race distance (retired, lapped...) or the time is unknown"
 					},
 					"gridPosition": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Position on the starting grid (1 = pole). `null` if there is no grid position (e.g. did not start or did not qualify)"
 					},
 					"gridPenalty": {
-						"type": "string"
+						"type": "string",
+						"description": "Penalty applied to the starting grid: the number of places lost (`\"3\"`, `\"5\"`, `\"10\"`...) or `SFB` (start from the back of the grid). `null` if there was none"
 					},
 					"laps": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Laps completed by the driver"
 					},
 					"pointsCountForWDC": {
-						"type": "number",
-						"format": "double"
+						"type": "boolean",
+						"description": "`false` if the result does not score for the Drivers' Championship (e.g. a driver not eligible for it). The championship itself is calculated by `/championships/{season}/drivers`"
 					},
 					"pointsCountForWCC": {
-						"type": "number",
-						"format": "double",
-						"description": "0 if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor), 1 otherwise. The championship itself is calculated by `/championships/{season}/constructors`"
+						"type": "boolean",
+						"description": "`false` if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor). The championship itself is calculated by `/championships/{season}/constructors`"
 					},
 					"pointsGained": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Points that this result adds to the Drivers' Championship, as an integer. It can differ from `points` (e.g. points of shared cars or not counted in the championship). `null` if the result adds nothing"
 					},
 					"timePenalty": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Time penalty in milliseconds added to the race time after the race (e.g. `60000` = 1 minute). `null` if there was none"
 					},
 					"retirementReasonId": {
-						"type": "string"
+						"type": "string",
+						"description": "Id of the `RetirementReasons` of why the car did not finish (or was disqualified / did not start). `null` if it finished"
 					}
 				},
 				"required": [
@@ -3588,11 +3622,13 @@
 				"properties": {
 					"points": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Points awarded by the result according to the scoring system of the season. Not an integer in some cases: shortened races award half points"
 					},
 					"positionOrder": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Final classification order (1, 2, 3...), also for the non-classified results (`DNF`, `DSQ`...), which come after the classified ones. Unlike `positionText` it is always a number"
 					},
 					"positionText": {
 						"type": "string",
@@ -3600,38 +3636,44 @@
 					},
 					"time": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Race time in milliseconds. `null` if the driver did not finish the race distance (retired, lapped...) or the time is unknown"
 					},
 					"gridPosition": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Position on the starting grid (1 = pole). `null` if there is no grid position (e.g. did not start or did not qualify)"
 					},
 					"gridPenalty": {
-						"type": "string"
+						"type": "string",
+						"description": "Penalty applied to the starting grid: the number of places lost (`\"3\"`, `\"5\"`, `\"10\"`...) or `SFB` (start from the back of the grid). `null` if there was none"
 					},
 					"laps": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Laps completed by the driver"
 					},
 					"pointsCountForWDC": {
-						"type": "number",
-						"format": "double"
+						"type": "boolean",
+						"description": "`false` if the result does not score for the Drivers' Championship (e.g. a driver not eligible for it). The championship itself is calculated by `/championships/{season}/drivers`"
 					},
 					"pointsCountForWCC": {
-						"type": "number",
-						"format": "double",
-						"description": "0 if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor), 1 otherwise. The championship itself is calculated by `/championships/{season}/constructors`"
+						"type": "boolean",
+						"description": "`false` if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor). The championship itself is calculated by `/championships/{season}/constructors`"
 					},
 					"pointsGained": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Points that this result adds to the Drivers' Championship, as an integer. It can differ from `points` (e.g. points of shared cars or not counted in the championship). `null` if the result adds nothing"
 					},
 					"timePenalty": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Time penalty in milliseconds added to the race time after the race (e.g. `60000` = 1 minute). `null` if there was none"
 					},
 					"retirementReasonId": {
-						"type": "string"
+						"type": "string",
+						"description": "Id of the `RetirementReasons` of why the car did not finish (or was disqualified / did not start). `null` if it finished"
 					},
 					"reasonRetired": {
 						"type": "string",
@@ -3668,9 +3710,8 @@
 						"nullable": true
 					},
 					"sharedCar": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if the car was shared with other drivers (another result of this race has the same position and car number), 0 otherwise"
+						"type": "boolean",
+						"description": "`true` if the car was shared with other drivers (another result of this race has the same position and car number)"
 					}
 				},
 				"required": [
@@ -3697,11 +3738,6 @@
 			},
 			"RaceResultQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -3723,6 +3759,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -3888,11 +3929,6 @@
 			},
 			"PitStopQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -3914,6 +3950,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -3950,11 +3991,6 @@
 			"CommonQueryParams": {
 				"description": "A interface that define the query parameters needed for pagination, sorting and including resources.\n\nInternally, this interface extends this 4 interfaces:\n- `PageQueryParams`\n- `SorterQueryParams`\n- `IncludeQueryParams`\n- `LocaleQueryParam`\n\nIf you don't want to extend any of this interfaces you can always extend this interfaces individually",
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -3976,6 +4012,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					}
 				},
 				"type": "object",
@@ -4072,11 +4113,6 @@
 			},
 			"WeatherQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -4098,6 +4134,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -4216,11 +4257,6 @@
 			},
 			"StintQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -4242,6 +4278,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -4311,17 +4352,16 @@
 						"description": "The code, as stored in `positionText`"
 					},
 					"name": {
-						"type": "string"
+						"type": "string",
+						"description": "Human readable name of the code (`Did not finish`, `Disqualified`...)"
 					},
 					"raceEntry": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if a result with this code counts as a race entry in the statistics (`races`)"
+						"type": "boolean",
+						"description": "`true` if a result with this code counts as a race entry in the statistics (`races`)"
 					},
 					"started": {
-						"type": "number",
-						"format": "double",
-						"description": "1 if the driver took the start of the race (`starts`)"
+						"type": "boolean",
+						"description": "`true` if the driver took the start of the race (`starts`)"
 					}
 				},
 				"required": [
@@ -4964,11 +5004,6 @@
 			},
 			"RaceNeutralisationQueryParams": {
 				"properties": {
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
 					"pageNo": {
 						"type": "integer",
 						"format": "int32",
@@ -4990,6 +5025,11 @@
 					"include": {
 						"type": "string",
 						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
 					},
 					"season": {
 						"type": "number",
@@ -5416,16 +5456,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -5455,16 +5485,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -5774,16 +5794,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -5813,16 +5823,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -6128,16 +6128,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -6167,16 +6157,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -6303,16 +6283,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -6342,16 +6312,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -6917,16 +6877,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -6956,16 +6906,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -7555,16 +7495,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -7594,16 +7524,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -8077,16 +7997,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -8116,16 +8026,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -8385,16 +8285,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -8424,16 +8314,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -8700,16 +8580,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -8739,16 +8609,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -8895,16 +8755,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -8934,16 +8784,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -9080,16 +8920,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -9119,16 +8949,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -9295,16 +9115,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -9334,16 +9144,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -9510,16 +9310,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -9549,16 +9339,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -9763,16 +9543,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -9802,16 +9572,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -10224,16 +9984,6 @@
 						}
 					},
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -10263,16 +10013,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -10364,16 +10104,6 @@
 						}
 					},
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -10403,16 +10133,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -10538,16 +10258,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -10577,16 +10287,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -10697,16 +10397,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -10736,16 +10426,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},
@@ -11487,16 +11167,6 @@
 				"security": [],
 				"parameters": [
 					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
 						"description": "Page to retrieve, starting at 0",
 						"in": "query",
 						"name": "pageNo",
@@ -11526,16 +11196,6 @@
 						"name": "sort",
 						"required": false,
 						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
 							"type": "string"
 						}
 					},

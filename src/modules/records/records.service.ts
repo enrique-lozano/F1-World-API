@@ -42,8 +42,8 @@ interface ResultRow {
   points: number | null;
   laps: number | null;
   time: number | null;
-  raceEntry: number;
-  started: number;
+  raceEntry: boolean;
+  started: boolean;
 }
 
 interface Race {
@@ -542,8 +542,8 @@ export class RecordsService extends DbService {
           };
           perEntity.set(id, flags);
 
-          flags.entry ||= row.raceEntry === 1;
-          flags.started ||= row.started === 1;
+          flags.entry ||= row.raceEntry;
+          flags.started ||= row.started;
           flags.win ||= row.positionText === '1';
           if (isPodium(row)) flags.podiums.add(row.positionText);
           flags.pole ||= row.gridPosition === 1;

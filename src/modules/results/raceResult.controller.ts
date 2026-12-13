@@ -58,8 +58,7 @@ export class RaceResultService extends DbService {
         qb.select(
           // Another row of the same session in the same position and with the same car number: a car driven by
           // several drivers. Two cars tied in the same position would have different numbers.
-          // 1 or 0, like the other flags of the results (SQLite has no booleans)
-          sql<number>`EXISTS (
+          sql<boolean>`EXISTS (
             SELECT 1 FROM raceResults AS other
             JOIN entries AS otherEntry ON otherEntry.id = other.entryId
             JOIN entries AS entry ON entry.id = raceResults.entryId

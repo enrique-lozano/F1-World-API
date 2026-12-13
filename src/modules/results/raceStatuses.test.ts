@@ -19,8 +19,8 @@ describe('Drivers that did not take the start', () => {
     // The enum documents each code, it has to match the table
     expect(res.map((x) => x.code)).toEqual(Object.values(ResultStatusCode));
     expect(res.find((x) => x.code === 'DNQ')).toMatchObject({
-      raceEntry: 1,
-      started: 0
+      raceEntry: true,
+      started: false
     });
   });
 
@@ -89,10 +89,10 @@ describe('Drivers that did not take the start', () => {
     );
 
     expect(res.find((x) => x.entry.id === '2016-CEL')?.entry.testDriver).toBe(
-      1
+      true
     );
     expect(res.find((x) => x.entry.id === '2016-HAM')?.entry.testDriver).toBe(
-      0
+      false
     );
   });
 

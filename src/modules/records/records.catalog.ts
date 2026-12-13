@@ -23,7 +23,7 @@ export interface CatalogRow {
   points: number | null;
   laps: number | null;
   time: number | null;
-  started: number;
+  started: boolean;
 }
 
 export interface CatalogRace {
@@ -157,14 +157,13 @@ function buildFacts(races: CatalogRace[]) {
         ? Number(row.positionText)
         : null;
 
-      f.started ||= row.started === 1;
+      f.started ||= row.started;
       f.win ||= row.positionText === '1';
       f.podium ||= ['1', '2', '3'].includes(row.positionText);
       f.pole ||= grid === 1;
       f.front ||= grid === 1 || grid === 2;
       f.points ||= (row.points ?? 0) > 0;
-      f.retired ||=
-        row.started === 1 && ['DNF', 'NC'].includes(row.positionText);
+      f.retired ||= row.started && ['DNF', 'NC'].includes(row.positionText);
       f.grid ??= grid;
       f.finish = f.finish === null ? finish : Math.min(f.finish, finish ?? 99);
     }

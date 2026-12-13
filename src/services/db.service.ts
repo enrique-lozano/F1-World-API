@@ -10,6 +10,7 @@ import {
 import { jsonArrayFrom } from 'kysely/helpers/sqlite';
 import { dbFilePath } from '../../data/constants';
 import { getCountryName } from '../i18n/country-names';
+import { BooleanColumnsPlugin, getBooleanKeys } from './boolean-columns.plugin';
 import { Paginator } from '../models/pagination';
 import { Sorter } from '../models/sorter';
 import { DB } from '../models/db';
@@ -29,7 +30,10 @@ function getDb() {
 
   sharedDb = new Kysely<DB>({
     dialect: new SqliteDialect({ database }),
-    plugins: [new ParseJSONResultsPlugin()]
+    plugins: [
+      new ParseJSONResultsPlugin(),
+      new BooleanColumnsPlugin(getBooleanKeys(database))
+    ]
   });
 
   return sharedDb;

@@ -85,7 +85,7 @@ describe('Shared cars', () => {
       'fagioli',
       'fangio'
     ]);
-    expect(winners.every((x) => x.sharedCar === 1)).toBe(true);
+    expect(winners.every((x) => x.sharedCar)).toBe(true);
     expect(winners.every((x) => x.entry?.driverNumber === 8)).toBe(true);
   });
 
@@ -95,7 +95,7 @@ describe('Shared cars', () => {
       { include: 'sharedCar' }
     );
 
-    expect(res.every((x) => x.sharedCar === 0)).toBe(true);
+    expect(res.every((x) => !x.sharedCar)).toBe(true);
   });
 
   describe('Retirement reasons', () => {

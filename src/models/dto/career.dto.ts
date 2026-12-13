@@ -2,10 +2,10 @@
  * Career statistics of a driver or a constructor. Only the main races (session `R`) are taken into account, except for the points.
  */
 export interface CareerStats {
-  /** Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` = 1 in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`) */
+  /** Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`) */
   races: number;
 
-  /** Number of races (session `R`) started: with at least one result that is a position or a code with `started` = 1 in `/result-statuses` (`DNF`, `NC`, `DSQ`) */
+  /** Number of races (session `R`) started: with at least one result that is a position or a code with `started` in `/result-statuses` (`DNF`, `NC`, `DSQ`) */
   starts: number;
 
   /** Number of races (session `R`) won, that is, with a result in the first position (`positionText` = `1`). Sprint races are not counted */
