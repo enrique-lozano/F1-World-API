@@ -3616,6 +3616,7 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1967-HAH,hahne,17,1967-bayerische-motoren-werke-ag,Bayerische Motoren Werke AG,lola-t100,bmw-m10,,dunlop,0
 1967-IRW-18-b,irwin,18,1967-reg-parnell-racing,Reg Parnell Racing,brm-p83,brm-p75,,firestone,0
 1967-MIT,mitter,20,1967-gerhard-mitter,Privé,brabham-bt23-f2,cosworth-fva,ford,dunlop,0
+1967-GAR,gardner,21,1967-brabham,Motor Racing Developments Ltd,brabham-bt23-f2,cosworth-fva,ford,goodyear,0
 1967-REE-22,rees,22,1967-roy-winkelmann-racing,Roy Winkelmann Racing,brabham-bt23-f2,cosworth-fva,ford,,0
 1967-SCH,jo-schlesser,23,1967-ecurie-ford-france,Ecurie Ford-France,matra-ms5-f2,cosworth-fva,ford,dunlop,0
 1967-OLI,oliver,24,1967-team-lotus,Team Lotus,lotus-48-f2,cosworth-fva,ford,firestone,0
@@ -5804,7 +5805,6 @@ id,driverId,driverNumber,entrantSeasonId,entrantName,chassisId,engineId,engineBr
 1984-FAB-34,fabre,34,1984-spirit-racing,Spirit Racing,spirit-101,hart-415t,,pirelli,0
 1984-WIN-2,manfred-winkelhock,2,1984-brabham,MRD International,brabham-bt53,bmw-m12-13,,michelin,0
 1984-BER-14,gerhard-berger,14,1984-ats-wheels,Team ATS,ats-wheels-d7,bmw-m12-13,,pirelli,0
-1984-BEL-32,bellof,32,1984-mclaren,Marlboro McLaren International,mclaren-mp4-2,porsche-p01,tag,michelin,0
 1984-STR,streiff,33,1984-equipe-renault-elf,Equipe Renault Elf,renault-re50,renault-ef4,,michelin,0
 1984-ROT-34,rothengatter,34,1984-spirit-racing,Spirit Racing,spirit-101,hart-415t,,pirelli,0
 1985-LAU,lauda,1,1985-mclaren,Marlboro McLaren International,mclaren-mp4-2b,porsche-p01,tag,goodyear,0
