@@ -10,9 +10,9 @@ test('The BOOLEAN columns of the schema are detected', () => {
 
   expect([...keys].sort()).toEqual(
     [
+      'counted',
       'hybrid',
-      'pointsCountForWCC',
-      'pointsCountForWDC',
+      'redistributeIneligible',
       'raceEntry',
       'sharedCar',
       'started',

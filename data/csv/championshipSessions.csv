@@ -1,0 +1,23 @@
+championshipId,sessionId,pointsSystemId,factor,redistributeIneligible,note
+f1-1958-constructors,1958-04-R,,0,,Indianapolis 500: round of the drivers' championship only
+f1-1959-constructors,1959-02-R,,0,,Indianapolis 500: round of the drivers' championship only
+f1-1960-constructors,1960-03-R,,0,,Indianapolis 500: round of the drivers' championship only
+f1-1975-drivers,1975-04-R,,0.5,,Less than 60% of the distance
+f1-1975-constructors,1975-04-R,,0.5,,Less than 60% of the distance
+f1-1975-drivers,1975-12-R,,0.5,,Less than 60% of the distance
+f1-1975-constructors,1975-12-R,,0.5,,Less than 60% of the distance
+f1-1984-drivers,1984-06-R,,0.5,,Less than 75% of the distance
+f1-1984-constructors,1984-06-R,,0.5,,Less than 75% of the distance
+f1-1991-drivers,1991-16-R,,0.5,,Less than 75% of the distance
+f1-1991-constructors,1991-16-R,,0.5,,Less than 75% of the distance
+f1-2009-drivers,2009-02-R,,0.5,,Less than 75% of the distance
+f1-2009-constructors,2009-02-R,,0.5,,Less than 75% of the distance
+f1-2021-drivers,2021-12-R,,0.5,,Less than 75% of the distance; no fastest lap point
+f1-2021-constructors,2021-12-R,,0.5,,Less than 75% of the distance; no fastest lap point
+f1-2014-drivers,2014-19-R,,2,,Double points in the last race
+f1-2014-constructors,2014-19-R,,2,,Double points in the last race
+f1-1958-drivers,1958-08-R,,,0,The points of 5th place were not awarded: the F2 cars ahead were not eligible and the places were not given to the F1 cars behind
+f1-1958-constructors,1958-08-R,,,0,The points of 5th place were not awarded: the F2 cars ahead were not eligible and the places were not given to the F1 cars behind
+f1-1954-drivers,1954-05-R,,,,"Fastest lap point shared by seven drivers (1/7 each, 0.14 in the data)"
+f1-1956-drivers,1956-02-R,,,,"Fangio drove two cars (4th and 2nd shared); he only scored his best finish, so the half points of 4th place were not given"
+f1-1957-drivers,1957-05-R,,,,Shared car of Trintignant and Collins (4th): Collins drove too little and Trintignant got all the points

@@ -1,12 +1,13 @@
 import { Get, Path, Query, Response, Route, Tags } from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
+import type { StandingAdjustment } from '../../models/db';
 import { ConstructorDTO, EngineManufacturerDTO } from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
 import { ConstructorStandingService } from './constructor-standings.service';
 
 export interface ConstructorChampResult {
-  /** Position in the standings (1 = champion) */
-  position: number;
+  /** Position in the standings (1 = champion). `null` if the constructor has no points (until 2001) or no classified finish (from 2002), as formula1.com, or if it was excluded from the championship (McLaren 2007). The rows come in order anyway */
+  position: number | null;
 
   /** Name used in the championship: the chassis constructor and, when it is not the maker of the engine, the engine brand (`Tyrrell-Ford`, `Ferrari`) */
   name: string;
@@ -17,7 +18,7 @@ export interface ConstructorChampResult {
   /** Brand of the engine of the cars (`engineBrand` of the entry, or its builder if it is not rebadged) */
   engineManufacturer: EngineManufacturerDTO | null;
 
-  /** Points of the constructor in the season, in the specified round, applying the rules that only counted the best results of the season (until 1967) */
+  /** Points of the constructor in the season, in the specified round, with the rule of the best results (until 1978) and the adjustments */
   points: number;
 
   /** Points that the constructor would have without excluding any result */
@@ -25,22 +26,21 @@ export interface ConstructorChampResult {
 
   /** Races (session `R`) won by a car of the constructor */
   wins: number;
+
+  /** Adjustment of the championship: `POINT_DEDUCTION` (Racing Point 2020), `DISQUALIFIED`, `EXCLUDED` (no points, no position: McLaren 2007) or `PARTLY_EXCLUDED` (no points in some sessions: Force India 2018). `null` if none */
+  adjustment: StandingAdjustment | null;
 }
 
 @Route('championships')
 @Tags('Championships')
 export class ConstructorStandingController extends CommonController {
-  /** Get the constructors' world championship for the specified season, calculated from the race results. It is not stored: it is the sum of the points of the results grouped by chassis constructor and engine brand, since two cars with the same chassis and different engines score separately (Tyrrell-Ford and Tyrrell-Renault in 1985).
+  /** Get the constructors' world championship standings of the specified season: the standings of the championship `f1-{season}-constructors` (see `/championships/{championshipId}/standings`), calculated from the race results with the rules of the season. Two cars with the same chassis and different engines score separately (Tyrrell-Ford and Tyrrell-Renault in 1985).
    *
-   * Rules applied:
    * - It exists since 1958. Earlier seasons return an empty list.
    * - Until 1978 only the best placed car of each constructor in a race scores; since 1979 all of them.
-   * - The results with `pointsCountForWCC` = 0 (non-eligible third cars, constructors that were disqualified) do not score.
-   * - The Indianapolis 500 of 1958-1960 does not count for the constructors.
-   * - The point of the fastest lap (1958-1959) and the split points of the shared cars (until 1960) do not count.
-   * - From 1958 to 1967 only the best N results of the season count (`points`), as in the drivers' championship. `totalPoints` are the points without excluding any result.
-   *
-   * What is NOT applied, so the points can differ from the official tables: the points deducted by the FIA that are not tied to a race result (e.g. Racing Point in 2020).
+   * - The Indianapolis 500 of 1958-1960 does not count for the constructors, nor the point of the fastest lap (1958-1959) and the shared cars (1958-1961).
+   * - Until 1978 only the best N results of the season count (`points`). `totalPoints` are the points without excluding any result.
+   * - Every constructor with a result has a row; only those with points (until 2001) or with a classified finish (from 2002) have a position.
    *
    * @param round If specified, the result obtained will be the championship situation immediately after that round. */
   @Get('/{season}/constructors')

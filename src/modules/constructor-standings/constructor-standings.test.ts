@@ -34,7 +34,11 @@ describe('Test the calculated constructors championship', () => {
 
   test('1990: Larrousse (Lola) has no constructor points, but its drivers keep theirs', async () => {
     const res = await standings(1990);
-    expect(res.some((x) => x.chassisConstructor?.id === 'lola')).toBe(false);
+    expect(res.find((x) => x.chassisConstructor?.id === 'lola')).toMatchObject({
+      position: null,
+      points: 0,
+      adjustment: 'EXCLUDED'
+    });
 
     const drivers = await getUrlResponseForTesting<
       { driver: { id: string }; points: number }[]
@@ -51,7 +55,15 @@ describe('Test the calculated constructors championship', () => {
   test('2007: McLaren was excluded', async () => {
     const res = await standings(2007);
     expect(res[0]).toMatchObject({ name: 'Ferrari', points: 204 });
-    expect(res.some((x) => x.chassisConstructor?.id === 'mclaren')).toBe(false);
+    // It keeps a row, with its wins but without points or position
+    expect(
+      res.find((x) => x.chassisConstructor?.id === 'mclaren')
+    ).toMatchObject({
+      position: null,
+      points: 0,
+      wins: 8,
+      adjustment: 'EXCLUDED'
+    });
   });
 
   test('2016: Red Bull appears as Red Bull-TAG Heuer', async () => {

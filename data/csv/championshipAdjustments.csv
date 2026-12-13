@@ -1,0 +1,7 @@
+championshipId,driverId,constructorId,engineManufacturerId,type,points,fromSessionId,toSessionId,note
+f1-1997-drivers,michael-schumacher,,,DISQUALIFIED,,,,"Jerez collision: results kept, no position in the standings"
+f1-1990-constructors,,lola,lamborghini,EXCLUDED,,,,Larrousse declared itself constructor of the Lola chassis
+f1-2007-constructors,,mclaren,mercedes,EXCLUDED,,,,Espionage case; drivers kept their points
+f1-1984-constructors,,tyrrell,ford,EXCLUDED,,,,"Excluded from the 1984 championship. Its results stay as the official classification: DSQ (EX in Austria) with 0 points, the other drivers moved up"
+f1-2018-constructors,,force-india,mercedes,EXCLUDED,,,2018-12-R,Sahara Force India excluded after going into administration (Hungary); its 59 points voided. Racing Point Force India entered from Belgium and kept its 52
+f1-2020-constructors,,racing-point,mercedes,POINT_DEDUCTION,15,,,"Brake ducts copied from the 2019 Mercedes (Styrian GP protest): 15 points deducted, drivers kept theirs"

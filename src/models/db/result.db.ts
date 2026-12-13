@@ -17,14 +17,8 @@ export interface RaceResults {
   gridPenalty: string | null;
   /** Laps completed by the driver */
   laps: number | null;
-  /** Points awarded by the result according to the scoring system of the season. Not an integer in some cases: shortened races award half points */
+  /** Points of the result in the drivers' championship of its class, as the sources give them. Not an integer in some cases: shortened races award half points, and a shared fastest lap is split. The points in each championship are in `resultPoints` */
   points: number | null;
-  /** `false` if the result does not score for the Drivers' Championship (e.g. a driver not eligible for it). The championship itself is calculated by `/championships/{season}/drivers` */
-  pointsCountForWDC: boolean;
-  /** `false` if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor). The championship itself is calculated by `/championships/{season}/constructors` */
-  pointsCountForWCC: boolean;
-  /** Points that this result adds to the Drivers' Championship, as an integer. It can differ from `points` (e.g. points of shared cars or not counted in the championship). `null` if the result adds nothing */
-  pointsGained: number | null;
   /** Time penalty in milliseconds added to the race time after the race (e.g. `60000` = 1 minute). `null` if there was none */
   timePenalty: number | null;
   /** Id of the `RetirementReasons` of why the car did not finish (or was disqualified / did not start). `null` if it finished */

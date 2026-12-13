@@ -42,9 +42,6 @@ export class RaceResultService extends DbService {
       'gridPosition',
       'laps',
       'points',
-      'pointsCountForWDC',
-      'pointsCountForWCC',
-      'pointsGained',
       'positionText',
       'positionOrder',
       'time',
@@ -67,6 +64,18 @@ export class RaceResultService extends DbService {
               AND other.entryId != raceResults.entryId
               AND otherEntry.driverNumber = entry.driverNumber
           )`.as('sharedCar')
+        )
+      )
+      .$if(fieldsParam.shouldSelectKey('pointsGained'), (qb) =>
+        qb.select(
+          // In the drivers' championship of the season (calculated by the import)
+          sql<number | null>`(
+            SELECT resultPoints.pointsGained FROM resultPoints
+            JOIN championships ON championships.id = resultPoints.championshipId
+            WHERE championships.type = 'DRIVERS'
+              AND resultPoints.sessionId = raceResults.sessionId
+              AND resultPoints.entryId = raceResults.entryId
+          )`.as('pointsGained')
         )
       )
       .$if(fieldsParam.shouldSelectKey('reasonRetired'), (qb) =>

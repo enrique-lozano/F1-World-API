@@ -3,7 +3,12 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import pc from 'picocolors';
-import { dbFilePath, schemaFilePath, tableNames } from './constants';
+import {
+  calculatedTableNames,
+  dbFilePath,
+  schemaFilePath,
+  tableNames
+} from './constants';
 
 /**
  * Generates `docs/database.dbml` and `docs/database.svg` (the database
@@ -127,7 +132,7 @@ function buildDbml(db: Database.Database, docs: SchemaDocs) {
   const refs: string[] = [];
   const enums: string[] = [];
 
-  for (const tableName of tableNames) {
+  for (const tableName of [...tableNames, ...calculatedTableNames]) {
     const columns = db
       .prepare(`PRAGMA table_info(${tableName})`)
       .all() as Column[];
@@ -162,6 +167,8 @@ function buildDbml(db: Database.Database, docs: SchemaDocs) {
     for (const index of indexList) {
       if (index.origin === 'pk') continue;
       const cols = indexColumns(index.name);
+      // An index on an expression (`substr(dateOfBirth, 6, 5)`) has no column name, and DBML cannot show it
+      if (cols.some((c) => c === null)) continue;
       if (index.name.startsWith('sqlite_autoindex')) {
         // UNIQUE constraints: a single column becomes a column setting
         if (cols.length === 1) uniqueColumns.add(cols[0]);

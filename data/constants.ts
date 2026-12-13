@@ -59,10 +59,27 @@ export const tableNames = [
   'raceNeutralisations',
   'qualifyingResults',
   'fpResults',
-  'raceResults'
+  'raceResults',
+  'pointsSystems',
+  'pointsSystemPositions',
+  'championships',
+  'championshipCountedResults',
+  'championshipSessions',
+  'entryClasses',
+  'resultExclusions',
+  'championshipAdjustments'
 ] as const;
 
 export type TableName = (typeof tableNames)[number];
+
+/**
+ * Tables that have no CSV: the import calculates them from the others
+ * (`db-championships.ts`), and the export skips them.
+ */
+export const calculatedTableNames = [
+  'resultPoints',
+  'championshipStandings'
+] as const;
 
 /**
  * Tables whose rows are split in one CSV file per session, stored in

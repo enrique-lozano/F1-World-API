@@ -54,9 +54,6 @@ columns_dict: ColumnDict = {
     "timePenalty": "",
     "laps": lambda x, y: x["Vueltas"],
     "points": lambda x, y: convert_none_values(to_number_with_sums(x["Puntos"])),
-    "pointsGained": lambda x, y: to_number_with_sums(x["Puntos"]),
-    "pointsCountForWDC": 1,
-    "pointsCountForWCC": 1,
     "retirementReasonId": lambda x, y: retirement_reason_id(str(x["Tiempo/Retirado"]))
     if str(x["Pos."]).lower() in ["ret"]
     else "",

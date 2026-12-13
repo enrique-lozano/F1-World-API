@@ -410,9 +410,10 @@ export class EntrantService
         standingsCache.set(s.season, standings);
       }
 
-      const best = (await standings)
-        .filter((r) => r.chassisConstructor?.id === s.constructorId)
-        .sort((a, b) => b.points - a.points)[0];
+      // The rows come in order: the first one is the best placed engine of the constructor
+      const best = (await standings).find(
+        (r) => r.chassisConstructor?.id === s.constructorId
+      );
       if (!best) continue;
 
       championships.push({

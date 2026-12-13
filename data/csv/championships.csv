@@ -1,0 +1,141 @@
+id,seriesId,season,type,name,raceSystemId,sprintSystemId,teamScoring,teamKey,classified
+f1-1950-drivers,f1,1950,DRIVERS,Drivers' Championship,f1-1950,,,,HAS_POINTS
+f1-1951-drivers,f1,1951,DRIVERS,Drivers' Championship,f1-1950,,,,HAS_POINTS
+f1-1952-drivers,f1,1952,DRIVERS,Drivers' Championship,f1-1950,,,,HAS_POINTS
+f1-1953-drivers,f1,1953,DRIVERS,Drivers' Championship,f1-1950,,,,HAS_POINTS
+f1-1954-drivers,f1,1954,DRIVERS,Drivers' Championship,f1-1950,,,,HAS_POINTS
+f1-1955-drivers,f1,1955,DRIVERS,Drivers' Championship,f1-1955,,,,HAS_POINTS
+f1-1956-drivers,f1,1956,DRIVERS,Drivers' Championship,f1-1956,,,,HAS_POINTS
+f1-1957-drivers,f1,1957,DRIVERS,Drivers' Championship,f1-1956,,,,HAS_POINTS
+f1-1958-drivers,f1,1958,DRIVERS,Drivers' Championship,f1-1958,,,,HAS_POINTS
+f1-1958-constructors,f1,1958,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-constructors-1958,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1959-drivers,f1,1959,DRIVERS,Drivers' Championship,f1-1958,,,,HAS_POINTS
+f1-1959-constructors,f1,1959,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-constructors-1958,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1960-drivers,f1,1960,DRIVERS,Drivers' Championship,f1-1960,,,,HAS_POINTS
+f1-1960-constructors,f1,1960,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1960,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1961-drivers,f1,1961,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1961-constructors,f1,1961,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-constructors-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1962-drivers,f1,1962,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1962-constructors,f1,1962,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1963-drivers,f1,1963,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1963-constructors,f1,1963,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1964-drivers,f1,1964,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1964-constructors,f1,1964,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1965-drivers,f1,1965,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1965-constructors,f1,1965,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1966-drivers,f1,1966,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1966-constructors,f1,1966,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1967-drivers,f1,1967,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1967-constructors,f1,1967,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1968-drivers,f1,1968,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1968-constructors,f1,1968,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1969-drivers,f1,1969,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1969-constructors,f1,1969,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1970-drivers,f1,1970,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1970-constructors,f1,1970,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1971-drivers,f1,1971,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1971-constructors,f1,1971,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1972-drivers,f1,1972,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1972-constructors,f1,1972,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1973-drivers,f1,1973,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1973-constructors,f1,1973,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1974-drivers,f1,1974,DRIVERS,Drivers' Championship,f1-1961,,,,HAS_POINTS
+f1-1974-constructors,f1,1974,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1961,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1975-drivers,f1,1975,DRIVERS,Drivers' Championship,f1-1975,,,,HAS_POINTS
+f1-1975-constructors,f1,1975,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1975,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1976-drivers,f1,1976,DRIVERS,Drivers' Championship,f1-1975,,,,HAS_POINTS
+f1-1976-constructors,f1,1976,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1975,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1977-drivers,f1,1977,DRIVERS,Drivers' Championship,f1-1975,,,,HAS_POINTS
+f1-1977-constructors,f1,1977,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1975,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1978-drivers,f1,1978,DRIVERS,Drivers' Championship,f1-1975,,,,HAS_POINTS
+f1-1978-constructors,f1,1978,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1975,,BEST_CAR,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1979-drivers,f1,1979,DRIVERS,Drivers' Championship,f1-1975,,,,HAS_POINTS
+f1-1979-constructors,f1,1979,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1975,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1980-drivers,f1,1980,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1980-constructors,f1,1980,CONSTRUCTORS,International Cup for F1 Manufacturers,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1981-drivers,f1,1981,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1981-constructors,f1,1981,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1982-drivers,f1,1982,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1982-constructors,f1,1982,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1983-drivers,f1,1983,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1983-constructors,f1,1983,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1984-drivers,f1,1984,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1984-constructors,f1,1984,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1985-drivers,f1,1985,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1985-constructors,f1,1985,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1986-drivers,f1,1986,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1986-constructors,f1,1986,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1987-drivers,f1,1987,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1987-constructors,f1,1987,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1988-drivers,f1,1988,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1988-constructors,f1,1988,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1989-drivers,f1,1989,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1989-constructors,f1,1989,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1990-drivers,f1,1990,DRIVERS,Drivers' Championship,f1-1980,,,,HAS_POINTS
+f1-1990-constructors,f1,1990,CONSTRUCTORS,Constructors' Championship,f1-1980,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1991-drivers,f1,1991,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1991-constructors,f1,1991,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1992-drivers,f1,1992,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1992-constructors,f1,1992,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1993-drivers,f1,1993,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1993-constructors,f1,1993,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1994-drivers,f1,1994,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1994-constructors,f1,1994,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1995-drivers,f1,1995,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1995-constructors,f1,1995,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1996-drivers,f1,1996,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1996-constructors,f1,1996,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1997-drivers,f1,1997,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1997-constructors,f1,1997,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1998-drivers,f1,1998,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1998-constructors,f1,1998,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-1999-drivers,f1,1999,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-1999-constructors,f1,1999,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-2000-drivers,f1,2000,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-2000-constructors,f1,2000,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-2001-drivers,f1,2001,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_POINTS
+f1-2001-constructors,f1,2001,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_POINTS
+f1-2002-drivers,f1,2002,DRIVERS,Drivers' Championship,f1-1991,,,,HAS_FINISH
+f1-2002-constructors,f1,2002,CONSTRUCTORS,Constructors' Championship,f1-1991,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2003-drivers,f1,2003,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2003-constructors,f1,2003,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2004-drivers,f1,2004,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2004-constructors,f1,2004,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2005-drivers,f1,2005,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2005-constructors,f1,2005,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2006-drivers,f1,2006,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2006-constructors,f1,2006,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2007-drivers,f1,2007,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2007-constructors,f1,2007,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2008-drivers,f1,2008,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2008-constructors,f1,2008,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2009-drivers,f1,2009,DRIVERS,Drivers' Championship,f1-2003,,,,HAS_FINISH
+f1-2009-constructors,f1,2009,CONSTRUCTORS,Constructors' Championship,f1-2003,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2010-drivers,f1,2010,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2010-constructors,f1,2010,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2011-drivers,f1,2011,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2011-constructors,f1,2011,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2012-drivers,f1,2012,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2012-constructors,f1,2012,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2013-drivers,f1,2013,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2013-constructors,f1,2013,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2014-drivers,f1,2014,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2014-constructors,f1,2014,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2015-drivers,f1,2015,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2015-constructors,f1,2015,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2016-drivers,f1,2016,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2016-constructors,f1,2016,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2017-drivers,f1,2017,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2017-constructors,f1,2017,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2018-drivers,f1,2018,DRIVERS,Drivers' Championship,f1-2010,,,,HAS_FINISH
+f1-2018-constructors,f1,2018,CONSTRUCTORS,Constructors' Championship,f1-2010,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2019-drivers,f1,2019,DRIVERS,Drivers' Championship,f1-2019,,,,HAS_FINISH
+f1-2019-constructors,f1,2019,CONSTRUCTORS,Constructors' Championship,f1-2019,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2020-drivers,f1,2020,DRIVERS,Drivers' Championship,f1-2019,,,,HAS_FINISH
+f1-2020-constructors,f1,2020,CONSTRUCTORS,Constructors' Championship,f1-2019,,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2021-drivers,f1,2021,DRIVERS,Drivers' Championship,f1-2019,f1-sprint-2021,,,HAS_FINISH
+f1-2021-constructors,f1,2021,CONSTRUCTORS,Constructors' Championship,f1-2019,f1-sprint-2021,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2022-drivers,f1,2022,DRIVERS,Drivers' Championship,f1-2022,f1-sprint-2022,,,HAS_FINISH
+f1-2022-constructors,f1,2022,CONSTRUCTORS,Constructors' Championship,f1-2022,f1-sprint-2022,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH
+f1-2023-drivers,f1,2023,DRIVERS,Drivers' Championship,f1-2022,f1-sprint-2022,,,HAS_FINISH
+f1-2023-constructors,f1,2023,CONSTRUCTORS,Constructors' Championship,f1-2022,f1-sprint-2022,SUM,CONSTRUCTOR_ENGINE,HAS_FINISH

@@ -83,7 +83,41 @@ Every driver entered for a race has a row in its `R - Results.csv`, also the one
 
 They go after the drivers that took the start, in that order, and the non-qualifiers by their qualifying time. A test driver (third, reserve or Friday driver) has `testDriver` = 1 in his entry and no race row: the API gives him `TD` in those GPs.
 
-The Constructors' Championship is not stored: it is calculated from the race results (`pointsCountForWCC` marks the results that do not score for it).
+### Points and championships
+
+`points` in `R - Results.csv` and `SR - Results.csv` is what the result awarded in the drivers' championship, as the sources give it (half points, a shared fastest lap). It is the only points column: what counts in each championship, the best N results and the standings are calculated by `npm run import-db`.
+
+The rules are CSV files of their own:
+
+| File                             | Content                                                                                                                                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `championships.csv`              | One row per championship: `f1-{season}-drivers`, `f1-{season}-constructors` (from 1958). Its race and sprint systems, how the cars of a team score (`BEST_CAR` until 1978, `SUM`) and who gets a position (`HAS_POINTS` until 2001, `HAS_FINISH`) |
+| `pointsSystems.csv`              | The systems: fastest lap, shared cars, the rule of the shortened races                                                                                                                                                                            |
+| `pointsSystemPositions.csv`      | The points of each position of each system                                                                                                                                                                                                        |
+| `championshipCountedResults.csv` | Only the best results count: `best` events of the rounds from `fromRound` to `toRound` (`99` = the last)                                                                                                                                          |
+| `championshipSessions.csv`       | The sessions that score differently: another system, a `factor` (`0` does not score, `0.5`, `2`), F2 cars that keep their places (`redistributeIneligible` = 0), or a `note`                                                                      |
+| `resultExclusions.csv`           | A result that does not score for one championship (the third Renault of 1985 for the constructors)                                                                                                                                                |
+| `championshipAdjustments.csv`    | Point deductions, disqualifications and exclusions of a driver or a team (McLaren 2007, Racing Point 2020)                                                                                                                                        |
+| `entryClasses.csv`               | The entries that are not Formula 1 cars (the F2 cars of 1957-1969)                                                                                                                                                                                |
+
+The import checks the `points` of every race and sprint against its points system and fails if they do not match. If the points of a race really do not follow the system (Britain 1957: Collins drove too little and Trintignant got all the points of 4th), add a row to `championshipSessions.csv` for the drivers' championship with only a `note` that explains it.
+
+A shortened race is a row with its `factor` in both championships of the season. When a new season starts, add its two championships (and its system, if the scale changed).
+
+#### Other series
+
+The model is meant to take other series (IndyCar, WRC, Formula 2, WEC) as new rows, not as a redesign. Championships are rows with namespaced ids (`{series}-{season}-{type}`), the points of a result are per championship (`resultPoints`), the standings are by championship id, and no column of the results is named after a championship. Keep it that way. What those series will need, and is not built yet:
+
+| Need                                                                      | How it fits                                                                                                             | Still to build                                                                                                   |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Several classes in one race (WEC)                                         | `entryClasses` and the position within the class                                                                        | A `classes` table and the classes each championship scores (now: the entries without a class)                    |
+| Several championships per race and per series                             | Championship rows                                                                                                       | `series.csv` and `seriesId` in the events                                                                        |
+| Points from other sessions (WRC power stage, IndyCar qualifying)          | A session of the championship with its own system                                                                       | Those session types: the calculator only reads `R` and `SR`                                                      |
+| Bonus points (pole, laps led)                                             | Stored in `points` as data                                                                                              | Bonus rules in `pointsSystems`, for the check                                                                    |
+| A crew of drivers per car (WEC)                                           | One entry per driver and car, as the shared cars; `sharedDrive` = `FULL`; a driver who drove too little is an exclusion | Nothing more, unless crews need a table                                                                          |
+| Teams that are not constructor and engine (entrants, manufacturers, cars) | `teamKey` and `teamScoring` of the championship                                                                         | The keys `ENTRANT`, `MANUFACTURER`, `CAR`, `teamScoring` = `BEST_N` and their columns in `championshipStandings` |
+| Championship types `TEAMS`, `MANUFACTURERS`                               | `championships.type`                                                                                                    | Their values in the `CHECK` of `schema.sql`                                                                      |
+| Results without lap times                                                 | Nothing depends on the laps                                                                                             | A `fastestLap` in the results of those series, if they have it                                                   |
 
 ### Circuits and layouts
 

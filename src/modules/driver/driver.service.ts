@@ -330,64 +330,26 @@ export class DriverService
 
   /** Number of seasons that the driver finished in the first position of the drivers' standings */
   private async countChampionships(driverId: string) {
-    const season = getSeasonFromIdColumn('raceResults.sessionId');
-
-    // Seasons in which the driver has the maximum number of points
-    const seasonsAsLeader = await this.db
-      .with('seasonPoints', (db) =>
-        db
-          .selectFrom('raceResults')
-          .innerJoin('entries', 'entries.id', 'raceResults.entryId')
-          .groupBy([season, 'entries.driverId'])
-          .select([
-            season.as('season'),
-            'entries.driverId',
-            sql<number>`TOTAL(raceResults.pointsGained)`.as('points')
-          ])
-      )
-      .with('leaders', (db) =>
-        db
-          .selectFrom('seasonPoints')
-          .groupBy('seasonPoints.season')
-          .select(({ fn }) => [
-            'seasonPoints.season',
-            fn.max<number>('seasonPoints.points').as('maxPoints')
-          ])
-      )
-      .selectFrom('seasonPoints')
-      .innerJoin('leaders', (join) =>
-        join
-          .onRef('leaders.season', '==', 'seasonPoints.season')
-          .onRef('leaders.maxPoints', '==', 'seasonPoints.points')
-      )
-      .where('seasonPoints.driverId', '==', driverId)
-      .where('leaders.maxPoints', '>', 0)
-      .select([
-        'seasonPoints.season',
-        sql<number>`(SELECT COUNT(*) FROM seasonPoints AS sp WHERE sp.season = seasonPoints.season AND sp.points = leaders.maxPoints)`.as(
-          'tiedDrivers'
+    const { count } = await this.db
+      .selectFrom('championshipStandings as s')
+      .innerJoin('championships', 'championships.id', 's.championshipId')
+      .where('championships.type', '==', 'DRIVERS')
+      .where('s.driverId', '==', driverId)
+      .where('s.position', '==', 1)
+      // The standings after the last event of the season
+      .where(({ eb, selectFrom }) =>
+        eb(
+          's.eventId',
+          '==',
+          selectFrom('championshipStandings as last')
+            .select(({ fn }) => fn.max('last.eventId').as('eventId'))
+            .whereRef('last.championshipId', '==', 's.championshipId')
         )
-      ])
-      .execute();
+      )
+      .select(({ fn }) => fn.countAll<number>().as('count'))
+      .executeTakeFirstOrThrow();
 
-    let championships = 0;
-
-    for (const { season, tiedDrivers } of seasonsAsLeader) {
-      if (tiedDrivers === 1) {
-        championships++;
-        continue;
-      }
-
-      // Tie in points: use the tie resolution of the standings
-      const result = await this.championshipService.getDriverChampionshipResult(
-        season,
-        driverId
-      );
-
-      if (result?.position === 1) championships++;
-    }
-
-    return championships;
+    return count;
   }
 
   getDriverFamilyRelationships(
@@ -426,7 +388,7 @@ export class DriverService
 
     const toReturn: {
       season: number;
-      position: number;
+      position: number | null;
       points: number;
     }[] = [];
 

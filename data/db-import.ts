@@ -14,6 +14,7 @@ import {
   tableNames,
   type TableName
 } from './constants';
+import { calculateChampionships } from './db-championships';
 import { importGeometries } from './db-geometry';
 import { checkLayouts } from './db-layout-checks';
 
@@ -59,6 +60,15 @@ export async function importDatabase() {
 
     // Not a CSV table: the shape of each layout is a file in `tracks/`
     totalRows += importGeometries(db);
+
+    // Not CSV tables either: the points and standings of the championships are calculated
+    const championships = calculateChampionships(db);
+    ok(
+      `resultPoints: ${pc.bold(championships.pointRows)} rows, championshipStandings: ${pc.bold(
+        championships.standingRows
+      )} rows (calculated)`
+    );
+    totalRows += championships.pointRows + championships.standingRows;
 
     // Indexes after the rows: building them once is faster than maintaining them per insert
     info('Creating indexes...');

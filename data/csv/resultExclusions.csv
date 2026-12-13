@@ -1,0 +1,12 @@
+sessionId,entryId,championshipId,reason
+1963-04-R,1963-HIL-2,f1-1963-drivers,Push start: one minute penalty and no points; the points of 3rd place were not given
+1963-04-R,1963-HIL-2,f1-1963-constructors,Push start: one minute penalty and no points; the points of 3rd place were not given
+1984-14-R,1984-GAR-b,f1-1984-drivers,"Second car of a one-car entry, not eligible; points not given to others"
+1984-14-R,1984-GAR-b,f1-1984-constructors,"Second car of a one-car entry, not eligible; points not given to others"
+1984-14-R,1984-BER-31,f1-1984-drivers,"Second car of a one-car entry, not eligible; points not given to others"
+1984-14-R,1984-BER-31,f1-1984-constructors,"Second car of a one-car entry, not eligible; points not given to others"
+1987-16-R,1987-DAL,f1-1987-drivers,"Second car of a one-car entry, not eligible; points not given to others"
+1987-16-R,1987-DAL,f1-1987-constructors,"Second car of a one-car entry, not eligible; points not given to others"
+1985-09-R,1985-HES-14,f1-1985-constructors,"Third Renault, not eligible for the constructors"
+1995-01-R,1995-MSC,f1-1995-constructors,"Fuel irregularity: drivers kept their points, constructors lost them"
+1995-01-R,1995-COU-a,f1-1995-constructors,"Fuel irregularity: drivers kept their points, constructors lost them"

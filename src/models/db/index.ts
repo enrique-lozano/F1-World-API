@@ -1,3 +1,15 @@
+import type {
+  ChampionshipAdjustments,
+  ChampionshipCountedResults,
+  ChampionshipSessions,
+  ChampionshipStandings,
+  Championships,
+  EntryClasses,
+  PointsSystemPositions,
+  PointsSystems,
+  ResultExclusions,
+  ResultPoints
+} from './championship.db';
 import type { Chassis } from './chassis.db';
 import type {
   CircuitLayoutCorners,
@@ -30,6 +42,7 @@ import type { Sessions, TimedSessionResults } from './session.db';
 import type { Stints, TyreManufacturers } from './tyre.db';
 import type { WeatherPeriods } from './weather.db';
 
+export * from './championship.db';
 export * from './chassis.db';
 export * from './circuit.db';
 export * from './company.db';
@@ -48,6 +61,11 @@ export * from './tyre.db';
 export * from './weather.db';
 
 export interface DB {
+  championshipAdjustments: ChampionshipAdjustments;
+  championshipCountedResults: ChampionshipCountedResults;
+  championshipSessions: ChampionshipSessions;
+  championshipStandings: ChampionshipStandings;
+  championships: Championships;
   chassis: Chassis;
   circuitLayouts: CircuitLayouts;
   circuitLayoutCorners: CircuitLayoutCorners;
@@ -66,17 +84,22 @@ export interface DB {
   entrantSuccessions: EntrantSuccessions;
   entrants: Entrants;
   entries: Entries;
+  entryClasses: EntryClasses;
   events: Events;
   sessions: Sessions;
   fpResults: TimedSessionResults;
   grandsPrix: GrandsPrix;
   raceLaps: RaceLaps;
   pitStops: PitStops;
+  pointsSystemPositions: PointsSystemPositions;
+  pointsSystems: PointsSystems;
   raceNeutralisations: RaceNeutralisations;
   stints: Stints;
   weatherPeriods: WeatherPeriods;
   qualifyingResults: TimedSessionResults;
   raceResults: RaceResults;
+  resultExclusions: ResultExclusions;
+  resultPoints: ResultPoints;
   retirementReasons: RetirementReasons;
   resultStatuses: ResultStatuses;
   tyreManufacturers: TyreManufacturers;

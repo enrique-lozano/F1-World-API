@@ -87,8 +87,8 @@ export interface EntrantChampionshipConstructor {
 export interface EntrantChampionship {
   season: number;
 
-  /** Position of the own constructor of the entrant in the standings (1 = champion) */
-  position: number;
+  /** Position of the own constructor of the entrant in the standings (1 = champion). `null` if it had none: no points (until 2001), no classified finish (from 2002) or excluded from the championship (McLaren 2007) */
+  position: number | null;
 
   /** Points in the Constructors' Championship */
   points: number;

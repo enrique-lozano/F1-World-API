@@ -71,3 +71,31 @@ _Avoid_: VSC, virtual safety car (the F1 name of the same thing)
 
 **Stint**:
 The time a driver runs on one set of tyres, between two stops.
+
+## Championships
+
+**Championship**:
+One competition of one season of one series, with an id `{series}-{season}-{type}`: `f1-1967-drivers`, `f1-1967-constructors`. Every race and sprint of its season scores for it unless it says otherwise. A third championship, or one of another series, is a new row, never a column of the results.
+_Avoid_: WDC, WCC (in names of columns or tables)
+
+**Points system**:
+A scale (the points of each position) and its rules for the fastest lap and the shared cars. A Championship has one for its races and one for its sprints, and a session can use another one.
+_Avoid_: Scoring system, points scheme
+
+**Points**:
+What a result awarded in the drivers' championship of its class, as the sources give it. It is data, not calculated: history does not always follow the Points system (a fastest lap split in seven, a driver who drove too little of a shared car).
+
+**Points gained**:
+What a result adds to the total of a Championship when it happens, once only the best results count. It is calculated.
+_Avoid_: Counted points
+
+**Class**:
+The category of a car within a race of a series. In Formula 1, the Formula 2 cars of some GPs (1957-1969): they do not score and usually give their places to the cars behind.
+
+**Adjustment**:
+A driver or a team deducted points, disqualified (keeps its points, has no position) or excluded (loses its points, of the whole season or of some sessions) in a Championship.
+_Avoid_: Penalty (which is a sanction in a race)
+
+**Standings**:
+The table of a Championship after an event. Every driver or team with a result has a row; only those that meet the `classified` rule of the Championship have a position.
+_Avoid_: Classification (which is the result of a session)

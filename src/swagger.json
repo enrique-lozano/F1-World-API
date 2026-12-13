@@ -1168,6 +1168,541 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Gender": {
+				"type": "string",
+				"enum": [
+					"MALE",
+					"FEMALE"
+				]
+			},
+			"Pick_Drivers.Exclude_keyofDrivers.driverOmittedAttr__": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"fullName": {
+						"type": "string"
+					},
+					"firstName": {
+						"type": "string"
+					},
+					"lastName": {
+						"type": "string"
+					},
+					"abbreviation": {
+						"type": "string"
+					},
+					"permanentNumber": {
+						"type": "string"
+					},
+					"gender": {
+						"$ref": "#/components/schemas/Gender"
+					},
+					"dateOfBirth": {
+						"type": "string"
+					},
+					"dateOfDeath": {
+						"type": "string"
+					},
+					"placeOfBirth": {
+						"type": "string"
+					},
+					"wikiUrl": {
+						"type": "string"
+					},
+					"photo": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"fullName",
+					"firstName",
+					"lastName",
+					"abbreviation",
+					"permanentNumber",
+					"gender",
+					"dateOfBirth",
+					"dateOfDeath",
+					"placeOfBirth",
+					"wikiUrl",
+					"photo"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"DriverDTO": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"fullName": {
+						"type": "string"
+					},
+					"firstName": {
+						"type": "string"
+					},
+					"lastName": {
+						"type": "string"
+					},
+					"abbreviation": {
+						"type": "string"
+					},
+					"permanentNumber": {
+						"type": "string"
+					},
+					"gender": {
+						"$ref": "#/components/schemas/Gender"
+					},
+					"dateOfBirth": {
+						"type": "string"
+					},
+					"dateOfDeath": {
+						"type": "string"
+					},
+					"placeOfBirth": {
+						"type": "string"
+					},
+					"wikiUrl": {
+						"type": "string"
+					},
+					"photo": {
+						"type": "string"
+					},
+					"countryOfBirthCountry": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CountryDTO"
+							}
+						],
+						"nullable": true
+					},
+					"nationalityCountry": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CountryDTO"
+							}
+						],
+						"nullable": true
+					},
+					"secondNationalityCountry": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CountryDTO"
+							}
+						],
+						"nullable": true
+					},
+					"firstSeason": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "First season in which the driver had at least one entry, that is, appears in the results of a race, qualifying or free practice session. `null` if there are no results of this driver.\n\nOnly returned by the `/drivers` endpoints, not when the driver is nested inside other resources"
+					},
+					"lastSeason": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Last season in which the driver had at least one entry, that is, appears in the results of a race, qualifying or free practice session. `null` if there are no results of this driver.\n\nOnly returned by the `/drivers` endpoints, not when the driver is nested inside other resources"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"fullName",
+					"firstName",
+					"lastName",
+					"abbreviation",
+					"permanentNumber",
+					"gender",
+					"dateOfBirth",
+					"dateOfDeath",
+					"placeOfBirth",
+					"wikiUrl",
+					"photo",
+					"countryOfBirthCountry",
+					"nationalityCountry",
+					"secondNationalityCountry"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"AdjustmentType": {
+				"type": "string",
+				"enum": [
+					"POINT_DEDUCTION",
+					"DISQUALIFIED",
+					"EXCLUDED"
+				]
+			},
+			"StandingAdjustment": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/AdjustmentType"
+					},
+					{
+						"type": "string",
+						"enum": [
+							"PARTLY_EXCLUDED"
+						]
+					}
+				],
+				"description": "`PARTLY_EXCLUDED`: excluded for some sessions only"
+			},
+			"DriverChampResult": {
+				"properties": {
+					"position": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Position in the standings (1 = champion). `null` if the driver has no points (until 2001) or no classified finish (from 2002), as formula1.com, or if he was disqualified from the championship (Schumacher 1997). The rows come in order anyway"
+					},
+					"driver": {
+						"$ref": "#/components/schemas/DriverDTO"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"description": "Points that this driver had for this championship season, in the specified round, with the rule of the best results and the adjustments"
+					},
+					"totalPoints": {
+						"type": "number",
+						"format": "double",
+						"description": "Points that this driver would have for this championship season, without excluding any result (until 1990, only the best N results count, check https://en.wikipedia.org/wiki/List_of_Formula_One_World_Championship_points_scoring_systems)"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double",
+						"description": "Races (session `R`) won"
+					},
+					"adjustment": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/StandingAdjustment"
+							}
+						],
+						"nullable": true,
+						"description": "Adjustment of the championship: `POINT_DEDUCTION`, `DISQUALIFIED` (keeps his points, no position), `EXCLUDED` or `PARTLY_EXCLUDED`. `null` if none"
+					}
+				},
+				"required": [
+					"position",
+					"driver",
+					"points",
+					"totalPoints",
+					"wins",
+					"adjustment"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DriverQueryParams": {
+				"properties": {
+					"pageNo": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Page to retrieve, starting at 0",
+						"default": 0,
+						"minimum": 0
+					},
+					"pageSize": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Size of the page to retrieve",
+						"default": 10,
+						"minimum": 1
+					},
+					"sort": {
+						"type": "string",
+						"description": "Comma-separated list of fields/directions used to sort the primary resource's collection.\nEach item in the list represents a field to sort by, with an optional `-` prefix for descending order (the default behavior is ascending).\n\n#### Examples:\n- To sort by 'created_at' in ascending order: `sort=created_at`\n- To sort by 'name' in descending order: `sort=-name`\n- To sort by multiple fields: `sort=created_at,-name`"
+					},
+					"include": {
+						"type": "string",
+						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"default": "en"
+					},
+					"name": {
+						"type": "string",
+						"description": "If specified, returns only drivers whose full name contains this value"
+					},
+					"nationalityId": {
+						"type": "string",
+						"description": "If specified, returns only drivers of this nationality"
+					},
+					"lastSeasonFrom": {
+						"type": "number",
+						"format": "double",
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season"
+					},
+					"birthBefore": {
+						"type": "string",
+						"description": "If specified, return only the drivers whose birth is before this value.\nThe param value should have the format `YYYY-MM-DD`",
+						"example": "1972-03-23",
+						"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+					},
+					"birthAfter": {
+						"type": "string",
+						"description": "If specified, return only the drivers whose birth is after this value.\nThe param value should have the format `YYYY-MM-DD`",
+						"example": "1972-03-23",
+						"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+					},
+					"gender": {
+						"$ref": "#/components/schemas/Gender",
+						"description": "If specified, returns only drivers of this gender"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"FamilyRelationship": {
+				"type": "string",
+				"enum": [
+					"CHILD",
+					"CHILD_IN_LAW",
+					"GRANDCHILD",
+					"GRANDPARENT",
+					"GRANDPARENTS_SIBLING",
+					"HALF_SIBLING",
+					"PARENT",
+					"PARENT_IN_LAW",
+					"PARENTS_SIBLING",
+					"PARENTS_SIBLINGS_CHILD",
+					"SIBLING",
+					"SIBLING_IN_LAW",
+					"SIBLINGS_CHILD",
+					"SIBLINGS_CHILD_IN_LAW",
+					"SIBLINGS_GRANDCHILD"
+				],
+				"description": "Relationship of the driver A *with respect to* the driver B. E.g. `PARENT` means \"A is a parent of B\""
+			},
+			"DriverCareerStats": {
+				"properties": {
+					"races": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
+					},
+					"starts": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of races (session `R`) won, that is, with a result in the first position (`positionText` = `1`). Sprint races are not counted"
+					},
+					"podiums": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of podium positions (`positionText` = `1`, `2` or `3`) obtained in the races (session `R`). A disqualified result is not a podium. For the constructors, each podium position of its cars counts"
+					},
+					"poles": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of races (session `R`) started from the first position of the grid (`gridPosition` = `1` in the race results). This is the pole position in almost all the races, but it may differ from the qualifying result if there were grid penalties"
+					},
+					"fastestLaps": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of races (session `R`) in which the fastest lap of the race was set (`time` of the lap equal to the minimum of the session). Only available for the races with lap times (from 1996 onwards)"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"description": "Sum of the points of all the race results (main races and sprint races), including the results that were dropped from the championship. For the constructors this is the sum of the points of its drivers, which is not the same as the points of the constructors' championship"
+					},
+					"championships": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of drivers' world championships won, that is, seasons that the driver finished in the first position of the standings (see `/championships/{season}/drivers`). A season still in progress is counted if the driver leads it"
+					}
+				},
+				"required": [
+					"races",
+					"starts",
+					"wins",
+					"podiums",
+					"poles",
+					"fastestLaps",
+					"points",
+					"championships"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"SeasonStats": {
+				"description": "What an entrant or a constructor did in one season. Only the main races (session `R`) are taken into account, except for the points",
+				"properties": {
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"races": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season with a race entry (see `CareerStats.races`)"
+					},
+					"starts": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season started (see `CareerStats.starts`)"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season won"
+					},
+					"podiums": {
+						"type": "number",
+						"format": "double",
+						"description": "Podium positions obtained in the season's races. A race counts at most 3 times"
+					},
+					"poles": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season started from the first position of the grid"
+					},
+					"oneTwos": {
+						"type": "number",
+						"format": "double",
+						"description": "Races of the season in which two of its cars finished first and second (\"1-2\" finishes)"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"description": "Sum of the points of all the race results of the season, including the results dropped from the championship"
+					},
+					"positionCounts": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "How many results of the season's races were at each classified position: index 0 is the number of first places, index 1 of second places... up to the 20th. Lets any scoring system be applied to seasons of different eras"
+					},
+					"maxPoints": {
+						"type": "number",
+						"format": "double",
+						"description": "Most points that two cars could score in the season under its rules: the points of the first and second places of every race and sprint (the point for the fastest lap is not counted)"
+					},
+					"maxPointsPerCar": {
+						"type": "number",
+						"format": "double",
+						"description": "Most points that one car could score in the season under its rules: the points of the winner of every race and sprint (the point for the fastest lap is not counted)"
+					},
+					"qualifyingGap": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Average over the races of the season of how much slower (in %) its best qualifying lap was than the pole position. `null` if there are no qualifying times"
+					}
+				},
+				"required": [
+					"season",
+					"races",
+					"starts",
+					"wins",
+					"podiums",
+					"poles",
+					"oneTwos",
+					"points",
+					"positionCounts",
+					"maxPoints",
+					"maxPointsPerCar",
+					"qualifyingGap"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DriverEventResultDTO": {
+				"description": "The result of a driver in one event (GP), as in the season tables of Wikipedia: one row per race result, plus the events in which he was only a test driver",
+				"properties": {
+					"eventId": {
+						"type": "string"
+					},
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"round": {
+						"type": "number",
+						"format": "double"
+					},
+					"grandPrixId": {
+						"type": "string"
+					},
+					"grandPrixCountry": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/CountryDTO"
+							}
+						],
+						"nullable": true,
+						"description": "Country of the grand prix. `null` in the ones without a country (e.g. the Europe GP)"
+					},
+					"scheduledLaps": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"entryId": {
+						"type": "string"
+					},
+					"driverNumber": {
+						"type": "number",
+						"format": "double"
+					},
+					"constructorId": {
+						"type": "string"
+					},
+					"constructorName": {
+						"type": "string"
+					},
+					"positionText": {
+						"type": "string",
+						"description": "The finishing position or a `ResultStatusCode` (`TD` if he was a test driver, `entries.testDriver`, in a GP without a race result)"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"laps": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					}
+				},
+				"required": [
+					"eventId",
+					"season",
+					"round",
+					"grandPrixId",
+					"grandPrixCountry",
+					"scheduledLaps",
+					"entryId",
+					"driverNumber",
+					"constructorId",
+					"constructorName",
+					"positionText",
+					"points",
+					"laps"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Pick_Constructors.Exclude_keyofConstructors.countryId__": {
 				"properties": {
 					"id": {
@@ -1311,7 +1846,8 @@
 					"position": {
 						"type": "number",
 						"format": "double",
-						"description": "Position in the standings (1 = champion)"
+						"nullable": true,
+						"description": "Position in the standings (1 = champion). `null` if the constructor has no points (until 2001) or no classified finish (from 2002), as formula1.com, or if it was excluded from the championship (McLaren 2007). The rows come in order anyway"
 					},
 					"name": {
 						"type": "string",
@@ -1338,7 +1874,7 @@
 					"points": {
 						"type": "number",
 						"format": "double",
-						"description": "Points of the constructor in the season, in the specified round, applying the rules that only counted the best results of the season (until 1967)"
+						"description": "Points of the constructor in the season, in the specified round, with the rule of the best results (until 1978) and the adjustments"
 					},
 					"totalPoints": {
 						"type": "number",
@@ -1349,6 +1885,15 @@
 						"type": "number",
 						"format": "double",
 						"description": "Races (session `R`) won by a car of the constructor"
+					},
+					"adjustment": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/StandingAdjustment"
+							}
+						],
+						"nullable": true,
+						"description": "Adjustment of the championship: `POINT_DEDUCTION` (Racing Point 2020), `DISQUALIFIED`, `EXCLUDED` (no points, no position: McLaren 2007) or `PARTLY_EXCLUDED` (no points in some sessions: Force India 2018). `null` if none"
 					}
 				},
 				"required": [
@@ -1358,7 +1903,8 @@
 					"engineManufacturer",
 					"points",
 					"totalPoints",
-					"wins"
+					"wins",
+					"adjustment"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1867,7 +2413,8 @@
 					"position": {
 						"type": "number",
 						"format": "double",
-						"description": "Position of the own constructor of the entrant in the standings (1 = champion)"
+						"nullable": true,
+						"description": "Position of the own constructor of the entrant in the standings (1 = champion). `null` if it had none: no points (until 2001), no classified finish (from 2002) or excluded from the championship (McLaren 2007)"
 					},
 					"points": {
 						"type": "number",
@@ -1890,90 +2437,6 @@
 					"points",
 					"wins",
 					"constructor"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"SeasonStats": {
-				"description": "What an entrant or a constructor did in one season. Only the main races (session `R`) are taken into account, except for the points",
-				"properties": {
-					"season": {
-						"type": "number",
-						"format": "double"
-					},
-					"races": {
-						"type": "number",
-						"format": "double",
-						"description": "Races of the season with a race entry (see `CareerStats.races`)"
-					},
-					"starts": {
-						"type": "number",
-						"format": "double",
-						"description": "Races of the season started (see `CareerStats.starts`)"
-					},
-					"wins": {
-						"type": "number",
-						"format": "double",
-						"description": "Races of the season won"
-					},
-					"podiums": {
-						"type": "number",
-						"format": "double",
-						"description": "Podium positions obtained in the season's races. A race counts at most 3 times"
-					},
-					"poles": {
-						"type": "number",
-						"format": "double",
-						"description": "Races of the season started from the first position of the grid"
-					},
-					"oneTwos": {
-						"type": "number",
-						"format": "double",
-						"description": "Races of the season in which two of its cars finished first and second (\"1-2\" finishes)"
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"description": "Sum of the points of all the race results of the season, including the results dropped from the championship"
-					},
-					"positionCounts": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "How many results of the season's races were at each classified position: index 0 is the number of first places, index 1 of second places... up to the 20th. Lets any scoring system be applied to seasons of different eras"
-					},
-					"maxPoints": {
-						"type": "number",
-						"format": "double",
-						"description": "Most points that two cars could score in the season under its rules: the points of the first and second places of every race and sprint (the point for the fastest lap is not counted)"
-					},
-					"maxPointsPerCar": {
-						"type": "number",
-						"format": "double",
-						"description": "Most points that one car could score in the season under its rules: the points of the winner of every race and sprint (the point for the fastest lap is not counted)"
-					},
-					"qualifyingGap": {
-						"type": "number",
-						"format": "double",
-						"nullable": true,
-						"description": "Average over the races of the season of how much slower (in %) its best qualifying lap was than the pole position. `null` if there are no qualifying times"
-					}
-				},
-				"required": [
-					"season",
-					"races",
-					"starts",
-					"wins",
-					"podiums",
-					"poles",
-					"oneTwos",
-					"points",
-					"positionCounts",
-					"maxPoints",
-					"maxPointsPerCar",
-					"qualifyingGap"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2214,388 +2677,6 @@
 					"entrant",
 					"ranges",
 					"works"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Gender": {
-				"type": "string",
-				"enum": [
-					"MALE",
-					"FEMALE"
-				]
-			},
-			"Pick_Drivers.Exclude_keyofDrivers.driverOmittedAttr__": {
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"fullName": {
-						"type": "string"
-					},
-					"wikiUrl": {
-						"type": "string"
-					},
-					"photo": {
-						"type": "string"
-					},
-					"firstName": {
-						"type": "string"
-					},
-					"lastName": {
-						"type": "string"
-					},
-					"abbreviation": {
-						"type": "string"
-					},
-					"permanentNumber": {
-						"type": "string"
-					},
-					"gender": {
-						"$ref": "#/components/schemas/Gender"
-					},
-					"dateOfBirth": {
-						"type": "string"
-					},
-					"dateOfDeath": {
-						"type": "string"
-					},
-					"placeOfBirth": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"fullName",
-					"wikiUrl",
-					"photo",
-					"firstName",
-					"lastName",
-					"abbreviation",
-					"permanentNumber",
-					"gender",
-					"dateOfBirth",
-					"dateOfDeath",
-					"placeOfBirth"
-				],
-				"type": "object",
-				"description": "From T, pick a set of properties whose keys are in the union K"
-			},
-			"DriverDTO": {
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"fullName": {
-						"type": "string"
-					},
-					"wikiUrl": {
-						"type": "string"
-					},
-					"photo": {
-						"type": "string"
-					},
-					"firstName": {
-						"type": "string"
-					},
-					"lastName": {
-						"type": "string"
-					},
-					"abbreviation": {
-						"type": "string"
-					},
-					"permanentNumber": {
-						"type": "string"
-					},
-					"gender": {
-						"$ref": "#/components/schemas/Gender"
-					},
-					"dateOfBirth": {
-						"type": "string"
-					},
-					"dateOfDeath": {
-						"type": "string"
-					},
-					"placeOfBirth": {
-						"type": "string"
-					},
-					"countryOfBirthCountry": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/CountryDTO"
-							}
-						],
-						"nullable": true
-					},
-					"nationalityCountry": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/CountryDTO"
-							}
-						],
-						"nullable": true
-					},
-					"secondNationalityCountry": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/CountryDTO"
-							}
-						],
-						"nullable": true
-					},
-					"firstSeason": {
-						"type": "number",
-						"format": "double",
-						"nullable": true,
-						"description": "First season in which the driver had at least one entry, that is, appears in the results of a race, qualifying or free practice session. `null` if there are no results of this driver.\n\nOnly returned by the `/drivers` endpoints, not when the driver is nested inside other resources"
-					},
-					"lastSeason": {
-						"type": "number",
-						"format": "double",
-						"nullable": true,
-						"description": "Last season in which the driver had at least one entry, that is, appears in the results of a race, qualifying or free practice session. `null` if there are no results of this driver.\n\nOnly returned by the `/drivers` endpoints, not when the driver is nested inside other resources"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"fullName",
-					"wikiUrl",
-					"photo",
-					"firstName",
-					"lastName",
-					"abbreviation",
-					"permanentNumber",
-					"gender",
-					"dateOfBirth",
-					"dateOfDeath",
-					"placeOfBirth",
-					"countryOfBirthCountry",
-					"nationalityCountry",
-					"secondNationalityCountry"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"DriverQueryParams": {
-				"properties": {
-					"pageNo": {
-						"type": "integer",
-						"format": "int32",
-						"description": "Page to retrieve, starting at 0",
-						"default": 0,
-						"minimum": 0
-					},
-					"pageSize": {
-						"type": "integer",
-						"format": "int32",
-						"description": "Size of the page to retrieve",
-						"default": 10,
-						"minimum": 1
-					},
-					"sort": {
-						"type": "string",
-						"description": "Comma-separated list of fields/directions used to sort the primary resource's collection.\nEach item in the list represents a field to sort by, with an optional `-` prefix for descending order (the default behavior is ascending).\n\n#### Examples:\n- To sort by 'created_at' in ascending order: `sort=created_at`\n- To sort by 'name' in descending order: `sort=-name`\n- To sort by multiple fields: `sort=created_at,-name`"
-					},
-					"include": {
-						"type": "string",
-						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`"
-					},
-					"locale": {
-						"type": "string",
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"default": "en"
-					},
-					"name": {
-						"type": "string",
-						"description": "If specified, returns only drivers whose full name contains this value"
-					},
-					"nationalityId": {
-						"type": "string",
-						"description": "If specified, returns only drivers of this nationality"
-					},
-					"lastSeasonFrom": {
-						"type": "number",
-						"format": "double",
-						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season"
-					},
-					"birthBefore": {
-						"type": "string",
-						"description": "If specified, return only the drivers whose birth is before this value.\nThe param value should have the format `YYYY-MM-DD`",
-						"example": "1972-03-23",
-						"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
-					},
-					"birthAfter": {
-						"type": "string",
-						"description": "If specified, return only the drivers whose birth is after this value.\nThe param value should have the format `YYYY-MM-DD`",
-						"example": "1972-03-23",
-						"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
-					},
-					"gender": {
-						"$ref": "#/components/schemas/Gender",
-						"description": "If specified, returns only drivers of this gender"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"FamilyRelationship": {
-				"type": "string",
-				"enum": [
-					"CHILD",
-					"CHILD_IN_LAW",
-					"GRANDCHILD",
-					"GRANDPARENT",
-					"GRANDPARENTS_SIBLING",
-					"HALF_SIBLING",
-					"PARENT",
-					"PARENT_IN_LAW",
-					"PARENTS_SIBLING",
-					"PARENTS_SIBLINGS_CHILD",
-					"SIBLING",
-					"SIBLING_IN_LAW",
-					"SIBLINGS_CHILD",
-					"SIBLINGS_CHILD_IN_LAW",
-					"SIBLINGS_GRANDCHILD"
-				],
-				"description": "Relationship of the driver A *with respect to* the driver B. E.g. `PARENT` means \"A is a parent of B\""
-			},
-			"DriverCareerStats": {
-				"properties": {
-					"races": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of race entries: races (session `R`) with at least one result that is a position or a code with `raceEntry` in `/result-statuses` (it includes `DNS`, `DNQ`, `DNPQ`, `EX` and `DNP`, but not `WD` and `DNA`)"
-					},
-					"starts": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of races (session `R`) started: with at least one result that is a position or a code with `started` in `/result-statuses` (`DNF`, `NC`, `DSQ`)"
-					},
-					"wins": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of races (session `R`) won, that is, with a result in the first position (`positionText` = `1`). Sprint races are not counted"
-					},
-					"podiums": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of podium positions (`positionText` = `1`, `2` or `3`) obtained in the races (session `R`). A disqualified result is not a podium. For the constructors, each podium position of its cars counts"
-					},
-					"poles": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of races (session `R`) started from the first position of the grid (`gridPosition` = `1` in the race results). This is the pole position in almost all the races, but it may differ from the qualifying result if there were grid penalties"
-					},
-					"fastestLaps": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of races (session `R`) in which the fastest lap of the race was set (`time` of the lap equal to the minimum of the session). Only available for the races with lap times (from 1996 onwards)"
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"description": "Sum of the points of all the race results (main races and sprint races), including the results that were dropped from the championship. For the constructors this is the sum of the points of its drivers, which is not the same as the points of the constructors' championship"
-					},
-					"championships": {
-						"type": "number",
-						"format": "double",
-						"description": "Number of drivers' world championships won, that is, seasons that the driver finished in the first position of the standings (see `/championships/{season}/drivers`). A season still in progress is counted if the driver leads it"
-					}
-				},
-				"required": [
-					"races",
-					"starts",
-					"wins",
-					"podiums",
-					"poles",
-					"fastestLaps",
-					"points",
-					"championships"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"DriverEventResultDTO": {
-				"description": "The result of a driver in one event (GP), as in the season tables of Wikipedia: one row per race result, plus the events in which he was only a test driver",
-				"properties": {
-					"eventId": {
-						"type": "string"
-					},
-					"season": {
-						"type": "number",
-						"format": "double"
-					},
-					"round": {
-						"type": "number",
-						"format": "double"
-					},
-					"grandPrixId": {
-						"type": "string"
-					},
-					"grandPrixCountry": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/CountryDTO"
-							}
-						],
-						"nullable": true,
-						"description": "Country of the grand prix. `null` in the ones without a country (e.g. the Europe GP)"
-					},
-					"scheduledLaps": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"entryId": {
-						"type": "string"
-					},
-					"driverNumber": {
-						"type": "number",
-						"format": "double"
-					},
-					"constructorId": {
-						"type": "string"
-					},
-					"constructorName": {
-						"type": "string"
-					},
-					"positionText": {
-						"type": "string",
-						"description": "The finishing position or a `ResultStatusCode` (`TD` if he was a test driver, `entries.testDriver`, in a GP without a race result)"
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"laps": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					}
-				},
-				"required": [
-					"eventId",
-					"season",
-					"round",
-					"grandPrixId",
-					"grandPrixCountry",
-					"scheduledLaps",
-					"entryId",
-					"driverNumber",
-					"constructorId",
-					"constructorName",
-					"positionText",
-					"points",
-					"laps"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3256,11 +3337,6 @@
 			},
 			"Pick_RaceLaps.Exclude_keyofRaceLaps.sessionId-or-entryId__": {
 				"properties": {
-					"position": {
-						"type": "number",
-						"format": "double",
-						"description": "Position of the driver in the race at the end of this lap"
-					},
 					"time": {
 						"type": "number",
 						"format": "double"
@@ -3268,23 +3344,23 @@
 					"lap": {
 						"type": "number",
 						"format": "double"
+					},
+					"position": {
+						"type": "number",
+						"format": "double",
+						"description": "Position of the driver in the race at the end of this lap"
 					}
 				},
 				"required": [
-					"position",
 					"time",
-					"lap"
+					"lap",
+					"position"
 				],
 				"type": "object",
 				"description": "From T, pick a set of properties whose keys are in the union K"
 			},
 			"LapTimeDTO": {
 				"properties": {
-					"position": {
-						"type": "number",
-						"format": "double",
-						"description": "Position of the driver in the race at the end of this lap"
-					},
 					"time": {
 						"type": "number",
 						"format": "double"
@@ -3292,6 +3368,11 @@
 					"lap": {
 						"type": "number",
 						"format": "double"
+					},
+					"position": {
+						"type": "number",
+						"format": "double",
+						"description": "Position of the driver in the race at the end of this lap"
 					},
 					"session": {
 						"allOf": [
@@ -3311,9 +3392,9 @@
 					}
 				},
 				"required": [
-					"position",
 					"time",
 					"lap",
+					"position",
 					"session",
 					"entry"
 				],
@@ -3548,7 +3629,7 @@
 					"points": {
 						"type": "number",
 						"format": "double",
-						"description": "Points awarded by the result according to the scoring system of the season. Not an integer in some cases: shortened races award half points"
+						"description": "Points of the result in the drivers' championship of its class, as the sources give them. Not an integer in some cases: shortened races award half points, and a shared fastest lap is split. The points in each championship are in `resultPoints`"
 					},
 					"positionOrder": {
 						"type": "number",
@@ -3577,19 +3658,6 @@
 						"type": "number",
 						"format": "double",
 						"description": "Laps completed by the driver"
-					},
-					"pointsCountForWDC": {
-						"type": "boolean",
-						"description": "`false` if the result does not score for the Drivers' Championship (e.g. a driver not eligible for it). The championship itself is calculated by `/championships/{season}/drivers`"
-					},
-					"pointsCountForWCC": {
-						"type": "boolean",
-						"description": "`false` if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor). The championship itself is calculated by `/championships/{season}/constructors`"
-					},
-					"pointsGained": {
-						"type": "number",
-						"format": "double",
-						"description": "Points that this result adds to the Drivers' Championship, as an integer. It can differ from `points` (e.g. points of shared cars or not counted in the championship). `null` if the result adds nothing"
 					},
 					"timePenalty": {
 						"type": "number",
@@ -3609,9 +3677,6 @@
 					"gridPosition",
 					"gridPenalty",
 					"laps",
-					"pointsCountForWDC",
-					"pointsCountForWCC",
-					"pointsGained",
 					"timePenalty",
 					"retirementReasonId"
 				],
@@ -3623,7 +3688,7 @@
 					"points": {
 						"type": "number",
 						"format": "double",
-						"description": "Points awarded by the result according to the scoring system of the season. Not an integer in some cases: shortened races award half points"
+						"description": "Points of the result in the drivers' championship of its class, as the sources give them. Not an integer in some cases: shortened races award half points, and a shared fastest lap is split. The points in each championship are in `resultPoints`"
 					},
 					"positionOrder": {
 						"type": "number",
@@ -3652,19 +3717,6 @@
 						"type": "number",
 						"format": "double",
 						"description": "Laps completed by the driver"
-					},
-					"pointsCountForWDC": {
-						"type": "boolean",
-						"description": "`false` if the result does not score for the Drivers' Championship (e.g. a driver not eligible for it). The championship itself is calculated by `/championships/{season}/drivers`"
-					},
-					"pointsCountForWCC": {
-						"type": "boolean",
-						"description": "`false` if the result does not score for the Constructors' Championship (e.g. a non-eligible third car, a disqualified constructor). The championship itself is calculated by `/championships/{season}/constructors`"
-					},
-					"pointsGained": {
-						"type": "number",
-						"format": "double",
-						"description": "Points that this result adds to the Drivers' Championship, as an integer. It can differ from `points` (e.g. points of shared cars or not counted in the championship). `null` if the result adds nothing"
 					},
 					"timePenalty": {
 						"type": "number",
@@ -3709,6 +3761,12 @@
 						],
 						"nullable": true
 					},
+					"pointsGained": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "What the result adds to the total of the drivers' championship of its season when it happens, once the rule of the best results is applied: `points`, less if it replaces a worse result, 0 if it is dropped. Not an integer in some cases. `null` if the result does not score for the championship (a Formula 2 car in a Formula 1 GP)"
+					},
 					"sharedCar": {
 						"type": "boolean",
 						"description": "`true` if the car was shared with other drivers (another result of this race has the same position and car number)"
@@ -3722,15 +3780,13 @@
 					"gridPosition",
 					"gridPenalty",
 					"laps",
-					"pointsCountForWDC",
-					"pointsCountForWCC",
-					"pointsGained",
 					"timePenalty",
 					"retirementReasonId",
 					"reasonRetired",
 					"retirementCategory",
 					"session",
 					"entry",
+					"pointsGained",
 					"sharedCar"
 				],
 				"type": "object",
@@ -5178,6 +5234,495 @@
 				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"ChampionshipType": {
+				"type": "string",
+				"enum": [
+					"DRIVERS",
+					"CONSTRUCTORS"
+				]
+			},
+			"Championships": {
+				"description": "One competition of one season of one series (`f1-1967-drivers`)",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "`{series}-{season}-{type}`: `f1-1967-drivers`, `f1-1967-constructors`"
+					},
+					"seriesId": {
+						"type": "string",
+						"description": "The series (`f1`)"
+					},
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/ChampionshipType"
+					},
+					"name": {
+						"type": "string",
+						"description": "Official name: the constructors' one was the International Cup for F1 Manufacturers until 1980"
+					},
+					"raceSystemId": {
+						"type": "string",
+						"description": "Points system of the races, unless `championshipSessions` gives another one"
+					},
+					"sprintSystemId": {
+						"type": "string",
+						"nullable": true,
+						"description": "Points system of the sprints. `null` if the season has none"
+					},
+					"teamScoring": {
+						"type": "string",
+						"enum": [
+							"SUM",
+							"BEST_CAR",
+							null
+						],
+						"nullable": true,
+						"description": "How the cars of a team score in a race: `SUM` (all of them) or `BEST_CAR` (only the best placed one, until 1978). `null` in the drivers' championships"
+					},
+					"teamKey": {
+						"type": "string",
+						"enum": [
+							"CONSTRUCTOR_ENGINE",
+							null
+						],
+						"nullable": true,
+						"description": "What a team is: `CONSTRUCTOR_ENGINE`, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). `null` in the drivers' championships"
+					},
+					"classified": {
+						"type": "string",
+						"enum": [
+							"HAS_POINTS",
+							"HAS_FINISH"
+						],
+						"description": "Who gets a position in the standings: `HAS_POINTS` (those with points, until 2001) or `HAS_FINISH` (those with a classified finish, from 2002), as formula1.com does"
+					}
+				},
+				"required": [
+					"id",
+					"seriesId",
+					"season",
+					"type",
+					"name",
+					"raceSystemId",
+					"sprintSystemId",
+					"teamScoring",
+					"teamKey",
+					"classified"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"PointsSystemDTO": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"fastestLap": {
+						"type": "string",
+						"enum": [
+							"NONE",
+							"SHARED",
+							"TOP_TEN",
+							"TOP_TEN_HALF_RACE"
+						],
+						"description": "`NONE`, `SHARED` (to the fastest lap, split if several drivers set it), `TOP_TEN` (only if the driver finishes in the top 10), `TOP_TEN_HALF_RACE` (and the race reached half its distance)"
+					},
+					"fastestLapPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"partial": {
+						"type": "string",
+						"enum": [
+							"NONE",
+							"HALF_30_60",
+							"HALF_2L_75",
+							"BANDS_2022"
+						],
+						"description": "Rule for the shortened races, only described (the factor of each one is in `championshipSessions`): `NONE`, `HALF_30_60`, `HALF_2L_75` or `BANDS_2022`"
+					},
+					"sharedDrive": {
+						"type": "string",
+						"enum": [
+							"SHARED",
+							"SHARED_MULTI",
+							"SHARED_HIGHEST_FINISH",
+							"NONE",
+							"FULL"
+						],
+						"description": "Points of a car driven by several drivers: `SHARED` (split), `SHARED_MULTI` (split, also among more than two), `SHARED_HIGHEST_FINISH` (split, and a driver only scores his best placed car), `NONE` (no points) or `FULL` (all of them to each driver)"
+					},
+					"points": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Points of each position: the first item is the points of the winner"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"fastestLap",
+					"fastestLapPoints",
+					"partial",
+					"sharedDrive",
+					"points"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Pick_ChampionshipCountedResults.Exclude_keyofChampionshipCountedResults.championshipId__": {
+				"properties": {
+					"fromRound": {
+						"type": "number",
+						"format": "double"
+					},
+					"toRound": {
+						"type": "number",
+						"format": "double",
+						"description": "`99` = until the last round"
+					},
+					"best": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"fromRound",
+					"toRound",
+					"best"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Omit_ChampionshipCountedResults.championshipId_": {
+				"$ref": "#/components/schemas/Pick_ChampionshipCountedResults.Exclude_keyofChampionshipCountedResults.championshipId__",
+				"description": "Construct a type with the properties of T except for those in type K."
+			},
+			"Pick_ChampionshipSessions.Exclude_keyofChampionshipSessions.championshipId__": {
+				"properties": {
+					"sessionId": {
+						"type": "string"
+					},
+					"pointsSystemId": {
+						"type": "string",
+						"description": "`null` = the default system of the championship"
+					},
+					"factor": {
+						"type": "number",
+						"format": "double",
+						"description": "`0` does not score, `0.5` half points, `2` double points. `null` = 1"
+					},
+					"redistributeIneligible": {
+						"type": "boolean",
+						"description": "`false` when the cars of another class keep their places and their points are not given to the cars behind. `null` = `true`"
+					},
+					"note": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"sessionId",
+					"pointsSystemId",
+					"factor",
+					"redistributeIneligible",
+					"note"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Omit_ChampionshipSessions.championshipId_": {
+				"$ref": "#/components/schemas/Pick_ChampionshipSessions.Exclude_keyofChampionshipSessions.championshipId__",
+				"description": "Construct a type with the properties of T except for those in type K."
+			},
+			"Pick_ResultExclusions.Exclude_keyofResultExclusions.championshipId__": {
+				"properties": {
+					"entryId": {
+						"type": "string"
+					},
+					"sessionId": {
+						"type": "string"
+					},
+					"reason": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"entryId",
+					"sessionId",
+					"reason"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Omit_ResultExclusions.championshipId_": {
+				"$ref": "#/components/schemas/Pick_ResultExclusions.Exclude_keyofResultExclusions.championshipId__",
+				"description": "Construct a type with the properties of T except for those in type K."
+			},
+			"Pick_ChampionshipAdjustments.Exclude_keyofChampionshipAdjustments.championshipId__": {
+				"properties": {
+					"type": {
+						"$ref": "#/components/schemas/AdjustmentType",
+						"description": "`POINT_DEDUCTION`: `points` are subtracted. `DISQUALIFIED`: keeps its points but has no position. `EXCLUDED`: loses its points, of the whole season or of the sessions from `fromSessionId` to `toSessionId`"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"driverId": {
+						"type": "string"
+					},
+					"constructorId": {
+						"type": "string"
+					},
+					"note": {
+						"type": "string"
+					},
+					"engineManufacturerId": {
+						"type": "string"
+					},
+					"fromSessionId": {
+						"type": "string"
+					},
+					"toSessionId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"type",
+					"points",
+					"driverId",
+					"constructorId",
+					"note",
+					"engineManufacturerId",
+					"fromSessionId",
+					"toSessionId"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Omit_ChampionshipAdjustments.championshipId_": {
+				"$ref": "#/components/schemas/Pick_ChampionshipAdjustments.Exclude_keyofChampionshipAdjustments.championshipId__",
+				"description": "Construct a type with the properties of T except for those in type K."
+			},
+			"ChampionshipDetailDTO": {
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "`{series}-{season}-{type}`: `f1-1967-drivers`, `f1-1967-constructors`"
+					},
+					"seriesId": {
+						"type": "string",
+						"description": "The series (`f1`)"
+					},
+					"season": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/ChampionshipType"
+					},
+					"name": {
+						"type": "string",
+						"description": "Official name: the constructors' one was the International Cup for F1 Manufacturers until 1980"
+					},
+					"raceSystemId": {
+						"type": "string",
+						"description": "Points system of the races, unless `championshipSessions` gives another one"
+					},
+					"sprintSystemId": {
+						"type": "string",
+						"nullable": true,
+						"description": "Points system of the sprints. `null` if the season has none"
+					},
+					"teamScoring": {
+						"type": "string",
+						"enum": [
+							"SUM",
+							"BEST_CAR",
+							null
+						],
+						"nullable": true,
+						"description": "How the cars of a team score in a race: `SUM` (all of them) or `BEST_CAR` (only the best placed one, until 1978). `null` in the drivers' championships"
+					},
+					"teamKey": {
+						"type": "string",
+						"enum": [
+							"CONSTRUCTOR_ENGINE",
+							null
+						],
+						"nullable": true,
+						"description": "What a team is: `CONSTRUCTOR_ENGINE`, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). `null` in the drivers' championships"
+					},
+					"classified": {
+						"type": "string",
+						"enum": [
+							"HAS_POINTS",
+							"HAS_FINISH"
+						],
+						"description": "Who gets a position in the standings: `HAS_POINTS` (those with points, until 2001) or `HAS_FINISH` (those with a classified finish, from 2002), as formula1.com does"
+					},
+					"pointsSystems": {
+						"items": {
+							"$ref": "#/components/schemas/PointsSystemDTO"
+						},
+						"type": "array",
+						"description": "The systems of the championship: the default ones of the races and sprints, and those of its exceptions"
+					},
+					"countedResults": {
+						"items": {
+							"$ref": "#/components/schemas/Omit_ChampionshipCountedResults.championshipId_"
+						},
+						"type": "array",
+						"description": "Only the best results count: the `best` events of the rounds from `fromRound` to `toRound` (`99` = the last one). Empty if all of them count"
+					},
+					"sessions": {
+						"items": {
+							"$ref": "#/components/schemas/Omit_ChampionshipSessions.championshipId_"
+						},
+						"type": "array",
+						"description": "The sessions that score differently from the default: another system, a factor (`0` does not score, `0.5` half points, `2` double points), cars of another class that keep their places, or a note on a race whose points do not follow the system"
+					},
+					"resultExclusions": {
+						"items": {
+							"$ref": "#/components/schemas/Omit_ResultExclusions.championshipId_"
+						},
+						"type": "array",
+						"description": "Results that do not score for the championship"
+					},
+					"adjustments": {
+						"items": {
+							"$ref": "#/components/schemas/Omit_ChampionshipAdjustments.championshipId_"
+						},
+						"type": "array",
+						"description": "Drivers or teams deducted points, disqualified or excluded"
+					}
+				},
+				"required": [
+					"id",
+					"seriesId",
+					"season",
+					"type",
+					"name",
+					"raceSystemId",
+					"sprintSystemId",
+					"teamScoring",
+					"teamKey",
+					"classified",
+					"pointsSystems",
+					"countedResults",
+					"sessions",
+					"resultExclusions",
+					"adjustments"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ChampionshipTeamDTO": {
+				"description": "A team of a championship: the chassis constructor and the engine brand",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Name used in the championship: the chassis constructor and, when it is not the maker of the engine, the engine brand (`Tyrrell-Ford`, `Ferrari`)"
+					},
+					"chassisConstructor": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/ConstructorDTO"
+							}
+						],
+						"nullable": true,
+						"description": "Designer of the chassis"
+					},
+					"engineManufacturer": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/EngineManufacturerDTO"
+							}
+						],
+						"nullable": true,
+						"description": "Brand of the engine of the cars (`engineBrand` of the entry, or its builder if it is not rebadged)"
+					}
+				},
+				"required": [
+					"name",
+					"chassisConstructor",
+					"engineManufacturer"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ChampionshipStandingDTO": {
+				"properties": {
+					"position": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Position in the standings (1 = champion). `null` if it does not meet the `classified` rule of the championship (no points until 2001, no classified finish from 2002), or if it was disqualified or excluded from it. The rows come in order anyway"
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"description": "Points with the rule of the best results (until 1990 only the best N results counted) and the adjustments"
+					},
+					"totalPoints": {
+						"type": "number",
+						"format": "double",
+						"description": "Points without dropping any result"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double",
+						"description": "Races (session `R`) won"
+					},
+					"adjustment": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/StandingAdjustment"
+							}
+						],
+						"nullable": true,
+						"description": "Adjustment of the championship: `POINT_DEDUCTION`, `DISQUALIFIED` (keeps its points, no position), `EXCLUDED` (no points, no position) or `PARTLY_EXCLUDED` (no points in some sessions). `null` if none"
+					},
+					"driver": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/DriverDTO"
+							}
+						],
+						"nullable": true,
+						"description": "The driver, in the drivers' championships"
+					},
+					"team": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/ChampionshipTeamDTO"
+							}
+						],
+						"nullable": true,
+						"description": "The team, in the team championships"
+					}
+				},
+				"required": [
+					"position",
+					"points",
+					"totalPoints",
+					"wins",
+					"adjustment",
+					"driver",
+					"team"
+				],
+				"type": "object",
+				"additionalProperties": false
 			}
 		},
 		"securitySchemes": {}
@@ -6022,6 +6567,605 @@
 				]
 			}
 		},
+		"/championships/{season}/drivers": {
+			"get": {
+				"operationId": "DriverStandingController_getDriverChampionshipResults",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/DriverChampResult"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the drivers' world championship standings of the specified season: the standings of the championship `f1-{season}-drivers` (see `/championships/{championshipId}/standings`). Every driver with a result has a row; only those with points (until 2001) or with a classified finish (from 2002) have a position.",
+				"tags": [
+					"Championships"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "season",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "If specified, the result obtained will be the championship situation immediately after that round.",
+						"in": "query",
+						"name": "round",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/championships/{season}/drivers/{driverId}": {
+			"get": {
+				"operationId": "DriverStandingController_getDriverChampionshipResult",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DriverChampResult"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the driver's world championship result for a specified season and driver",
+				"tags": [
+					"Championships"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "season",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, the result obtained will be the championship situation of the driver immediately after that round.",
+						"in": "query",
+						"name": "round",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/drivers": {
+			"get": {
+				"operationId": "DriverController_get",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/PageMetadata"
+										},
+										{
+											"properties": {
+												"data": {
+													"items": {
+														"$ref": "#/components/schemas/DriverDTO"
+													},
+													"type": "array"
+												}
+											},
+											"required": [
+												"data"
+											],
+											"type": "object"
+										}
+									]
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get drivers based on some optional filters. The results will be returned paginated, sorted by `fullName` by default.\n\nBesides their attributes, the drivers can be sorted by `firstSeason` and `lastSeason` (e.g. `sort=-lastSeason,name`)",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Page to retrieve, starting at 0",
+						"in": "query",
+						"name": "pageNo",
+						"required": false,
+						"schema": {
+							"default": 0,
+							"format": "int32",
+							"type": "integer",
+							"minimum": 0
+						}
+					},
+					{
+						"description": "Size of the page to retrieve",
+						"in": "query",
+						"name": "pageSize",
+						"required": false,
+						"schema": {
+							"default": 10,
+							"format": "int32",
+							"type": "integer",
+							"minimum": 1
+						}
+					},
+					{
+						"description": "Comma-separated list of fields/directions used to sort the primary resource's collection.\nEach item in the list represents a field to sort by, with an optional `-` prefix for descending order (the default behavior is ascending).\n\n#### Examples:\n- To sort by 'created_at' in ascending order: `sort=created_at`\n- To sort by 'name' in descending order: `sort=-name`\n- To sort by multiple fields: `sort=created_at,-name`",
+						"in": "query",
+						"name": "sort",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`",
+						"in": "query",
+						"name": "include",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
+						"in": "query",
+						"name": "locale",
+						"required": false,
+						"schema": {
+							"default": "en",
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, returns only drivers whose full name contains this value",
+						"in": "query",
+						"name": "name",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, returns only drivers of this nationality",
+						"in": "query",
+						"name": "nationalityId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season",
+						"in": "query",
+						"name": "lastSeasonFrom",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "If specified, return only the drivers whose birth is before this value.\nThe param value should have the format `YYYY-MM-DD`",
+						"in": "query",
+						"name": "birthBefore",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+						},
+						"example": "1972-03-23"
+					},
+					{
+						"description": "If specified, return only the drivers whose birth is after this value.\nThe param value should have the format `YYYY-MM-DD`",
+						"in": "query",
+						"name": "birthAfter",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+						},
+						"example": "1972-03-23"
+					},
+					{
+						"description": "If specified, returns only drivers of this gender",
+						"in": "query",
+						"name": "gender",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/Gender"
+						}
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}": {
+			"get": {
+				"operationId": "DriverController_getById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DriverDTO"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get a driver by its ID. It includes its `firstSeason` and `lastSeason`",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the driver to get",
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/relationships": {
+			"get": {
+				"operationId": "DriverController_getDriverFamilyRelationships",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"properties": {
+											"relationship": {
+												"$ref": "#/components/schemas/FamilyRelationship"
+											},
+											"driver": {
+												"$ref": "#/components/schemas/DriverDTO"
+											}
+										},
+										"required": [
+											"relationship",
+											"driver"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the family relationship of a driver",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the driver to get its relationship",
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/seasons": {
+			"get": {
+				"operationId": "DriverController_getDriverSeasons",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"type": "number",
+										"format": "double"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the seasons where a specific driver has participated in at least one race (main or sprint race result), in ascending order.\n\nNote that `firstSeason` and `lastSeason` of the driver also take into account the qualifying and free practice results, so they can be outside this list for the drivers that did not qualify for some races",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the driver to get",
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/stats": {
+			"get": {
+				"operationId": "DriverController_getDriverStats",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DriverCareerStats"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the career statistics of a driver. Only the main races (session `R`) are taken into account, except for the points:\n\n- `races`: races with at least one race result entry of the driver, classified or not (including `DNS`, `DNQ` and `WD`).\n- `starts`: races with at least one result different from `DNS`, `DNQ` and `WD`.\n- `wins`: races finished in the first position (`positionText` = `1`). Sprint races are not counted.\n- `podiums`: podium positions (`positionText` = `1`, `2` or `3`) obtained. Disqualified results are not podiums.\n- `poles`: races started from the first position of the grid (`gridPosition` = `1` in the race results), which may differ from the qualifying result if there were grid penalties.\n- `fastestLaps`: races in which the driver set the fastest lap of the race (minimum lap time of the session). Only available for the races with lap times (1996 onwards).\n- `points`: sum of the points of all the race results (main and sprint races), including the results dropped from the championship.\n- `championships`: seasons finished in the first position of the drivers' standings (see `/championships/{season}/drivers`). A season in progress is counted if the driver leads it.",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the driver to get its statistics",
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "alonso"
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/season-stats": {
+			"get": {
+				"operationId": "DriverController_getSeasonStats",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/SeasonStats"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get what the driver did in each season: races, starts, wins, podiums, poles, points (as awarded and with the current scoring system) and the most points one car could score. Ascending order of season",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "The ID of the driver",
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"example": "alonso"
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/results": {
+			"get": {
+				"operationId": "DriverController_getResults",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/DriverEventResultDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"4XX": {
+						"description": "Client error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get WDC results of this driver: its position and points in the drivers' standings of every season in which it participated in at least one race",
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, only the results of this season",
+						"in": "query",
+						"name": "season",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/drivers/{driverId}/championship-results": {
+			"get": {
+				"operationId": "DriverController_getChampionshipResults",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"results": {
+											"items": {
+												"properties": {
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"position": {
+														"type": "number",
+														"format": "double"
+													},
+													"season": {
+														"type": "number",
+														"format": "double"
+													}
+												},
+												"required": [
+													"points",
+													"position",
+													"season"
+												],
+												"type": "object"
+											},
+											"type": "array"
+										},
+										"driver": {
+											"$ref": "#/components/schemas/DriverDTO"
+										}
+									},
+									"required": [
+										"results",
+										"driver"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Drivers"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "driverId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
 		"/championships/{season}/constructors": {
 			"get": {
 				"operationId": "ConstructorStandingController_getConstructorChampionshipResults",
@@ -6050,7 +7194,7 @@
 						}
 					}
 				},
-				"description": "Get the constructors' world championship for the specified season, calculated from the race results. It is not stored: it is the sum of the points of the results grouped by chassis constructor and engine brand, since two cars with the same chassis and different engines score separately (Tyrrell-Ford and Tyrrell-Renault in 1985).\n\nRules applied:\n- It exists since 1958. Earlier seasons return an empty list.\n- Until 1978 only the best placed car of each constructor in a race scores; since 1979 all of them.\n- The results with `pointsCountForWCC` = 0 (non-eligible third cars, constructors that were disqualified) do not score.\n- The Indianapolis 500 of 1958-1960 does not count for the constructors.\n- The point of the fastest lap (1958-1959) and the split points of the shared cars (until 1960) do not count.\n- From 1958 to 1967 only the best N results of the season count (`points`), as in the drivers' championship. `totalPoints` are the points without excluding any result.\n\nWhat is NOT applied, so the points can differ from the official tables: the points deducted by the FIA that are not tied to a race result (e.g. Racing Point in 2020).",
+				"description": "Get the constructors' world championship standings of the specified season: the standings of the championship `f1-{season}-constructors` (see `/championships/{championshipId}/standings`), calculated from the race results with the rules of the season. Two cars with the same chassis and different engines score separately (Tyrrell-Ford and Tyrrell-Renault in 1985).\n\n- It exists since 1958. Earlier seasons return an empty list.\n- Until 1978 only the best placed car of each constructor in a race scores; since 1979 all of them.\n- The Indianapolis 500 of 1958-1960 does not count for the constructors, nor the point of the fastest lap (1958-1959) and the shared cars (1958-1961).\n- Until 1978 only the best N results of the season count (`points`). `totalPoints` are the points without excluding any result.\n- Every constructor with a result has a row; only those with points (until 2001) or with a classified finish (from 2002) have a position.",
 				"tags": [
 					"Championships"
 				],
@@ -7298,651 +8442,6 @@
 							"type": "string"
 						},
 						"example": "ferrari"
-					}
-				]
-			}
-		},
-		"/championships/{season}/drivers": {
-			"get": {
-				"operationId": "DriverStandingController_getDriverChampionshipResults",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"properties": {
-											"totalPoints": {
-												"type": "number",
-												"format": "double"
-											},
-											"points": {
-												"type": "number",
-												"format": "double"
-											},
-											"driver": {
-												"$ref": "#/components/schemas/DriverDTO"
-											},
-											"position": {
-												"type": "number",
-												"format": "double"
-											}
-										},
-										"required": [
-											"totalPoints",
-											"points",
-											"driver",
-											"position"
-										],
-										"type": "object"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get the driver's world championship results for the specified season",
-				"tags": [
-					"Championships"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "season",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"description": "If specified, the result obtained will be the championship situation immediately after that round.",
-						"in": "query",
-						"name": "round",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/championships/{season}/drivers/{driverId}": {
-			"get": {
-				"operationId": "DriverStandingController_getDriverChampionshipResult",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"totalPoints": {
-											"type": "number",
-											"format": "double"
-										},
-										"points": {
-											"type": "number",
-											"format": "double"
-										},
-										"driver": {
-											"$ref": "#/components/schemas/DriverDTO"
-										},
-										"position": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"totalPoints",
-										"points",
-										"driver",
-										"position"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get the driver's world championship result for a specified season and driver",
-				"tags": [
-					"Championships"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "season",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "If specified, the result obtained will be the championship situation of the driver immediately after that round.",
-						"in": "query",
-						"name": "round",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/drivers": {
-			"get": {
-				"operationId": "DriverController_get",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"allOf": [
-										{
-											"$ref": "#/components/schemas/PageMetadata"
-										},
-										{
-											"properties": {
-												"data": {
-													"items": {
-														"$ref": "#/components/schemas/DriverDTO"
-													},
-													"type": "array"
-												}
-											},
-											"required": [
-												"data"
-											],
-											"type": "object"
-										}
-									]
-								}
-							}
-						}
-					},
-					"4XX": {
-						"description": "Client error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/JsonApiError"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get drivers based on some optional filters. The results will be returned paginated, sorted by `fullName` by default.\n\nBesides their attributes, the drivers can be sorted by `firstSeason` and `lastSeason` (e.g. `sort=-lastSeason,name`)",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"description": "Page to retrieve, starting at 0",
-						"in": "query",
-						"name": "pageNo",
-						"required": false,
-						"schema": {
-							"default": 0,
-							"format": "int32",
-							"type": "integer",
-							"minimum": 0
-						}
-					},
-					{
-						"description": "Size of the page to retrieve",
-						"in": "query",
-						"name": "pageSize",
-						"required": false,
-						"schema": {
-							"default": 10,
-							"format": "int32",
-							"type": "integer",
-							"minimum": 1
-						}
-					},
-					{
-						"description": "Comma-separated list of fields/directions used to sort the primary resource's collection.\nEach item in the list represents a field to sort by, with an optional `-` prefix for descending order (the default behavior is ascending).\n\n#### Examples:\n- To sort by 'created_at' in ascending order: `sort=created_at`\n- To sort by 'name' in descending order: `sort=-name`\n- To sort by multiple fields: `sort=created_at,-name`",
-						"in": "query",
-						"name": "sort",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "A comma-separated string specifying the related resources or fields to include in the response.\nIf a relationship attribute is an object or has nested attributes, you can use dot notation to specify the attributes to include for that object.\n\n#### Examples:\n- To include the author and comments for a post: `include=author,comments`\n- To include only specific attributes of related objects: `include=author.name,comments.text`",
-						"in": "query",
-						"name": "include",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Language of the translated content, as a BCP 47 tag (`en`, `es`, `pt-BR`...).",
-						"in": "query",
-						"name": "locale",
-						"required": false,
-						"schema": {
-							"default": "en",
-							"type": "string"
-						}
-					},
-					{
-						"description": "If specified, returns only drivers whose full name contains this value",
-						"in": "query",
-						"name": "name",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "If specified, returns only drivers of this nationality",
-						"in": "query",
-						"name": "nationalityId",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "If specified, returns only those that took part in this season or in a later one, that is, the active ones when it is the current season",
-						"in": "query",
-						"name": "lastSeasonFrom",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"description": "If specified, return only the drivers whose birth is before this value.\nThe param value should have the format `YYYY-MM-DD`",
-						"in": "query",
-						"name": "birthBefore",
-						"required": false,
-						"schema": {
-							"type": "string",
-							"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
-						},
-						"example": "1972-03-23"
-					},
-					{
-						"description": "If specified, return only the drivers whose birth is after this value.\nThe param value should have the format `YYYY-MM-DD`",
-						"in": "query",
-						"name": "birthAfter",
-						"required": false,
-						"schema": {
-							"type": "string",
-							"pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
-						},
-						"example": "1972-03-23"
-					},
-					{
-						"description": "If specified, returns only drivers of this gender",
-						"in": "query",
-						"name": "gender",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/Gender"
-						}
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}": {
-			"get": {
-				"operationId": "DriverController_getById",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/DriverDTO"
-								}
-							}
-						}
-					},
-					"4XX": {
-						"description": "Client error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/JsonApiError"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get a driver by its ID. It includes its `firstSeason` and `lastSeason`",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"description": "The ID of the driver to get",
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}/relationships": {
-			"get": {
-				"operationId": "DriverController_getDriverFamilyRelationships",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"properties": {
-											"relationship": {
-												"$ref": "#/components/schemas/FamilyRelationship"
-											},
-											"driver": {
-												"$ref": "#/components/schemas/DriverDTO"
-											}
-										},
-										"required": [
-											"relationship",
-											"driver"
-										],
-										"type": "object"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get the family relationship of a driver",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"description": "The ID of the driver to get its relationship",
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}/seasons": {
-			"get": {
-				"operationId": "DriverController_getDriverSeasons",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"type": "number",
-										"format": "double"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get the seasons where a specific driver has participated in at least one race (main or sprint race result), in ascending order.\n\nNote that `firstSeason` and `lastSeason` of the driver also take into account the qualifying and free practice results, so they can be outside this list for the drivers that did not qualify for some races",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"description": "The ID of the driver to get",
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}/stats": {
-			"get": {
-				"operationId": "DriverController_getDriverStats",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/DriverCareerStats"
-								}
-							}
-						}
-					},
-					"4XX": {
-						"description": "Client error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/JsonApiError"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get the career statistics of a driver. Only the main races (session `R`) are taken into account, except for the points:\n\n- `races`: races with at least one race result entry of the driver, classified or not (including `DNS`, `DNQ` and `WD`).\n- `starts`: races with at least one result different from `DNS`, `DNQ` and `WD`.\n- `wins`: races finished in the first position (`positionText` = `1`). Sprint races are not counted.\n- `podiums`: podium positions (`positionText` = `1`, `2` or `3`) obtained. Disqualified results are not podiums.\n- `poles`: races started from the first position of the grid (`gridPosition` = `1` in the race results), which may differ from the qualifying result if there were grid penalties.\n- `fastestLaps`: races in which the driver set the fastest lap of the race (minimum lap time of the session). Only available for the races with lap times (1996 onwards).\n- `points`: sum of the points of all the race results (main and sprint races), including the results dropped from the championship.\n- `championships`: seasons finished in the first position of the drivers' standings (see `/championships/{season}/drivers`). A season in progress is counted if the driver leads it.",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"description": "The ID of the driver to get its statistics",
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						},
-						"example": "alonso"
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}/season-stats": {
-			"get": {
-				"operationId": "DriverController_getSeasonStats",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/SeasonStats"
-									},
-									"type": "array"
-								}
-							}
-						}
-					},
-					"4XX": {
-						"description": "Client error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/JsonApiError"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get what the driver did in each season: races, starts, wins, podiums, poles, points (as awarded and with the current scoring system) and the most points one car could score. Ascending order of season",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"description": "The ID of the driver",
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						},
-						"example": "alonso"
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}/results": {
-			"get": {
-				"operationId": "DriverController_getResults",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/DriverEventResultDTO"
-									},
-									"type": "array"
-								}
-							}
-						}
-					},
-					"4XX": {
-						"description": "Client error",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/JsonApiError"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get WDC results of this driver: its position and points in the drivers' standings of every season in which it participated in at least one race",
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "If specified, only the results of this season",
-						"in": "query",
-						"name": "season",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/drivers/{driverId}/championship-results": {
-			"get": {
-				"operationId": "DriverController_getChampionshipResults",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"results": {
-											"items": {
-												"properties": {
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"position": {
-														"type": "number",
-														"format": "double"
-													},
-													"season": {
-														"type": "number",
-														"format": "double"
-													}
-												},
-												"required": [
-													"points",
-													"position",
-													"season"
-												],
-												"type": "object"
-											},
-											"type": "array"
-										},
-										"driver": {
-											"$ref": "#/components/schemas/DriverDTO"
-										}
-									},
-									"required": [
-										"results",
-										"driver"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"Drivers"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "driverId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
 					}
 				]
 			}
@@ -11309,6 +11808,151 @@
 							"type": "integer",
 							"minimum": 1,
 							"maximum": 31
+						}
+					}
+				]
+			}
+		},
+		"/championships": {
+			"get": {
+				"operationId": "ChampionshipController_getChampionships",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Championships"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the championships, in ascending order of season. A championship is one competition of one season of one series: `f1-1967-drivers`, `f1-1967-constructors` (from 1958). By default every race and sprint of its season scores for it.",
+				"tags": [
+					"Championships"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "Only the championships of this season",
+						"in": "query",
+						"name": "season",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Only the championships of this type",
+						"in": "query",
+						"name": "type",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/ChampionshipType"
+						}
+					}
+				]
+			}
+		},
+		"/championships/{championshipId}": {
+			"get": {
+				"operationId": "ChampionshipController_getChampionship",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ChampionshipDetailDTO"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Championship not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get a championship with its rules: the points systems (the points of each position, the fastest lap, the shared cars), the best results that count, the sessions that score differently, the results that do not score and the adjustments (point deductions, disqualifications and exclusions).",
+				"tags": [
+					"Championships"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "`{series}-{season}-{type}`, e.g. `f1-1967-drivers`",
+						"in": "path",
+						"name": "championshipId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/championships/{championshipId}/standings": {
+			"get": {
+				"operationId": "ChampionshipController_getStandings",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/ChampionshipStandingDTO"
+									},
+									"type": "array"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Championship not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JsonApiError"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get the standings of a championship, calculated from the results with its rules. Every driver or team with a result has a row, in order; only those that meet the `classified` rule of the championship have a position. The ties are broken by countback of the finishing positions in the races.",
+				"tags": [
+					"Championships"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"description": "`{series}-{season}-{type}`, e.g. `f1-1967-drivers`",
+						"in": "path",
+						"name": "championshipId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "If specified, the standings immediately after that round. The adjustments of the championship are always the final ones",
+						"in": "query",
+						"name": "round",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					}
 				]

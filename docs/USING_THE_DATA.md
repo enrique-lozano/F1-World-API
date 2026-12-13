@@ -101,6 +101,17 @@ ORDER BY wins DESC
 LIMIT 5;
 ```
 
+Final standings of the 1976 drivers' championship:
+
+```sql
+SELECT s.position, d.lastName, s.points, s.totalPoints, s.wins
+FROM championshipStandings s
+JOIN drivers d ON d.id = s.driverId
+WHERE s.championshipId = 'f1-1976-drivers'
+  AND s.eventId = (SELECT MAX(eventId) FROM championshipStandings WHERE championshipId = s.championshipId)
+ORDER BY s.positionOrder;
+```
+
 Fastest lap of every 2023 race (milliseconds):
 
 ```sql
@@ -113,7 +124,8 @@ GROUP BY s.eventId;
 
 Notes:
 
-- The Constructors' Championship is not stored: it is calculated from the race results (`pointsCountForWCC` marks the results that do not score for it).
+- `raceResults.points` is what the result awarded in the drivers' championship. The points of each result in each championship are in `resultPoints` (`pointsGained`: what it added to the total when it happened, with the best results rule; `counted`: whether it counts at the end of the season), and the standings after each event in `championshipStandings`. Both are calculated by the import from the rules (`championships`, `pointsSystems`...).
+- In the standings, a driver or a team without points (until 2001) or without a classified finish (from 2002), or disqualified or excluded from the championship, has a `NULL` position. `positionOrder` sorts every row.
 - A driver that was entered but did not take part in a race still has a row in `raceResults`, with a code in `positionText` (`DNS`, `DNQ`, `WD`...). Filter on `positionText` if you only want the ones that started.
 
 ## CSV files

@@ -55,3 +55,8 @@ CREATE INDEX idx_stints_sessionId ON stints (sessionId);
 -- "On this day": races and birthdays by month and day (MM-DD)
 CREATE INDEX idx_sessions_races_monthDay ON sessions (substr(startDateTime, 6, 5)) WHERE abbreviation = 'R';
 CREATE INDEX idx_drivers_monthDay ON drivers (substr(dateOfBirth, 6, 5));
+
+-- Championships: the points of a result (the PK starts with the championship), and the standings of a driver or a team
+CREATE INDEX idx_resultPoints_sessionId_entryId ON resultPoints (sessionId, entryId);
+CREATE INDEX idx_championshipStandings_driverId ON championshipStandings (driverId);
+CREATE INDEX idx_championshipStandings_constructorId ON championshipStandings (constructorId);
