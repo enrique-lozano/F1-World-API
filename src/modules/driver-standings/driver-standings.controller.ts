@@ -1,6 +1,6 @@
 import { Get, Path, Query, Route, Tags } from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
-import type { StandingAdjustment } from '../../models/db';
+import type { StandingPenalty } from '../../models/db';
 import { DriverDTO } from '../../models/dto';
 import { DriverStandingService } from './driver-standings.service';
 
@@ -10,7 +10,7 @@ export interface DriverChampResult {
 
   driver: DriverDTO;
 
-  /** Points that this driver had for this championship season, in the specified round, with the rule of the best results and the adjustments */
+  /** Points that this driver had for this championship season, in the specified round, with the rule of the best results and the penalties */
   points: number;
 
   /** Points that this driver would have for this championship season, without excluding any result (until 1990, only the best N results count, check https://en.wikipedia.org/wiki/List_of_Formula_One_World_Championship_points_scoring_systems)*/
@@ -19,8 +19,8 @@ export interface DriverChampResult {
   /** Races (session `R`) won */
   wins: number;
 
-  /** Adjustment of the championship: `POINT_DEDUCTION`, `DISQUALIFIED` (keeps his points, no position), `EXCLUDED` or `PARTLY_EXCLUDED`. `null` if none */
-  adjustment: StandingAdjustment | null;
+  /** Penalty in the championship (its note is in `/championships/{championshipId}`): `DEDUCTION`, `DISQUALIFIED` (keeps his points, no position), `EXCLUDED` or `PARTLY_EXCLUDED`. `null` if none */
+  penalty: StandingPenalty | null;
 }
 
 @Route('championships')

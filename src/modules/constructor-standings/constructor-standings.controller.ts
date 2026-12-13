@@ -1,6 +1,6 @@
 import { Get, Path, Query, Response, Route, Tags } from 'tsoa';
 import { CommonController } from '../../controllers/common.controller';
-import type { StandingAdjustment } from '../../models/db';
+import type { StandingPenalty } from '../../models/db';
 import { ConstructorDTO, EngineManufacturerDTO } from '../../models/dto';
 import { JsonApiError } from '../../utils/custom-error';
 import { ConstructorStandingService } from './constructor-standings.service';
@@ -18,7 +18,7 @@ export interface ConstructorChampResult {
   /** Brand of the engine of the cars (`engineBrand` of the entry, or its builder if it is not rebadged) */
   engineManufacturer: EngineManufacturerDTO | null;
 
-  /** Points of the constructor in the season, in the specified round, with the rule of the best results (until 1978) and the adjustments */
+  /** Points of the constructor in the season, in the specified round, with the rule of the best results (until 1978) and the penalties */
   points: number;
 
   /** Points that the constructor would have without excluding any result */
@@ -27,8 +27,8 @@ export interface ConstructorChampResult {
   /** Races (session `R`) won by a car of the constructor */
   wins: number;
 
-  /** Adjustment of the championship: `POINT_DEDUCTION` (Racing Point 2020), `DISQUALIFIED`, `EXCLUDED` (no points, no position: McLaren 2007) or `PARTLY_EXCLUDED` (no points in some sessions: Force India 2018). `null` if none */
-  adjustment: StandingAdjustment | null;
+  /** Penalty in the championship (its note is in `/championships/{championshipId}`): `DEDUCTION` (Racing Point 2020), `DISQUALIFIED`, `EXCLUDED` (no points, no position: McLaren 2007) or `PARTLY_EXCLUDED` (no points in some sessions: Force India 2018). `null` if none */
+  penalty: StandingPenalty | null;
 }
 
 @Route('championships')

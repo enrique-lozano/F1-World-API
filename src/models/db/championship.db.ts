@@ -1,97 +1,65 @@
 export type ChampionshipType = 'DRIVERS' | 'CONSTRUCTORS';
 
-/** One competition of one season of one series (`f1-1967-drivers`) */
+/** One competition of one season (`f1-1967-drivers`) */
 export interface Championships {
   /** `{series}-{season}-{type}`: `f1-1967-drivers`, `f1-1967-constructors` */
   id: string;
-  /** The series (`f1`) */
-  seriesId: string;
   season: number;
   type: ChampionshipType;
   /** Official name: the constructors' one was the International Cup for F1 Manufacturers until 1980 */
   name: string;
-  /** Points system of the races, unless `championshipSessions` gives another one */
+  /** Points system of the races */
   raceSystemId: string;
   /** Points system of the sprints. `null` if the season has none */
   sprintSystemId: string | null;
-  /** How the cars of a team score in a race: `SUM` (all of them) or `BEST_CAR` (only the best placed one, until 1978). `null` in the drivers' championships */
-  teamScoring: 'SUM' | 'BEST_CAR' | null;
-  /** What a team is: `CONSTRUCTOR_ENGINE`, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). `null` in the drivers' championships */
-  teamKey: 'CONSTRUCTOR_ENGINE' | null;
+  /** Only the best results count: `11` (the best 11 of the season) or `5 of 1-6 + 4 of 7-11` (the best 5 of the rounds 1 to 6 and the best 4 of the rounds 7 to 11). `null` if all of them count */
+  bestResults: string | null;
+  /** The cars of a team that score in a race: `BEST_CAR` (only the best placed one, until 1978) or `ALL_CARS`. `null` in the drivers' championships */
+  teamScoring: 'BEST_CAR' | 'ALL_CARS' | null;
   /** Who gets a position in the standings: `HAS_POINTS` (those with points, until 2001) or `HAS_FINISH` (those with a classified finish, from 2002), as formula1.com does */
-  classified: 'HAS_POINTS' | 'HAS_FINISH';
+  positionRule: 'HAS_POINTS' | 'HAS_FINISH';
 }
 
 /** A scale of points and its rules */
 export interface PointsSystems {
   id: string;
   name: string;
-  /** `NONE`, `SHARED` (to the fastest lap, split if several drivers set it), `TOP_TEN` (only if the driver finishes in the top 10), `TOP_TEN_HALF_RACE` (and the race reached half its distance) */
-  fastestLap: 'NONE' | 'SHARED' | 'TOP_TEN' | 'TOP_TEN_HALF_RACE';
+  /** Points of each position, from the winner. A JSON array in the database: `[25,18,15,12,10,8,6,4,2,1]` */
+  points: number[];
+  /** Points of the fastest lap, split if several drivers set it. `0` if it does not score */
   fastestLapPoints: number;
-  /** Rule for the shortened races, only described (the factor of each one is in `championshipSessions`): `NONE`, `HALF_30_60`, `HALF_2L_75` or `BANDS_2022` */
-  partial: 'NONE' | 'HALF_30_60' | 'HALF_2L_75' | 'BANDS_2022';
-  /** Points of a car driven by several drivers: `SHARED` (split), `SHARED_MULTI` (split, also among more than two), `SHARED_HIGHEST_FINISH` (split, and a driver only scores his best placed car), `NONE` (no points) or `FULL` (all of them to each driver) */
-  sharedDrive:
-    'SHARED' | 'SHARED_MULTI' | 'SHARED_HIGHEST_FINISH' | 'NONE' | 'FULL';
+  /** `true` if the fastest lap only scores when its driver finishes in the top 10 */
+  fastestLapTopTen: boolean;
+  /** Points of a car driven by several drivers: `SPLIT` between them, or `NONE` */
+  sharedCars: 'SPLIT' | 'NONE';
 }
 
-export interface PointsSystemPositions {
-  pointsSystemId: string;
-  position: number;
-  points: number;
-}
-
-/** Only the `best` events of the rounds from `fromRound` to `toRound` count */
-export interface ChampionshipCountedResults {
-  championshipId: string;
-  fromRound: number;
-  /** `99` = until the last round */
-  toRound: number;
-  best: number;
-}
-
-/** A session that scores for a championship differently from the default */
-export interface ChampionshipSessions {
-  championshipId: string;
+/** A race, or one result of it, that scores differently from its points system */
+export interface PointsExceptions {
   sessionId: string;
-  /** `null` = the default system of the championship */
-  pointsSystemId: string | null;
-  /** `0` does not score, `0.5` half points, `2` double points. `null` = 1 */
+  /** `null` = every result of the session */
+  entryId: string | null;
+  /** `null` = every championship of the season */
+  championshipId: string | null;
+  /** The points are multiplied by it: `0` does not score (keeping its place), `0.5` half points, `2` double points. `null`: the points do not follow the system, as the note explains */
   factor: number | null;
-  /** `false` when the cars of another class keep their places and their points are not given to the cars behind. `null` = `true` */
-  redistributeIneligible: boolean | null;
-  note: string | null;
+  note: string;
 }
 
-/** A result that does not score for a championship */
-export interface ResultExclusions {
-  sessionId: string;
-  entryId: string;
-  championshipId: string;
-  reason: string;
-}
-
-export type AdjustmentType = 'POINT_DEDUCTION' | 'DISQUALIFIED' | 'EXCLUDED';
+export type PenaltyType = 'DEDUCTION' | 'DISQUALIFIED' | 'EXCLUDED';
 
 /** A driver or a team penalised in a championship */
-export interface ChampionshipAdjustments {
+export interface ChampionshipPenalties {
   championshipId: string;
   driverId: string | null;
   constructorId: string | null;
   engineManufacturerId: string | null;
-  /** `POINT_DEDUCTION`: `points` are subtracted. `DISQUALIFIED`: keeps its points but has no position. `EXCLUDED`: loses its points, of the whole season or of the sessions from `fromSessionId` to `toSessionId` */
-  type: AdjustmentType;
+  /** `DEDUCTION`: `points` are subtracted. `DISQUALIFIED`: keeps its points but has no position. `EXCLUDED`: loses its points and its position, or only the points of the sessions from `fromSessionId` to `toSessionId` */
+  type: PenaltyType;
   points: number | null;
   fromSessionId: string | null;
   toSessionId: string | null;
   note: string;
-}
-
-/** An entry that is not of the main class of its series (the Formula 2 cars of some Formula 1 GPs) */
-export interface EntryClasses {
-  entryId: string;
-  classId: string;
 }
 
 /** Calculated by the import: the points of a race or sprint result in a championship */
@@ -108,7 +76,7 @@ export interface ResultPoints {
 }
 
 /** `PARTLY_EXCLUDED`: excluded for some sessions only */
-export type StandingAdjustment = AdjustmentType | 'PARTLY_EXCLUDED';
+export type StandingPenalty = PenaltyType | 'PARTLY_EXCLUDED';
 
 /** Calculated by the import: the standings of a championship after an event */
 export interface ChampionshipStandings {
@@ -122,5 +90,5 @@ export interface ChampionshipStandings {
   points: number;
   totalPoints: number;
   wins: number;
-  adjustment: StandingAdjustment | null;
+  penalty: StandingPenalty | null;
 }

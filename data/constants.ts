@@ -61,13 +61,9 @@ export const tableNames = [
   'fpResults',
   'raceResults',
   'pointsSystems',
-  'pointsSystemPositions',
   'championships',
-  'championshipCountedResults',
-  'championshipSessions',
-  'entryClasses',
-  'resultExclusions',
-  'championshipAdjustments'
+  'pointsExceptions',
+  'championshipPenalties'
 ] as const;
 
 export type TableName = (typeof tableNames)[number];

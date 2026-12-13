@@ -79,7 +79,7 @@ One competition of one season of one series, with an id `{series}-{season}-{type
 _Avoid_: WDC, WCC (in names of columns or tables)
 
 **Points system**:
-A scale (the points of each position) and its rules for the fastest lap and the shared cars. A Championship has one for its races and one for its sprints, and a session can use another one.
+A scale (the points of each position) and its rules for the fastest lap and the shared cars. A Championship has one for its races and one for its sprints.
 _Avoid_: Scoring system, points scheme
 
 **Points**:
@@ -90,11 +90,14 @@ What a result adds to the total of a Championship when it happens, once only the
 _Avoid_: Counted points
 
 **Class**:
-The category of a car within a race of a series. In Formula 1, the Formula 2 cars of some GPs (1957-1969): they do not score and usually give their places to the cars behind.
+The category of a car within a race of a series. In Formula 1, the Formula 2 cars of some GPs (1957-1969): they do not score and give their places to the cars behind.
 
-**Adjustment**:
+**Points exception**:
+A race, or one result of it, that scores differently from its Points system: half or double points, no points for one Championship, or points that do not follow the system for a reason the note explains.
+
+**Championship penalty**:
 A driver or a team deducted points, disqualified (keeps its points, has no position) or excluded (loses its points, of the whole season or of some sessions) in a Championship.
-_Avoid_: Penalty (which is a sanction in a race)
+_Avoid_: Adjustment; Penalty alone (a time or grid penalty is a sanction in a race)
 
 **Standings**:
 The table of a Championship after an event. Every driver or team with a result has a row; only those that meet the `classified` rule of the Championship have a position.

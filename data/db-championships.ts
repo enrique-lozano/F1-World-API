@@ -1,9 +1,10 @@
 import Database from 'better-sqlite3';
+import { parseBestResults, type BestResults } from '../src/utils/best-results';
 
 /**
  * Calculates the tables of the championships that have no CSV, from the rules
- * (`championships`, `pointsSystems`, `championshipSessions`...) and the race
- * and sprint results:
+ * (`championships`, `pointsSystems`, `pointsExceptions`, `championshipPenalties`)
+ * and the race and sprint results:
  *
  * - `resultPoints`: the points of each result in each championship.
  * - `championshipStandings`: the standings of each championship after each event.
@@ -11,42 +12,42 @@ import Database from 'better-sqlite3';
  * It also checks the `points` of every result against the points system of
  * its drivers' championship. The `points` stay as data (history does not
  * always follow the scales), but a race that does not follow its system must
- * be documented with a note in `championshipSessions`; otherwise the import fails.
+ * be documented in `pointsExceptions` (a row with only a note); otherwise the
+ * import fails.
  */
 
 type Championship = {
   id: string;
-  seriesId: string;
   season: number;
   type: 'DRIVERS' | 'CONSTRUCTORS';
   raceSystemId: string;
   sprintSystemId: string | null;
-  teamScoring: 'SUM' | 'BEST_CAR' | null;
-  classified: 'HAS_POINTS' | 'HAS_FINISH';
+  bestResults: string | null;
+  teamScoring: 'BEST_CAR' | 'ALL_CARS' | null;
+  positionRule: 'HAS_POINTS' | 'HAS_FINISH';
 };
 
 type PointsSystem = {
   id: string;
-  fastestLap: 'NONE' | 'SHARED' | 'TOP_TEN' | 'TOP_TEN_HALF_RACE';
+  points: number[];
   fastestLapPoints: number;
-  sharedDrive:
-    'SHARED' | 'SHARED_MULTI' | 'SHARED_HIGHEST_FINISH' | 'NONE' | 'FULL';
-  scale: number[];
+  fastestLapTopTen: boolean;
+  sharedCars: 'SPLIT' | 'NONE';
 };
 
-type SessionException = {
-  pointsSystemId: string | null;
+type PointsException = {
+  sessionId: string;
+  entryId: string | null;
+  championshipId: string | null;
   factor: number | null;
-  redistributeIneligible: number | null;
-  note: string | null;
 };
 
-type Adjustment = {
+type Penalty = {
   championshipId: string;
   driverId: string | null;
   constructorId: string | null;
   engineManufacturerId: string | null;
-  type: 'POINT_DEDUCTION' | 'DISQUALIFIED' | 'EXCLUDED';
+  type: 'DEDUCTION' | 'DISQUALIFIED' | 'EXCLUDED';
   points: number | null;
   fromSessionId: string | null;
   toSessionId: string | null;
@@ -60,6 +61,8 @@ type Result = {
   driverId: string;
   constructorId: string;
   engineManufacturerId: string;
+  /** The class of the car when it is not of the main class (`F2`) */
+  class: string | null;
 };
 
 type Session = {
@@ -75,12 +78,13 @@ type Session = {
 type Setup = {
   system: PointsSystem | null;
   factor: number;
-  redistribute: boolean;
-  exception?: SessionException;
+  /** The points of the session do not follow the system (an exception with only a note): they are not checked */
+  unchecked: boolean;
+  /** Factor of each result with an exception of its own (0: it does not score, but keeps its place) */
+  entryFactors: Map<string, number>;
 };
 
-type Adjusted =
-  'POINT_DEDUCTION' | 'DISQUALIFIED' | 'EXCLUDED' | 'PARTLY_EXCLUDED';
+type Status = 'DEDUCTION' | 'DISQUALIFIED' | 'EXCLUDED' | 'PARTLY_EXCLUDED';
 
 /** A driver or a team in a championship */
 type Competitor = {
@@ -105,7 +109,7 @@ export function calculateChampionships(db: Database.Database) {
   const problems = checkPoints(data);
   if (problems.length > 0) {
     throw new Error(
-      `Race results whose points do not follow their points system (document them with a note in championshipSessions.csv):\n - ${problems.join('\n - ')}`
+      `Race results whose points do not follow their points system (if they are right, explain them with a row with only a note in pointsExceptions.csv):\n - ${problems.join('\n - ')}`
     );
   }
 
@@ -115,7 +119,7 @@ export function calculateChampionships(db: Database.Database) {
   );
   const insertStanding = db.prepare(
     `INSERT INTO championshipStandings (championshipId, eventId, driverId, constructorId, engineManufacturerId,
-       positionOrder, position, points, totalPoints, wins, adjustment)
+       positionOrder, position, points, totalPoints, wins, penalty)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
 
@@ -148,7 +152,7 @@ export function calculateChampionships(db: Database.Database) {
           s.points,
           s.totalPoints,
           s.wins,
-          s.adjustment
+          s.penalty
         );
       }
       pointRows += results.length;
@@ -165,61 +169,41 @@ function load(db: Database.Database) {
   const all = <T>(query: string) => db.prepare(query).all() as T[];
 
   const systems = new Map<string, PointsSystem>();
-  for (const s of all<Omit<PointsSystem, 'scale'>>(
-    'SELECT id, fastestLap, fastestLapPoints, sharedDrive FROM pointsSystems'
-  )) {
-    systems.set(s.id, { ...s, scale: [] });
+  for (const s of all<
+    Omit<PointsSystem, 'points' | 'fastestLapTopTen'> & {
+      points: string;
+      fastestLapTopTen: number;
+    }
+  >('SELECT * FROM pointsSystems')) {
+    systems.set(s.id, {
+      ...s,
+      points: JSON.parse(s.points) as number[],
+      fastestLapTopTen: s.fastestLapTopTen === 1
+    });
   }
-  for (const p of all<{
-    pointsSystemId: string;
-    position: number;
-    points: number;
-  }>('SELECT * FROM pointsSystemPositions ORDER BY pointsSystemId, position')) {
-    const scale = systems.get(p.pointsSystemId)!.scale;
-    if (scale.length !== p.position - 1) {
+
+  const championships = all<Championship>(
+    'SELECT * FROM championships ORDER BY season, type'
+  );
+  const bestResults = new Map(
+    championships.map((c) => [
+      c.id,
+      parseBestResults(c.bestResults) ?? undefined
+    ])
+  );
+
+  const exceptions = all<PointsException>('SELECT * FROM pointsExceptions');
+  const seen = new Set<string>();
+  for (const e of exceptions) {
+    const key = `${e.sessionId}|${e.entryId}|${e.championshipId}`;
+    if (seen.has(key)) throw new Error(`Repeated points exception: ${key}`);
+    seen.add(key);
+    if (e.entryId && e.factor !== 0) {
       throw new Error(
-        `Points system ${p.pointsSystemId} skips position ${scale.length + 1}`
+        `The points exception of ${e.entryId} in ${e.sessionId} must have factor 0: a result either scores or not`
       );
     }
-    scale.push(p.points);
   }
-
-  const counted = new Map<
-    string,
-    { fromRound: number; toRound: number; best: number }[]
-  >();
-  for (const c of all<{
-    championshipId: string;
-    fromRound: number;
-    toRound: number;
-    best: number;
-  }>(
-    'SELECT * FROM championshipCountedResults ORDER BY championshipId, fromRound'
-  )) {
-    counted.set(c.championshipId, [
-      ...(counted.get(c.championshipId) ?? []),
-      c
-    ]);
-  }
-
-  const exceptions = new Map<string, SessionException>();
-  for (const e of all<
-    SessionException & { championshipId: string; sessionId: string }
-  >('SELECT * FROM championshipSessions')) {
-    exceptions.set(`${e.championshipId}|${e.sessionId}`, e);
-  }
-
-  const exclusions = new Set(
-    all<{ sessionId: string; entryId: string; championshipId: string }>(
-      'SELECT * FROM resultExclusions'
-    ).map((x) => `${x.sessionId}|${x.entryId}|${x.championshipId}`)
-  );
-
-  const otherClass = new Set(
-    all<{ entryId: string }>('SELECT entryId FROM entryClasses').map(
-      (x) => x.entryId
-    )
-  );
 
   const sessions = new Map<string, Session>();
   for (const s of all<{
@@ -238,7 +222,7 @@ function load(db: Database.Database) {
   }
   for (const r of all<Result>(
     `SELECT r.sessionId, r.entryId, r.positionText, r.points, e.driverId, c.constructorId,
-       COALESCE(e.engineBrandId, engines.manufacturerId) AS engineManufacturerId
+       COALESCE(e.engineBrandId, engines.manufacturerId) AS engineManufacturerId, e.class
      FROM raceResults r
      JOIN entries e ON e.id = r.entryId
      JOIN chassis c ON c.id = e.chassisId
@@ -254,16 +238,12 @@ function load(db: Database.Database) {
   }
 
   return {
-    championships: all<Championship>(
-      'SELECT * FROM championships ORDER BY season, type'
-    ),
+    championships,
     systems,
-    counted,
+    bestResults,
     exceptions,
-    exclusions,
-    otherClass,
     sessions: bySeason,
-    adjustments: all<Adjustment>('SELECT * FROM championshipAdjustments')
+    penalties: all<Penalty>('SELECT * FROM championshipPenalties')
   };
 }
 
@@ -272,18 +252,30 @@ function setup(
   championship: Championship,
   session: Session
 ): Setup {
-  const exception = data.exceptions.get(`${championship.id}|${session.id}`);
+  const mine = data.exceptions.filter(
+    (e) =>
+      e.sessionId === session.id &&
+      (e.championshipId === null || e.championshipId === championship.id)
+  );
+  // An exception of the championship wins over one of every championship
+  const ofSession = mine
+    .filter((e) => e.entryId === null)
+    .sort(
+      (a, b) =>
+        Number(b.championshipId !== null) - Number(a.championshipId !== null)
+    );
   const systemId =
-    exception?.pointsSystemId ??
-    (session.abbreviation === 'SR'
+    session.abbreviation === 'SR'
       ? championship.sprintSystemId
-      : championship.raceSystemId);
+      : championship.raceSystemId;
 
   return {
     system: systemId ? data.systems.get(systemId)! : null,
-    factor: exception?.factor ?? 1,
-    redistribute: exception?.redistributeIneligible !== 0,
-    exception
+    factor: ofSession.find((e) => e.factor !== null)?.factor ?? 1,
+    unchecked: ofSession.some((e) => e.factor === null),
+    entryFactors: new Map(
+      mine.filter((e) => e.entryId !== null).map((e) => [e.entryId!, e.factor!])
+    )
   };
 }
 
@@ -291,60 +283,36 @@ const scores = (s: Setup) => s.system !== null && s.factor > 0;
 
 /**
  * The points of each result from the scale of the system alone (no fastest
- * lap): the cars of another class do not score and, if `redistribute`, give
- * their places to the cars behind; shared cars follow `sharedDrive`.
+ * lap): the cars of another class do not score and give their places to the
+ * cars behind; shared cars follow `sharedCars`; a result with factor 0 keeps
+ * its place without scoring.
  */
 function positionPoints(
-  data: Data,
-  championshipId: string,
   session: Session,
-  { system, factor, redistribute }: Setup
+  { system, factor, entryFactors }: Setup
 ) {
   const out = new Map(session.results.map((r) => [r.entryId, 0]));
   if (!system || factor === 0) return out;
 
   const ineligible = session.results
-    .filter((r) => data.otherClass.has(r.entryId))
+    .filter((r) => r.class)
     .map((r) => position(r.positionText))
     .filter((p) => p !== null);
 
   const groups = new Map<number, Result[]>();
   for (const r of session.results) {
     const p = position(r.positionText);
-    if (p === null || data.otherClass.has(r.entryId)) continue;
-    const rank = redistribute ? p - ineligible.filter((q) => q < p).length : p;
+    if (p === null || r.class) continue;
+    const rank = p - ineligible.filter((q) => q < p).length;
     groups.set(rank, [...(groups.get(rank) ?? []), r]);
   }
 
   for (const [rank, cars] of groups) {
-    let pts = (system.scale[rank - 1] ?? 0) * factor;
-    if (cars.length > 1 && system.sharedDrive === 'NONE') pts = 0;
-    const share = system.sharedDrive === 'FULL' ? pts : pts / cars.length;
-
-    for (const r of cars) {
-      const excluded = data.exclusions.has(
-        `${session.id}|${r.entryId}|${championshipId}`
-      );
-      out.set(r.entryId, excluded ? 0 : share);
-    }
-  }
-
-  if (system.sharedDrive === 'SHARED_HIGHEST_FINISH') {
-    // A driver in several cars only scores with the one that gives him the most
-    const best = new Map<string, string>();
-    for (const r of session.results) {
-      const current = best.get(r.driverId);
-      if (
-        out.get(r.entryId)! > 0 &&
-        (!current || out.get(r.entryId)! > out.get(current)!)
-      ) {
-        best.set(r.driverId, r.entryId);
-      }
-    }
-    for (const r of session.results) {
-      if (out.get(r.entryId)! > 0 && best.get(r.driverId) !== r.entryId)
-        out.set(r.entryId, 0);
-    }
+    const pts = (system.points[rank - 1] ?? 0) * factor;
+    const share =
+      cars.length > 1 && system.sharedCars === 'NONE' ? 0 : pts / cars.length;
+    for (const r of cars)
+      out.set(r.entryId, share * (entryFactors.get(r.entryId) ?? 1));
   }
 
   return out;
@@ -359,22 +327,17 @@ function checkPoints(data: Data) {
 
     for (const session of data.sessions.get(championship.season) ?? []) {
       const s = setup(data, championship, session);
-      // A session with a note is a known exception
-      if (s.exception?.note) continue;
+      if (s.unchecked) continue;
 
-      const expected = positionPoints(data, championship.id, session, s);
+      const expected = positionPoints(session, s);
       const diff = new Map<string, number>();
       for (const r of session.results) {
         const d = (r.points ?? 0) - expected.get(r.entryId)!;
         if (Math.abs(d) > 0.011) diff.set(r.entryId, d);
       }
 
-      const system = s.system;
-      const fastestLap =
-        system && system.fastestLap !== 'NONE'
-          ? system.fastestLapPoints * s.factor
-          : 0;
-      const topTen = system?.fastestLap.startsWith('TOP_TEN') ?? false;
+      const fastestLap = (s.system?.fastestLapPoints ?? 0) * s.factor;
+      const topTen = s.system?.fastestLapTopTen ?? false;
       const total = [...diff.values()].reduce((a, b) => a + b, 0);
       const describe = () =>
         [...diff]
@@ -382,8 +345,9 @@ function checkPoints(data: Data) {
           .join(', ');
 
       if (diff.size > 0) {
-        // What is left must be the point of the fastest lap (split if it was shared)
+        // What is left must be the point of the fastest lap (split if several drivers set it, or in a shared car)
         const isFastestLap =
+          fastestLap > 0 &&
           [...diff.values()].every((d) => d > 0) &&
           Math.abs(total - fastestLap) < 0.03;
         if (!isFastestLap) {
@@ -411,7 +375,7 @@ function checkPoints(data: Data) {
 /** Points of a competitor with the best results rule, and the rounds that count */
 function bestResults(
   rounds: Map<number, number>,
-  rule: { fromRound: number; toRound: number; best: number }[] | undefined
+  rule: BestResults | undefined
 ) {
   if (!rule) {
     return {
@@ -439,10 +403,7 @@ function bestResults(
 function calculate(data: Data, championship: Championship) {
   const isTeam = championship.type !== 'DRIVERS';
   const drivers = data.championships.find(
-    (c) =>
-      c.type === 'DRIVERS' &&
-      c.seriesId === championship.seriesId &&
-      c.season === championship.season
+    (c) => c.type === 'DRIVERS' && c.season === championship.season
   );
   const keyOf = (r: Result) =>
     isTeam ? `${r.constructorId}|${r.engineManufacturerId}` : r.driverId;
@@ -476,13 +437,11 @@ function calculate(data: Data, championship: Championship) {
       driversSetup?.system === s.system &&
       driversSetup?.factor === s.factor;
     const fromScale =
-      isTeam && !sameAsDrivers
-        ? positionPoints(data, championship.id, session, s)
-        : undefined;
+      isTeam && !sameAsDrivers ? positionPoints(session, s) : undefined;
 
     const sessionResults: (typeof results)[number][] = [];
     for (const r of session.results) {
-      if (data.otherClass.has(r.entryId)) continue;
+      if (r.class) continue;
 
       const key = keyOf(r);
       if (!competitors.has(key)) {
@@ -497,9 +456,7 @@ function calculate(data: Data, championship: Championship) {
       }
       competitors.get(key)!.present.add(session.round);
 
-      const excluded = data.exclusions.has(
-        `${session.id}|${r.entryId}|${championship.id}`
-      );
+      const excluded = s.entryFactors.get(r.entryId) === 0;
       const points = excluded
         ? 0
         : fromScale
@@ -541,14 +498,14 @@ function calculate(data: Data, championship: Championship) {
     results.push(...sessionResults);
   }
 
-  // Exclusions of a driver or a team from the whole championship or from some sessions
+  // Penalties of a driver or a team: deductions, and exclusions from the whole championship or from some sessions
   const roundOf = (sessionId: string | null, fallback: number) =>
     sessionId ? Number(sessionId.slice(5, 7)) : fallback;
   const adjustments = new Map<
     string,
-    { status: Adjusted; deduction: number; voided: (round: number) => boolean }
+    { status: Status; deduction: number; voided: (round: number) => boolean }
   >();
-  for (const a of data.adjustments) {
+  for (const a of data.penalties) {
     if (a.championshipId !== championship.id) continue;
     const key = a.driverId ?? `${a.constructorId}|${a.engineManufacturerId}`;
     const current = adjustments.get(key) ?? {
@@ -565,10 +522,10 @@ function calculate(data: Data, championship: Championship) {
         previous(round) || (round >= from && round <= to);
       current.status =
         a.fromSessionId || a.toSessionId ? 'PARTLY_EXCLUDED' : 'EXCLUDED';
-    } else if (a.type === 'POINT_DEDUCTION') {
+    } else if (a.type === 'DEDUCTION') {
       current.deduction += a.points!;
       if (current.status !== 'EXCLUDED' && current.status !== 'DISQUALIFIED')
-        current.status = 'POINT_DEDUCTION';
+        current.status = 'DEDUCTION';
     } else {
       current.status = 'DISQUALIFIED';
     }
@@ -581,7 +538,7 @@ function calculate(data: Data, championship: Championship) {
     c.rounds.set(r.round, (c.rounds.get(r.round) ?? 0) + r.points);
   }
 
-  const rule = data.counted.get(championship.id);
+  const rule = data.bestResults.get(championship.id);
   const events = [
     ...new Map(
       sessions
@@ -600,7 +557,7 @@ function calculate(data: Data, championship: Championship) {
     points: number;
     totalPoints: number;
     wins: number;
-    adjustment: Adjusted | null;
+    penalty: Status | null;
   }[] = [];
 
   /** Points with the best results rule after each round, before the deductions */
@@ -627,7 +584,7 @@ function calculate(data: Data, championship: Championship) {
           adjustment?.status === 'EXCLUDED';
         const classified =
           !out &&
-          (championship.classified === 'HAS_POINTS'
+          (championship.positionRule === 'HAS_POINTS'
             ? points - deduction > 0
             : mine.length > 0);
 
@@ -646,7 +603,7 @@ function calculate(data: Data, championship: Championship) {
               acc[f.position - 1] = (acc[f.position - 1] ?? 0) + 1;
               return acc;
             }, [] as number[]),
-          adjustment: adjustment?.status ?? null
+          penalty: adjustment?.status ?? null
         };
       });
 
@@ -672,7 +629,7 @@ function calculate(data: Data, championship: Championship) {
         points: row.points,
         totalPoints: row.totalPoints,
         wins: row.wins,
-        adjustment: row.adjustment
+        penalty: row.penalty
       });
     });
   }

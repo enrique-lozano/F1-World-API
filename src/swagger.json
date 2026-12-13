@@ -1334,18 +1334,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"AdjustmentType": {
+			"PenaltyType": {
 				"type": "string",
 				"enum": [
-					"POINT_DEDUCTION",
+					"DEDUCTION",
 					"DISQUALIFIED",
 					"EXCLUDED"
 				]
 			},
-			"StandingAdjustment": {
+			"StandingPenalty": {
 				"anyOf": [
 					{
-						"$ref": "#/components/schemas/AdjustmentType"
+						"$ref": "#/components/schemas/PenaltyType"
 					},
 					{
 						"type": "string",
@@ -1370,7 +1370,7 @@
 					"points": {
 						"type": "number",
 						"format": "double",
-						"description": "Points that this driver had for this championship season, in the specified round, with the rule of the best results and the adjustments"
+						"description": "Points that this driver had for this championship season, in the specified round, with the rule of the best results and the penalties"
 					},
 					"totalPoints": {
 						"type": "number",
@@ -1382,14 +1382,14 @@
 						"format": "double",
 						"description": "Races (session `R`) won"
 					},
-					"adjustment": {
+					"penalty": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/StandingAdjustment"
+								"$ref": "#/components/schemas/StandingPenalty"
 							}
 						],
 						"nullable": true,
-						"description": "Adjustment of the championship: `POINT_DEDUCTION`, `DISQUALIFIED` (keeps his points, no position), `EXCLUDED` or `PARTLY_EXCLUDED`. `null` if none"
+						"description": "Penalty in the championship (its note is in `/championships/{championshipId}`): `DEDUCTION`, `DISQUALIFIED` (keeps his points, no position), `EXCLUDED` or `PARTLY_EXCLUDED`. `null` if none"
 					}
 				},
 				"required": [
@@ -1398,7 +1398,7 @@
 					"points",
 					"totalPoints",
 					"wins",
-					"adjustment"
+					"penalty"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1874,7 +1874,7 @@
 					"points": {
 						"type": "number",
 						"format": "double",
-						"description": "Points of the constructor in the season, in the specified round, with the rule of the best results (until 1978) and the adjustments"
+						"description": "Points of the constructor in the season, in the specified round, with the rule of the best results (until 1978) and the penalties"
 					},
 					"totalPoints": {
 						"type": "number",
@@ -1886,14 +1886,14 @@
 						"format": "double",
 						"description": "Races (session `R`) won by a car of the constructor"
 					},
-					"adjustment": {
+					"penalty": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/StandingAdjustment"
+								"$ref": "#/components/schemas/StandingPenalty"
 							}
 						],
 						"nullable": true,
-						"description": "Adjustment of the championship: `POINT_DEDUCTION` (Racing Point 2020), `DISQUALIFIED`, `EXCLUDED` (no points, no position: McLaren 2007) or `PARTLY_EXCLUDED` (no points in some sessions: Force India 2018). `null` if none"
+						"description": "Penalty in the championship (its note is in `/championships/{championshipId}`): `DEDUCTION` (Racing Point 2020), `DISQUALIFIED`, `EXCLUDED` (no points, no position: McLaren 2007) or `PARTLY_EXCLUDED` (no points in some sessions: Force India 2018). `null` if none"
 					}
 				},
 				"required": [
@@ -1904,7 +1904,7 @@
 					"points",
 					"totalPoints",
 					"wins",
-					"adjustment"
+					"penalty"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2844,13 +2844,22 @@
 					"testDriver": {
 						"type": "boolean",
 						"description": "`true` if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and his result of a GP without a race result is `TD`"
+					},
+					"class": {
+						"type": "string",
+						"enum": [
+							"F2"
+						],
+						"nullable": false,
+						"description": "The class of the car when it is not a Formula 1 car: `F2` (the Formula 2 cars of some GPs of 1957-1969, which do not score). `null` = Formula 1"
 					}
 				},
 				"required": [
 					"id",
 					"driverNumber",
 					"entrantName",
-					"testDriver"
+					"testDriver",
+					"class"
 				],
 				"type": "object",
 				"description": "From T, pick a set of properties whose keys are in the union K"
@@ -2871,6 +2880,14 @@
 					"testDriver": {
 						"type": "boolean",
 						"description": "`true` if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and his result of a GP without a race result is `TD`"
+					},
+					"class": {
+						"type": "string",
+						"enum": [
+							"F2"
+						],
+						"nullable": false,
+						"description": "The class of the car when it is not a Formula 1 car: `F2` (the Formula 2 cars of some GPs of 1957-1969, which do not score). `null` = Formula 1"
 					},
 					"driver": {
 						"allOf": [
@@ -2927,6 +2944,7 @@
 					"driverNumber",
 					"entrantName",
 					"testDriver",
+					"class",
 					"driver",
 					"entrantSeason",
 					"chassis",
@@ -5243,15 +5261,11 @@
 				]
 			},
 			"Championships": {
-				"description": "One competition of one season of one series (`f1-1967-drivers`)",
+				"description": "One competition of one season (`f1-1967-drivers`)",
 				"properties": {
 					"id": {
 						"type": "string",
 						"description": "`{series}-{season}-{type}`: `f1-1967-drivers`, `f1-1967-constructors`"
-					},
-					"seriesId": {
-						"type": "string",
-						"description": "The series (`f1`)"
 					},
 					"season": {
 						"type": "number",
@@ -5266,33 +5280,29 @@
 					},
 					"raceSystemId": {
 						"type": "string",
-						"description": "Points system of the races, unless `championshipSessions` gives another one"
+						"description": "Points system of the races"
 					},
 					"sprintSystemId": {
 						"type": "string",
 						"nullable": true,
 						"description": "Points system of the sprints. `null` if the season has none"
 					},
+					"bestResults": {
+						"type": "string",
+						"nullable": true,
+						"description": "Only the best results count: `11` (the best 11 of the season) or `5 of 1-6 + 4 of 7-11` (the best 5 of the rounds 1 to 6 and the best 4 of the rounds 7 to 11). `null` if all of them count"
+					},
 					"teamScoring": {
 						"type": "string",
 						"enum": [
-							"SUM",
 							"BEST_CAR",
+							"ALL_CARS",
 							null
 						],
 						"nullable": true,
-						"description": "How the cars of a team score in a race: `SUM` (all of them) or `BEST_CAR` (only the best placed one, until 1978). `null` in the drivers' championships"
+						"description": "The cars of a team that score in a race: `BEST_CAR` (only the best placed one, until 1978) or `ALL_CARS`. `null` in the drivers' championships"
 					},
-					"teamKey": {
-						"type": "string",
-						"enum": [
-							"CONSTRUCTOR_ENGINE",
-							null
-						],
-						"nullable": true,
-						"description": "What a team is: `CONSTRUCTOR_ENGINE`, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). `null` in the drivers' championships"
-					},
-					"classified": {
+					"positionRule": {
 						"type": "string",
 						"enum": [
 							"HAS_POINTS",
@@ -5303,20 +5313,20 @@
 				},
 				"required": [
 					"id",
-					"seriesId",
 					"season",
 					"type",
 					"name",
 					"raceSystemId",
 					"sprintSystemId",
+					"bestResults",
 					"teamScoring",
-					"teamKey",
-					"classified"
+					"positionRule"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"PointsSystemDTO": {
+			"PointsSystems": {
+				"description": "A scale of points and its rules",
 				"properties": {
 					"id": {
 						"type": "string"
@@ -5324,155 +5334,164 @@
 					"name": {
 						"type": "string"
 					},
-					"fastestLap": {
-						"type": "string",
-						"enum": [
-							"NONE",
-							"SHARED",
-							"TOP_TEN",
-							"TOP_TEN_HALF_RACE"
-						],
-						"description": "`NONE`, `SHARED` (to the fastest lap, split if several drivers set it), `TOP_TEN` (only if the driver finishes in the top 10), `TOP_TEN_HALF_RACE` (and the race reached half its distance)"
-					},
-					"fastestLapPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"partial": {
-						"type": "string",
-						"enum": [
-							"NONE",
-							"HALF_30_60",
-							"HALF_2L_75",
-							"BANDS_2022"
-						],
-						"description": "Rule for the shortened races, only described (the factor of each one is in `championshipSessions`): `NONE`, `HALF_30_60`, `HALF_2L_75` or `BANDS_2022`"
-					},
-					"sharedDrive": {
-						"type": "string",
-						"enum": [
-							"SHARED",
-							"SHARED_MULTI",
-							"SHARED_HIGHEST_FINISH",
-							"NONE",
-							"FULL"
-						],
-						"description": "Points of a car driven by several drivers: `SHARED` (split), `SHARED_MULTI` (split, also among more than two), `SHARED_HIGHEST_FINISH` (split, and a driver only scores his best placed car), `NONE` (no points) or `FULL` (all of them to each driver)"
-					},
 					"points": {
 						"items": {
 							"type": "number",
 							"format": "double"
 						},
 						"type": "array",
-						"description": "Points of each position: the first item is the points of the winner"
+						"description": "Points of each position, from the winner. A JSON array in the database: `[25,18,15,12,10,8,6,4,2,1]`"
+					},
+					"fastestLapPoints": {
+						"type": "number",
+						"format": "double",
+						"description": "Points of the fastest lap, split if several drivers set it. `0` if it does not score"
+					},
+					"fastestLapTopTen": {
+						"type": "boolean",
+						"description": "`true` if the fastest lap only scores when its driver finishes in the top 10"
+					},
+					"sharedCars": {
+						"type": "string",
+						"enum": [
+							"SPLIT",
+							"NONE"
+						],
+						"description": "Points of a car driven by several drivers: `SPLIT` between them, or `NONE`"
 					}
 				},
 				"required": [
 					"id",
 					"name",
-					"fastestLap",
+					"points",
 					"fastestLapPoints",
-					"partial",
-					"sharedDrive",
-					"points"
+					"fastestLapTopTen",
+					"sharedCars"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Pick_ChampionshipCountedResults.Exclude_keyofChampionshipCountedResults.championshipId__": {
-				"properties": {
-					"fromRound": {
-						"type": "number",
-						"format": "double"
+			"PointsSystemDTO": {
+				"$ref": "#/components/schemas/PointsSystems"
+			},
+			"BestResults": {
+				"items": {
+					"properties": {
+						"best": {
+							"type": "number",
+							"format": "double"
+						},
+						"toRound": {
+							"type": "number",
+							"format": "double"
+						},
+						"fromRound": {
+							"type": "number",
+							"format": "double"
+						}
 					},
-					"toRound": {
-						"type": "number",
-						"format": "double",
-						"description": "`99` = until the last round"
-					},
-					"best": {
-						"type": "number",
-						"format": "double"
-					}
+					"required": [
+						"best",
+						"toRound",
+						"fromRound"
+					],
+					"type": "object"
 				},
-				"required": [
-					"fromRound",
-					"toRound",
-					"best"
-				],
-				"type": "object",
-				"description": "From T, pick a set of properties whose keys are in the union K"
+				"type": "array",
+				"description": "Blocks of rounds in which only the best results count"
 			},
-			"Omit_ChampionshipCountedResults.championshipId_": {
-				"$ref": "#/components/schemas/Pick_ChampionshipCountedResults.Exclude_keyofChampionshipCountedResults.championshipId__",
-				"description": "Construct a type with the properties of T except for those in type K."
-			},
-			"Pick_ChampionshipSessions.Exclude_keyofChampionshipSessions.championshipId__": {
+			"Pick_PointsExceptions.Exclude_keyofPointsExceptions.championshipId__": {
 				"properties": {
+					"entryId": {
+						"type": "string",
+						"description": "`null` = every result of the session"
+					},
 					"sessionId": {
 						"type": "string"
-					},
-					"pointsSystemId": {
-						"type": "string",
-						"description": "`null` = the default system of the championship"
 					},
 					"factor": {
 						"type": "number",
 						"format": "double",
-						"description": "`0` does not score, `0.5` half points, `2` double points. `null` = 1"
-					},
-					"redistributeIneligible": {
-						"type": "boolean",
-						"description": "`false` when the cars of another class keep their places and their points are not given to the cars behind. `null` = `true`"
+						"description": "The points are multiplied by it: `0` does not score (keeping its place), `0.5` half points, `2` double points. `null`: the points do not follow the system, as the note explains"
 					},
 					"note": {
 						"type": "string"
 					}
 				},
 				"required": [
+					"entryId",
 					"sessionId",
-					"pointsSystemId",
 					"factor",
-					"redistributeIneligible",
 					"note"
 				],
 				"type": "object",
 				"description": "From T, pick a set of properties whose keys are in the union K"
 			},
-			"Omit_ChampionshipSessions.championshipId_": {
-				"$ref": "#/components/schemas/Pick_ChampionshipSessions.Exclude_keyofChampionshipSessions.championshipId__",
-				"description": "Construct a type with the properties of T except for those in type K."
-			},
-			"Pick_ResultExclusions.Exclude_keyofResultExclusions.championshipId__": {
+			"PointsExceptionDTO": {
 				"properties": {
 					"entryId": {
-						"type": "string"
+						"type": "string",
+						"description": "`null` = every result of the session"
 					},
 					"sessionId": {
 						"type": "string"
 					},
-					"reason": {
+					"factor": {
+						"type": "number",
+						"format": "double",
+						"description": "The points are multiplied by it: `0` does not score (keeping its place), `0.5` half points, `2` double points. `null`: the points do not follow the system, as the note explains"
+					},
+					"note": {
 						"type": "string"
+					},
+					"round": {
+						"type": "number",
+						"format": "double",
+						"description": "Round of the session"
+					},
+					"grandPrixName": {
+						"type": "string",
+						"description": "Name of the Grand Prix of the session (`Belgian Grand Prix`)"
+					},
+					"driver": {
+						"properties": {
+							"lastName": {
+								"type": "string"
+							},
+							"firstName": {
+								"type": "string"
+							},
+							"id": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"lastName",
+							"firstName",
+							"id"
+						],
+						"type": "object",
+						"nullable": true,
+						"description": "The driver of the result, when the exception is of one result"
 					}
 				},
 				"required": [
 					"entryId",
 					"sessionId",
-					"reason"
+					"factor",
+					"note",
+					"round",
+					"grandPrixName",
+					"driver"
 				],
 				"type": "object",
-				"description": "From T, pick a set of properties whose keys are in the union K"
+				"additionalProperties": false
 			},
-			"Omit_ResultExclusions.championshipId_": {
-				"$ref": "#/components/schemas/Pick_ResultExclusions.Exclude_keyofResultExclusions.championshipId__",
-				"description": "Construct a type with the properties of T except for those in type K."
-			},
-			"Pick_ChampionshipAdjustments.Exclude_keyofChampionshipAdjustments.championshipId__": {
+			"Pick_ChampionshipPenalties.Exclude_keyofChampionshipPenalties.championshipId__": {
 				"properties": {
 					"type": {
-						"$ref": "#/components/schemas/AdjustmentType",
-						"description": "`POINT_DEDUCTION`: `points` are subtracted. `DISQUALIFIED`: keeps its points but has no position. `EXCLUDED`: loses its points, of the whole season or of the sessions from `fromSessionId` to `toSessionId`"
+						"$ref": "#/components/schemas/PenaltyType",
+						"description": "`DEDUCTION`: `points` are subtracted. `DISQUALIFIED`: keeps its points but has no position. `EXCLUDED`: loses its points and its position, or only the points of the sessions from `fromSessionId` to `toSessionId`"
 					},
 					"points": {
 						"type": "number",
@@ -5510,19 +5529,58 @@
 				"type": "object",
 				"description": "From T, pick a set of properties whose keys are in the union K"
 			},
-			"Omit_ChampionshipAdjustments.championshipId_": {
-				"$ref": "#/components/schemas/Pick_ChampionshipAdjustments.Exclude_keyofChampionshipAdjustments.championshipId__",
-				"description": "Construct a type with the properties of T except for those in type K."
+			"ChampionshipPenaltyDTO": {
+				"properties": {
+					"type": {
+						"$ref": "#/components/schemas/PenaltyType",
+						"description": "`DEDUCTION`: `points` are subtracted. `DISQUALIFIED`: keeps its points but has no position. `EXCLUDED`: loses its points and its position, or only the points of the sessions from `fromSessionId` to `toSessionId`"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"driverId": {
+						"type": "string"
+					},
+					"constructorId": {
+						"type": "string"
+					},
+					"note": {
+						"type": "string"
+					},
+					"engineManufacturerId": {
+						"type": "string"
+					},
+					"fromSessionId": {
+						"type": "string"
+					},
+					"toSessionId": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string",
+						"description": "The driver (`Michael Schumacher`) or the team (`McLaren-Mercedes`)"
+					}
+				},
+				"required": [
+					"type",
+					"points",
+					"driverId",
+					"constructorId",
+					"note",
+					"engineManufacturerId",
+					"fromSessionId",
+					"toSessionId",
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
 			},
 			"ChampionshipDetailDTO": {
 				"properties": {
 					"id": {
 						"type": "string",
 						"description": "`{series}-{season}-{type}`: `f1-1967-drivers`, `f1-1967-constructors`"
-					},
-					"seriesId": {
-						"type": "string",
-						"description": "The series (`f1`)"
 					},
 					"season": {
 						"type": "number",
@@ -5537,33 +5595,29 @@
 					},
 					"raceSystemId": {
 						"type": "string",
-						"description": "Points system of the races, unless `championshipSessions` gives another one"
+						"description": "Points system of the races"
 					},
 					"sprintSystemId": {
 						"type": "string",
 						"nullable": true,
 						"description": "Points system of the sprints. `null` if the season has none"
 					},
+					"bestResults": {
+						"type": "string",
+						"nullable": true,
+						"description": "Only the best results count: `11` (the best 11 of the season) or `5 of 1-6 + 4 of 7-11` (the best 5 of the rounds 1 to 6 and the best 4 of the rounds 7 to 11). `null` if all of them count"
+					},
 					"teamScoring": {
 						"type": "string",
 						"enum": [
-							"SUM",
 							"BEST_CAR",
+							"ALL_CARS",
 							null
 						],
 						"nullable": true,
-						"description": "How the cars of a team score in a race: `SUM` (all of them) or `BEST_CAR` (only the best placed one, until 1978). `null` in the drivers' championships"
+						"description": "The cars of a team that score in a race: `BEST_CAR` (only the best placed one, until 1978) or `ALL_CARS`. `null` in the drivers' championships"
 					},
-					"teamKey": {
-						"type": "string",
-						"enum": [
-							"CONSTRUCTOR_ENGINE",
-							null
-						],
-						"nullable": true,
-						"description": "What a team is: `CONSTRUCTOR_ENGINE`, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). `null` in the drivers' championships"
-					},
-					"classified": {
+					"positionRule": {
 						"type": "string",
 						"enum": [
 							"HAS_POINTS",
@@ -5571,37 +5625,43 @@
 						],
 						"description": "Who gets a position in the standings: `HAS_POINTS` (those with points, until 2001) or `HAS_FINISH` (those with a classified finish, from 2002), as formula1.com does"
 					},
-					"pointsSystems": {
+					"raceSystem": {
+						"$ref": "#/components/schemas/PointsSystemDTO",
+						"description": "Points system of the races"
+					},
+					"sprintSystem": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/PointsSystemDTO"
+							}
+						],
+						"nullable": true,
+						"description": "Points system of the sprints. `null` if the season has none"
+					},
+					"bestResultsBlocks": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/BestResults"
+							}
+						],
+						"nullable": true,
+						"description": "`bestResults` as blocks of rounds: the `best` events of the rounds from `fromRound` to `toRound` count. `null` if all of them count"
+					},
+					"rounds": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of rounds of the season"
+					},
+					"exceptions": {
 						"items": {
-							"$ref": "#/components/schemas/PointsSystemDTO"
+							"$ref": "#/components/schemas/PointsExceptionDTO"
 						},
 						"type": "array",
-						"description": "The systems of the championship: the default ones of the races and sprints, and those of its exceptions"
+						"description": "The races, or results, that score differently for this championship: a `factor` (`0` does not score, `0.5` half points, `2` double points), or only a note when the points do not follow the system"
 					},
-					"countedResults": {
+					"penalties": {
 						"items": {
-							"$ref": "#/components/schemas/Omit_ChampionshipCountedResults.championshipId_"
-						},
-						"type": "array",
-						"description": "Only the best results count: the `best` events of the rounds from `fromRound` to `toRound` (`99` = the last one). Empty if all of them count"
-					},
-					"sessions": {
-						"items": {
-							"$ref": "#/components/schemas/Omit_ChampionshipSessions.championshipId_"
-						},
-						"type": "array",
-						"description": "The sessions that score differently from the default: another system, a factor (`0` does not score, `0.5` half points, `2` double points), cars of another class that keep their places, or a note on a race whose points do not follow the system"
-					},
-					"resultExclusions": {
-						"items": {
-							"$ref": "#/components/schemas/Omit_ResultExclusions.championshipId_"
-						},
-						"type": "array",
-						"description": "Results that do not score for the championship"
-					},
-					"adjustments": {
-						"items": {
-							"$ref": "#/components/schemas/Omit_ChampionshipAdjustments.championshipId_"
+							"$ref": "#/components/schemas/ChampionshipPenaltyDTO"
 						},
 						"type": "array",
 						"description": "Drivers or teams deducted points, disqualified or excluded"
@@ -5609,20 +5669,20 @@
 				},
 				"required": [
 					"id",
-					"seriesId",
 					"season",
 					"type",
 					"name",
 					"raceSystemId",
 					"sprintSystemId",
+					"bestResults",
 					"teamScoring",
-					"teamKey",
-					"classified",
-					"pointsSystems",
-					"countedResults",
-					"sessions",
-					"resultExclusions",
-					"adjustments"
+					"positionRule",
+					"raceSystem",
+					"sprintSystem",
+					"bestResultsBlocks",
+					"rounds",
+					"exceptions",
+					"penalties"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5667,12 +5727,12 @@
 						"type": "number",
 						"format": "double",
 						"nullable": true,
-						"description": "Position in the standings (1 = champion). `null` if it does not meet the `classified` rule of the championship (no points until 2001, no classified finish from 2002), or if it was disqualified or excluded from it. The rows come in order anyway"
+						"description": "Position in the standings (1 = champion). `null` if it does not meet the `positionRule` of the championship (no points until 2001, no classified finish from 2002), or if it was disqualified or excluded from it. The rows come in order anyway"
 					},
 					"points": {
 						"type": "number",
 						"format": "double",
-						"description": "Points with the rule of the best results (until 1990 only the best N results counted) and the adjustments"
+						"description": "Points with the rule of the best results (until 1990 only the best N results counted) and the penalties"
 					},
 					"totalPoints": {
 						"type": "number",
@@ -5684,14 +5744,14 @@
 						"format": "double",
 						"description": "Races (session `R`) won"
 					},
-					"adjustment": {
+					"penalty": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/StandingAdjustment"
+								"$ref": "#/components/schemas/StandingPenalty"
 							}
 						],
 						"nullable": true,
-						"description": "Adjustment of the championship: `POINT_DEDUCTION`, `DISQUALIFIED` (keeps its points, no position), `EXCLUDED` (no points, no position) or `PARTLY_EXCLUDED` (no points in some sessions). `null` if none"
+						"description": "Penalty in the championship: `DEDUCTION`, `DISQUALIFIED` (keeps its points, no position), `EXCLUDED` (no points, no position) or `PARTLY_EXCLUDED` (no points in some sessions). `null` if none. Its note is in `/championships/{championshipId}`"
 					},
 					"driver": {
 						"allOf": [
@@ -5717,7 +5777,7 @@
 					"points",
 					"totalPoints",
 					"wins",
-					"adjustment",
+					"penalty",
 					"driver",
 					"team"
 				],
@@ -11884,7 +11944,7 @@
 						}
 					}
 				},
-				"description": "Get a championship with its rules: the points systems (the points of each position, the fastest lap, the shared cars), the best results that count, the sessions that score differently, the results that do not score and the adjustments (point deductions, disqualifications and exclusions).",
+				"description": "Get a championship with its rules: the points systems of the races and the sprints (the points of each position, the fastest lap, the shared cars), the best results that count, the races or results that score differently (`exceptions`) and the penalties (point deductions, disqualifications and exclusions).",
 				"tags": [
 					"Championships"
 				],
@@ -11930,7 +11990,7 @@
 						}
 					}
 				},
-				"description": "Get the standings of a championship, calculated from the results with its rules. Every driver or team with a result has a row, in order; only those that meet the `classified` rule of the championship have a position. The ties are broken by countback of the finishing positions in the races.",
+				"description": "Get the standings of a championship, calculated from the results with its rules. Every driver or team with a result has a row, in order; only those that meet the `positionRule` of the championship have a position. The ties are broken by countback of the finishing positions in the races.",
 				"tags": [
 					"Championships"
 				],
@@ -11946,7 +12006,7 @@
 						}
 					},
 					{
-						"description": "If specified, the standings immediately after that round. The adjustments of the championship are always the final ones",
+						"description": "If specified, the standings immediately after that round. The penalties of the championship are always the final ones",
 						"in": "query",
 						"name": "round",
 						"required": false,

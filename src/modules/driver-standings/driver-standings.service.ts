@@ -34,7 +34,7 @@ export class DriverStandingService
       points: row.points,
       totalPoints: row.totalPoints,
       wins: row.wins,
-      adjustment: row.adjustment
+      penalty: row.penalty
     }));
   }
 

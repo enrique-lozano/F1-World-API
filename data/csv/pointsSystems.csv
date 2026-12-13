@@ -1,21 +1,12 @@
-id,name,fastestLap,fastestLapPoints,partial,sharedDrive
-f1-1950,Formula 1 1950-1954,SHARED,1,NONE,SHARED
-f1-1955,Formula 1 1955,SHARED,1,NONE,SHARED_MULTI
-f1-1956,Formula 1 1956-1957,SHARED,1,NONE,SHARED_HIGHEST_FINISH
-f1-1958,Formula 1 1958-1959,SHARED,1,NONE,NONE
-f1-constructors-1958,Formula 1 constructors 1958-1959,NONE,0,NONE,NONE
-f1-1960,Formula 1 1960,NONE,0,NONE,NONE
-f1-constructors-1961,Formula 1 constructors 1961,NONE,0,NONE,NONE
-f1-1961,Formula 1 1961-1974,NONE,0,NONE,NONE
-f1-1975,Formula 1 1975-1979,NONE,0,HALF_30_60,NONE
-f1-1980,Formula 1 1980-1990,NONE,0,HALF_2L_75,NONE
-f1-1991,Formula 1 1991-2002,NONE,0,HALF_2L_75,NONE
-f1-2003,Formula 1 2003-2009,NONE,0,HALF_2L_75,NONE
-f1-2010,Formula 1 2010-2018,NONE,0,HALF_2L_75,NONE
-f1-2019,Formula 1 2019-2021,TOP_TEN,1,HALF_2L_75,NONE
-f1-2022,Formula 1 2022-2024,TOP_TEN_HALF_RACE,1,BANDS_2022,NONE
-f1-2022-partial-25,"Formula 1 2022, 2 laps to 25%",NONE,0,NONE,NONE
-f1-2022-partial-50,"Formula 1 2022, 25% to 50%",NONE,0,NONE,NONE
-f1-2022-partial-75,"Formula 1 2022, 50% to 75%",TOP_TEN,1,NONE,NONE
-f1-sprint-2021,Formula 1 sprint 2021,NONE,0,NONE,NONE
-f1-sprint-2022,Formula 1 sprint 2022-,NONE,0,NONE,NONE
+id,name,points,fastestLapPoints,fastestLapTopTen,sharedCars
+f1-1950,Formula 1 1950-1957,"[8,6,4,3,2]",1,0,SPLIT
+f1-1958,Formula 1 1958-1959,"[8,6,4,3,2]",1,0,NONE
+f1-constructors-1958,Formula 1 constructors 1958-1959,"[8,6,4,3,2]",0,0,NONE
+f1-1960,"Formula 1 1960, constructors 1961","[8,6,4,3,2,1]",0,0,NONE
+f1-1961,Formula 1 1961-1990,"[9,6,4,3,2,1]",0,0,NONE
+f1-1991,Formula 1 1991-2002,"[10,6,4,3,2,1]",0,0,NONE
+f1-2003,Formula 1 2003-2009,"[10,8,6,5,4,3,2,1]",0,0,NONE
+f1-2010,Formula 1 2010-2018,"[25,18,15,12,10,8,6,4,2,1]",0,0,NONE
+f1-2019,Formula 1 2019-2023,"[25,18,15,12,10,8,6,4,2,1]",1,1,NONE
+f1-sprint-2021,Formula 1 sprint 2021,"[3,2,1]",0,0,NONE
+f1-sprint-2022,Formula 1 sprint 2022-2023,"[8,7,6,5,4,3,2,1]",0,0,NONE

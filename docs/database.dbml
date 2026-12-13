@@ -62,6 +62,10 @@ Enum entrantSuccessions_type {
   TAKEOVER
 }
 
+Enum entries_class {
+  F2
+}
+
 Enum stints_compound {
   SOFT
   MEDIUM
@@ -101,26 +105,9 @@ Enum raceNeutralisations_resumed {
   S
 }
 
-Enum pointsSystems_fastestLap {
+Enum pointsSystems_sharedCars {
+  SPLIT
   NONE
-  SHARED
-  TOP_TEN
-  TOP_TEN_HALF_RACE
-}
-
-Enum pointsSystems_partial {
-  NONE
-  HALF_30_60
-  HALF_2L_75
-  BANDS_2022
-}
-
-Enum pointsSystems_sharedDrive {
-  SHARED
-  SHARED_MULTI
-  SHARED_HIGHEST_FINISH
-  NONE
-  FULL
 }
 
 Enum championships_type {
@@ -129,31 +116,23 @@ Enum championships_type {
 }
 
 Enum championships_teamScoring {
-  SUM
   BEST_CAR
+  ALL_CARS
 }
 
-Enum championships_teamKey {
-  CONSTRUCTOR_ENGINE
-}
-
-Enum championships_classified {
+Enum championships_positionRule {
   HAS_POINTS
   HAS_FINISH
 }
 
-Enum entryClasses_classId {
-  f2
-}
-
-Enum championshipAdjustments_type {
-  POINT_DEDUCTION
+Enum championshipPenalties_type {
+  DEDUCTION
   DISQUALIFIED
   EXCLUDED
 }
 
-Enum championshipStandings_adjustment {
-  POINT_DEDUCTION
+Enum championshipStandings_penalty {
+  DEDUCTION
   DISQUALIFIED
   EXCLUDED
   PARTLY_EXCLUDED
@@ -416,6 +395,7 @@ Table entries {
   engineBrandId varchar [note: 'brand the engine is sold under when it differs from the builder (Ford on a Cosworth). NULL = the builder']
   tyreManufacturerId varchar
   testDriver boolean [not null, default: 0, note: '1 if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and the API gives him `TD` in the GPs in which he has no race result']
+  class entries_class [note: 'the class of the car when it is not a Formula 1 car: the Formula 2 cars of some GPs (1957-1969), which do not score and give their places to the cars behind. NULL = Formula 1']
 
   indexes {
     chassisId
@@ -549,100 +529,55 @@ Table raceResults {
 }
 
 Table pointsSystems {
-  id varchar [pk, note: '{series}-{first season} (f1-1961), f1-sprint-2021, f1-constructors-1958...']
+  id varchar [pk, note: '{series}-{first season}: f1-1961, f1-sprint-2021, f1-constructors-1958']
   name varchar [not null]
-  fastestLap pointsSystems_fastestLap [not null, note: 'SHARED: the fastestLapPoints go to the fastest lap, split if several drivers set it. TOP_TEN: only if the driver finishes in the top 10. TOP_TEN_HALF_RACE: and the race reached half its distance']
-  fastestLapPoints real [not null, default: 0]
-  partial pointsSystems_partial [not null, note: 'rule for shortened races, only described: the factor of each shortened race is in championshipSessions. HALF_30_60: half points with 30-60% of the distance. HALF_2L_75: half points with two laps to 75%. BANDS_2022: reduced scales by distance (systems of their own)']
-  sharedDrive pointsSystems_sharedDrive [not null, note: 'points of a car driven by several drivers. SHARED: split equally. SHARED_MULTI: split, also among more than two drivers. SHARED_HIGHEST_FINISH: split, and a driver only scores his best placed car. NONE: no points. FULL: each driver gets all of them']
+  points json [not null, note: 'points of each position, from the winner: [25,18,15,12,10,8,6,4,2,1]']
+  fastestLapPoints real [not null, default: 0, note: '0 when the fastest lap does not score. Split if several drivers set it']
+  fastestLapTopTen boolean [not null, default: 0, note: '1 if the fastest lap only scores when its driver finishes in the top 10']
+  sharedCars pointsSystems_sharedCars [not null, note: 'points of a car driven by several drivers: split between them, or none']
 
-  Note: 'A scale of points and its rules. The points of each position are in pointsSystemPositions.'
-}
-
-Table pointsSystemPositions {
-  pointsSystemId varchar
-  position integer
-  points real [not null]
-
-  indexes {
-    (pointsSystemId, position) [pk]
-  }
+  Note: 'A scale of points and its rules. The points of the results are data (`raceResults.points`): the systems check them and give the points of the championships that do not use the drivers\' system.'
 }
 
 Table championships {
   id varchar [pk, note: '{series}-{season}-{type}: f1-1967-drivers']
-  seriesId varchar [not null, note: 'f1']
   season integer [not null]
   type championships_type [not null]
   name varchar [not null, note: 'official name: the constructors\' one was the International Cup for F1 Manufacturers until 1980']
   raceSystemId varchar [not null]
   sprintSystemId varchar [note: 'NULL when the season has no sprints']
-  teamScoring championships_teamScoring [note: 'how the cars of a team score in a race: all of them, or only the best placed one (until 1978). NULL in the drivers\' championships']
-  teamKey championships_teamKey [note: 'what a team of the championship is: CONSTRUCTOR_ENGINE, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). NULL in the drivers\' championships']
-  classified championships_classified [not null, note: 'who gets a position in the standings: those with points (until 2001) or with a classified finish (from 2002), as formula1.com. The others have a NULL position']
+  bestResults varchar [note: 'only the best results count: `11` (the best 11 of the season) or `5 of 1-6 + 4 of 7-11` (the best 5 of the rounds 1 to 6 and the best 4 of the rounds 7 to 11). NULL = all of them']
+  teamScoring championships_teamScoring [note: 'the cars of a team that score in a race: only the best placed one (until 1978) or all of them. NULL in the drivers\' championships']
+  positionRule championships_positionRule [not null, note: 'who gets a position in the standings: those with points (until 2001) or with a classified finish (from 2002), as formula1.com. The others have a NULL position']
 
   indexes {
-    (seriesId, season, type) [unique]
+    (season, type) [unique]
   }
 
-  Note: 'One competition of one season of one series. By default every race (R) and sprint (SR) of the season scores for it with its race or sprint system; championshipSessions has the exceptions.'
+  Note: 'One competition of one season: f1-1967-drivers, f1-1967-constructors (from 1958). Every race (R) and sprint (SR) of the season scores for it with its race or sprint system, unless pointsExceptions says otherwise.'
 }
 
-Table championshipCountedResults {
-  championshipId varchar
-  fromRound integer
-  toRound integer [not null, note: '99 = until the last round']
-  best integer [not null]
+Table pointsExceptions {
+  sessionId varchar [not null]
+  entryId varchar [note: 'NULL = every result of the session']
+  championshipId varchar [note: 'NULL = every championship of the season']
+  factor real [note: 'the points are multiplied by it: 0 does not score (keeping its place), 0.5 half points, 2 double points. NULL = the points do not follow the system, as the note explains (the import does not check them)']
+  note varchar [not null]
 
   indexes {
-    (championshipId, fromRound) [pk]
+    (sessionId, entryId, championshipId) [unique]
   }
 
-  Note: 'Only the best results count: the `best` events of the rounds from `fromRound` to `toRound`. A championship without rows counts all of them.'
+  Note: 'A race, or one result of it, that scores differently from its points system. Without championshipId it applies to every championship of the season.'
 }
 
-Table championshipSessions {
-  championshipId varchar
-  sessionId varchar
-  pointsSystemId varchar [note: 'NULL = the default system of the championship']
-  factor real [note: '0: the session does not score (Indianapolis 500 for the constructors). 0.5: half points. 2: double points. NULL = 1']
-  redistributeIneligible boolean [note: '0 when the cars that cannot score (another class) keep their places and their points are not given to the cars behind. NULL = 1']
-  note varchar
-
-  indexes {
-    (championshipId, sessionId) [pk]
-  }
-
-  Note: 'Sessions that score for a championship differently from the default: another points system, a factor, or ineligible cars that keep their places. A row with only a note documents a race whose points do not follow its system.'
-}
-
-Table entryClasses {
-  entryId varchar [pk]
-  classId entryClasses_classId [not null]
-
-  Note: 'The entries that are not of the main class of their series: the Formula 2 cars of some Formula 1 GPs (1957-1969). They do not score and, unless championshipSessions says otherwise, give their places to the cars behind.'
-}
-
-Table resultExclusions {
-  sessionId varchar
-  entryId varchar
-  championshipId varchar
-  reason varchar [not null]
-
-  indexes {
-    (sessionId, entryId, championshipId) [pk]
-  }
-
-  Note: 'A result that does not score for a championship, although its position does (Hill, 1963 French GP) or does not give its points to anyone.'
-}
-
-Table championshipAdjustments {
+Table championshipPenalties {
   championshipId varchar [not null]
   driverId varchar
   constructorId varchar
   engineManufacturerId varchar
-  type championshipAdjustments_type [not null, note: 'POINT_DEDUCTION: `points` are subtracted. DISQUALIFIED: keeps its points but has no position (Schumacher 1997). EXCLUDED: loses its points, of the whole season or of the sessions from fromSessionId to toSessionId (McLaren 2007)']
-  points real [note: 'POINT_DEDUCTION only']
+  type championshipPenalties_type [not null, note: 'DEDUCTION: `points` are subtracted. DISQUALIFIED: keeps its points but has no position (Schumacher 1997). EXCLUDED: loses its points and its position (McLaren 2007), or only the points of the sessions from fromSessionId to toSessionId']
+  points real [note: 'DEDUCTION only']
   fromSessionId varchar [note: 'EXCLUDED only. NULL = from the first session']
   toSessionId varchar [note: 'EXCLUDED only. NULL = until the last session']
   note varchar [not null]
@@ -663,7 +598,7 @@ Table resultPoints {
     (sessionId, entryId)
   }
 
-  Note: 'Calculated by the import (not a CSV): the points of each race and sprint result in each championship it scores for.'
+  Note: 'Calculated by the import (not a CSV): the points of each race and sprint result in each championship it scores for. The cars of another class have no rows.'
 }
 
 Table championshipStandings {
@@ -677,7 +612,7 @@ Table championshipStandings {
   points real [not null, note: 'with the best results rule and the adjustments']
   totalPoints real [not null, note: 'without dropping any result']
   wins integer [not null, note: 'races (R) won']
-  adjustment championshipStandings_adjustment [note: 'the championshipAdjustments of the row. PARTLY_EXCLUDED: excluded for some sessions only']
+  penalty championshipStandings_penalty [note: 'the championshipPenalties of the row. PARTLY_EXCLUDED: excluded for some sessions only']
 
   indexes {
     (championshipId, eventId, positionOrder) [pk]
@@ -736,23 +671,17 @@ Ref: fpResults.sessionId > sessions.id
 Ref: raceResults.retirementReasonId > retirementReasons.id
 Ref: raceResults.entryId > entries.id
 Ref: raceResults.sessionId > sessions.id
-Ref: pointsSystemPositions.pointsSystemId > pointsSystems.id
 Ref: championships.sprintSystemId > pointsSystems.id
 Ref: championships.raceSystemId > pointsSystems.id
-Ref: championshipCountedResults.championshipId > championships.id
-Ref: championshipSessions.pointsSystemId > pointsSystems.id
-Ref: championshipSessions.sessionId > sessions.id
-Ref: championshipSessions.championshipId > championships.id
-Ref: entryClasses.entryId > entries.id
-Ref: resultExclusions.championshipId > championships.id
-Ref: resultExclusions.entryId > entries.id
-Ref: resultExclusions.sessionId > sessions.id
-Ref: championshipAdjustments.toSessionId > sessions.id
-Ref: championshipAdjustments.fromSessionId > sessions.id
-Ref: championshipAdjustments.engineManufacturerId > engineManufacturers.id
-Ref: championshipAdjustments.constructorId > constructors.id
-Ref: championshipAdjustments.driverId > drivers.id
-Ref: championshipAdjustments.championshipId > championships.id
+Ref: pointsExceptions.championshipId > championships.id
+Ref: pointsExceptions.entryId > entries.id
+Ref: pointsExceptions.sessionId > sessions.id
+Ref: championshipPenalties.toSessionId > sessions.id
+Ref: championshipPenalties.fromSessionId > sessions.id
+Ref: championshipPenalties.engineManufacturerId > engineManufacturers.id
+Ref: championshipPenalties.constructorId > constructors.id
+Ref: championshipPenalties.driverId > drivers.id
+Ref: championshipPenalties.championshipId > championships.id
 Ref: resultPoints.entryId > entries.id
 Ref: resultPoints.sessionId > sessions.id
 Ref: resultPoints.championshipId > championships.id

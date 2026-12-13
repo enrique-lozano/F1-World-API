@@ -43,17 +43,33 @@ describe('Championships', () => {
       '/championships/f1-1967-drivers'
     );
 
-    expect(res.countedResults).toEqual([
+    expect(res.bestResults).toBe('5 of 1-6 + 4 of 7-11');
+    expect(res.bestResultsBlocks).toEqual([
       { fromRound: 1, toRound: 6, best: 5 },
-      { fromRound: 7, toRound: 99, best: 4 }
+      { fromRound: 7, toRound: 11, best: 4 }
     ]);
-    expect(res.pointsSystems[0].points).toEqual([9, 6, 4, 3, 2, 1]);
+    expect(res.raceSystem.points).toEqual([9, 6, 4, 3, 2, 1]);
+    expect(res.sprintSystem).toBeNull();
 
     const of2014 = await getUrlResponseForTesting<ChampionshipDetailDTO>(
       '/championships/f1-2014-drivers'
     );
-    expect(of2014.sessions).toMatchObject([
-      { sessionId: '2014-19-R', factor: 2 }
+    expect(of2014.exceptions).toMatchObject([
+      { sessionId: '2014-19-R', factor: 2, round: 19, entryId: null }
+    ]);
+
+    // An exception of one result, with its driver, and a penalty with its name
+    const of1963 = await getUrlResponseForTesting<ChampionshipDetailDTO>(
+      '/championships/f1-1963-constructors'
+    );
+    expect(of1963.exceptions).toMatchObject([
+      { sessionId: '1963-04-R', factor: 0, driver: { id: 'graham-hill' } }
+    ]);
+    const of2007 = await getUrlResponseForTesting<ChampionshipDetailDTO>(
+      '/championships/f1-2007-constructors'
+    );
+    expect(of2007.penalties).toMatchObject([
+      { type: 'EXCLUDED', name: 'McLaren-Mercedes' }
     ]);
   });
 
@@ -123,7 +139,7 @@ describe('Championships', () => {
     expect(driver(res, 'michael-schumacher')).toMatchObject({
       position: null,
       points: 78,
-      adjustment: 'DISQUALIFIED'
+      penalty: 'DISQUALIFIED'
     });
   });
 
@@ -132,7 +148,7 @@ describe('Championships', () => {
     expect(team(res, 'racing-point')).toMatchObject({
       position: 4,
       points: 195,
-      adjustment: 'POINT_DEDUCTION'
+      penalty: 'DEDUCTION'
     });
   });
 
@@ -141,7 +157,7 @@ describe('Championships', () => {
     expect(team(res, 'force-india')).toMatchObject({
       position: 7,
       points: 52,
-      adjustment: 'PARTLY_EXCLUDED'
+      penalty: 'PARTLY_EXCLUDED'
     });
   });
 

@@ -1,13 +1,12 @@
+import { sql } from 'kysely';
 import { IncludeParam } from '../../models/include-filter';
 import type {
-  ChampionshipAdjustments,
-  ChampionshipCountedResults,
-  ChampionshipSessions,
+  ChampionshipPenalties,
   ChampionshipStandings,
   ChampionshipType,
   Championships,
-  PointsSystems,
-  ResultExclusions
+  PointsExceptions,
+  PointsSystems
 } from '../../models/db';
 import type {
   ConstructorDTO,
@@ -15,6 +14,7 @@ import type {
   EngineManufacturerDTO
 } from '../../models/dto';
 import { DbService } from '../../services/db.service';
+import { parseBestResults, type BestResults } from '../../utils/best-results';
 import { HttpException } from '../../utils/custom-error';
 import { ConstructorService } from '../constructor/constructor.service';
 import { DriverService } from '../driver/driver.service';
@@ -31,38 +31,57 @@ export interface ChampionshipTeamDTO {
 }
 
 export interface ChampionshipStandingDTO {
-  /** Position in the standings (1 = champion). `null` if it does not meet the `classified` rule of the championship (no points until 2001, no classified finish from 2002), or if it was disqualified or excluded from it. The rows come in order anyway */
+  /** Position in the standings (1 = champion). `null` if it does not meet the `positionRule` of the championship (no points until 2001, no classified finish from 2002), or if it was disqualified or excluded from it. The rows come in order anyway */
   position: number | null;
-  /** Points with the rule of the best results (until 1990 only the best N results counted) and the adjustments */
+  /** Points with the rule of the best results (until 1990 only the best N results counted) and the penalties */
   points: number;
   /** Points without dropping any result */
   totalPoints: number;
   /** Races (session `R`) won */
   wins: number;
-  /** Adjustment of the championship: `POINT_DEDUCTION`, `DISQUALIFIED` (keeps its points, no position), `EXCLUDED` (no points, no position) or `PARTLY_EXCLUDED` (no points in some sessions). `null` if none */
-  adjustment: ChampionshipStandings['adjustment'];
+  /** Penalty in the championship: `DEDUCTION`, `DISQUALIFIED` (keeps its points, no position), `EXCLUDED` (no points, no position) or `PARTLY_EXCLUDED` (no points in some sessions). `null` if none. Its note is in `/championships/{championshipId}` */
+  penalty: ChampionshipStandings['penalty'];
   /** The driver, in the drivers' championships */
   driver: DriverDTO | null;
   /** The team, in the team championships */
   team: ChampionshipTeamDTO | null;
 }
 
-export interface PointsSystemDTO extends PointsSystems {
-  /** Points of each position: the first item is the points of the winner */
-  points: number[];
+export type PointsSystemDTO = PointsSystems;
+
+export interface PointsExceptionDTO extends Omit<
+  PointsExceptions,
+  'championshipId'
+> {
+  /** Round of the session */
+  round: number;
+  /** Name of the Grand Prix of the session (`Belgian Grand Prix`) */
+  grandPrixName: string;
+  /** The driver of the result, when the exception is of one result */
+  driver: { id: string; firstName: string; lastName: string } | null;
+}
+
+export interface ChampionshipPenaltyDTO extends Omit<
+  ChampionshipPenalties,
+  'championshipId'
+> {
+  /** The driver (`Michael Schumacher`) or the team (`McLaren-Mercedes`) */
+  name: string;
 }
 
 export interface ChampionshipDetailDTO extends Championships {
-  /** The systems of the championship: the default ones of the races and sprints, and those of its exceptions */
-  pointsSystems: PointsSystemDTO[];
-  /** Only the best results count: the `best` events of the rounds from `fromRound` to `toRound` (`99` = the last one). Empty if all of them count */
-  countedResults: Omit<ChampionshipCountedResults, 'championshipId'>[];
-  /** The sessions that score differently from the default: another system, a factor (`0` does not score, `0.5` half points, `2` double points), cars of another class that keep their places, or a note on a race whose points do not follow the system */
-  sessions: Omit<ChampionshipSessions, 'championshipId'>[];
-  /** Results that do not score for the championship */
-  resultExclusions: Omit<ResultExclusions, 'championshipId'>[];
+  /** Points system of the races */
+  raceSystem: PointsSystemDTO;
+  /** Points system of the sprints. `null` if the season has none */
+  sprintSystem: PointsSystemDTO | null;
+  /** `bestResults` as blocks of rounds: the `best` events of the rounds from `fromRound` to `toRound` count. `null` if all of them count */
+  bestResultsBlocks: BestResults | null;
+  /** Number of rounds of the season */
+  rounds: number;
+  /** The races, or results, that score differently for this championship: a `factor` (`0` does not score, `0.5` half points, `2` double points), or only a note when the points do not follow the system */
+  exceptions: PointsExceptionDTO[];
   /** Drivers or teams deducted points, disqualified or excluded */
-  adjustments: Omit<ChampionshipAdjustments, 'championshipId'>[];
+  penalties: ChampionshipPenaltyDTO[];
 }
 
 export class ChampionshipService extends DbService {
@@ -89,87 +108,99 @@ export class ChampionshipService extends DbService {
       .executeTakeFirst();
     if (!championship) throw HttpException.resourceNotFound('default');
 
-    const systemIds = [
-      championship.raceSystemId,
-      ...(championship.sprintSystemId ? [championship.sprintSystemId] : [])
-    ];
-    const [sessions, countedResults, adjustments, exclusions] =
-      await Promise.all([
-        this.db
-          .selectFrom('championshipSessions')
-          .select([
-            'sessionId',
-            'pointsSystemId',
-            'factor',
-            'redistributeIneligible',
-            'note'
-          ])
-          .where('championshipId', '==', id)
-          .orderBy('sessionId')
-          .execute(),
-        this.db
-          .selectFrom('championshipCountedResults')
-          .select(['fromRound', 'toRound', 'best'])
-          .where('championshipId', '==', id)
-          .orderBy('fromRound')
-          .execute(),
-        this.db
-          .selectFrom('championshipAdjustments')
-          .select([
-            'driverId',
-            'constructorId',
-            'engineManufacturerId',
-            'type',
-            'points',
-            'fromSessionId',
-            'toSessionId',
-            'note'
-          ])
-          .where('championshipId', '==', id)
-          .execute(),
-        this.db
-          .selectFrom('resultExclusions')
-          .select(['sessionId', 'entryId', 'reason'])
-          .where('championshipId', '==', id)
-          .orderBy('sessionId')
-          .execute()
-      ]);
-
-    for (const s of sessions) {
-      if (s.pointsSystemId) systemIds.push(s.pointsSystemId);
-    }
-
-    return {
-      ...championship,
-      pointsSystems: await this.getPointsSystems([...new Set(systemIds)]),
-      countedResults,
-      sessions,
-      resultExclusions: exclusions,
-      adjustments
-    };
-  }
-
-  private async getPointsSystems(ids: string[]) {
-    const [systems, positions] = await Promise.all([
+    const [systems, exceptions, penalties, rounds] = await Promise.all([
       this.db
         .selectFrom('pointsSystems')
         .selectAll()
-        .where('id', 'in', ids)
+        .where('id', 'in', [
+          championship.raceSystemId,
+          championship.sprintSystemId ?? championship.raceSystemId
+        ])
         .execute(),
       this.db
-        .selectFrom('pointsSystemPositions')
-        .selectAll()
-        .where('pointsSystemId', 'in', ids)
-        .orderBy('position')
-        .execute()
+        .selectFrom('pointsExceptions')
+        .innerJoin('sessions', 'sessions.id', 'pointsExceptions.sessionId')
+        .innerJoin('events', 'events.id', 'sessions.eventId')
+        .innerJoin('grandsPrix', 'grandsPrix.id', 'events.grandPrixId')
+        .leftJoin('entries', 'entries.id', 'pointsExceptions.entryId')
+        .leftJoin('drivers', 'drivers.id', 'entries.driverId')
+        .where('pointsExceptions.sessionId', 'like', `${championship.season}-%`)
+        .where((eb) =>
+          eb.or([
+            eb('pointsExceptions.championshipId', 'is', null),
+            eb('pointsExceptions.championshipId', '==', id)
+          ])
+        )
+        .select([
+          'pointsExceptions.sessionId',
+          'pointsExceptions.entryId',
+          'pointsExceptions.factor',
+          'pointsExceptions.note',
+          'grandsPrix.fullName as grandPrixName',
+          'drivers.id as driverId',
+          'drivers.firstName',
+          'drivers.lastName'
+        ])
+        .orderBy('pointsExceptions.sessionId')
+        .execute(),
+      this.db
+        .selectFrom('championshipPenalties')
+        .select([
+          'driverId',
+          'constructorId',
+          'engineManufacturerId',
+          'type',
+          'points',
+          'fromSessionId',
+          'toSessionId',
+          'note'
+        ])
+        .where('championshipId', '==', id)
+        .execute(),
+      this.db
+        .selectFrom('events')
+        .select(({ fn }) => fn.countAll<number>().as('count'))
+        .where('id', 'like', `${championship.season}-%`)
+        .where(
+          sql<boolean>`EXISTS (SELECT 1 FROM sessions WHERE sessions.eventId = events.id AND sessions.abbreviation = 'R')`
+        )
+        .executeTakeFirstOrThrow()
     ]);
 
-    return systems.map((s) => ({
-      ...s,
-      points: positions
-        .filter((p) => p.pointsSystemId === s.id)
-        .map((p) => p.points)
-    }));
+    const system = (systemId: string | null) =>
+      systems.find((x) => x.id === systemId) ?? null;
+    const [drivers, teams] = await Promise.all([
+      this.getDrivers(penalties),
+      this.getTeams(penalties)
+    ]);
+
+    return {
+      ...championship,
+      raceSystem: system(championship.raceSystemId)!,
+      sprintSystem: system(championship.sprintSystemId),
+      bestResultsBlocks: parseBestResults(
+        championship.bestResults,
+        rounds.count
+      ),
+      rounds: rounds.count,
+      exceptions: exceptions.map((e) => ({
+        sessionId: e.sessionId,
+        entryId: e.entryId,
+        factor: e.factor,
+        note: e.note,
+        round: Number(e.sessionId.slice(5, 7)),
+        grandPrixName: e.grandPrixName,
+        driver: e.driverId
+          ? { id: e.driverId, firstName: e.firstName!, lastName: e.lastName! }
+          : null
+      })),
+      penalties: penalties.map((p, i) => ({
+        ...p,
+        name: p.driverId
+          ? (drivers.get(p.driverId)?.name ?? p.driverId)
+          : (teams[i]?.name ?? '')
+      }))
+    };
   }
 
   /** The Formula 1 championship of a type in a season, if there is one */
@@ -177,7 +208,6 @@ export class ChampionshipService extends DbService {
     return this.db
       .selectFrom('championships')
       .selectAll()
-      .where('seriesId', '==', 'f1')
       .where('season', '==', season)
       .where('type', '==', type)
       .executeTakeFirst();
@@ -236,7 +266,7 @@ export class ChampionshipService extends DbService {
       points: row.points,
       totalPoints: row.totalPoints,
       wins: row.wins,
-      adjustment: row.adjustment,
+      penalty: row.penalty,
       driver: row.driverId ? (drivers.get(row.driverId) ?? null) : null,
       team: row.constructorId ? teams[i] : null
     }));

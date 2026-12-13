@@ -37,7 +37,7 @@ describe('Test the calculated constructors championship', () => {
     expect(res.find((x) => x.chassisConstructor?.id === 'lola')).toMatchObject({
       position: null,
       points: 0,
-      adjustment: 'EXCLUDED'
+      penalty: 'EXCLUDED'
     });
 
     const drivers = await getUrlResponseForTesting<
@@ -62,7 +62,7 @@ describe('Test the calculated constructors championship', () => {
       position: null,
       points: 0,
       wins: 8,
-      adjustment: 'EXCLUDED'
+      penalty: 'EXCLUDED'
     });
   });
 

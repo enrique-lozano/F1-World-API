@@ -1,0 +1,21 @@
+sessionId,entryId,championshipId,factor,note
+1956-02-R,,f1-1956-drivers,,"Fangio drove two cars (4th and 2nd shared); he only scored his best finish, so the half points of 4th place were not given"
+1957-05-R,,f1-1957-drivers,,Shared car of Trintignant and Collins (4th): Collins drove too little and Trintignant got all the points
+1958-04-R,,f1-1958-constructors,0,Indianapolis 500: round of the drivers' championship only
+1958-08-R,1958-ALL-12,,0,"The F2 cars ahead kept their places, so the points of 5th place that the F1 car behind them would have got were not awarded"
+1959-02-R,,f1-1959-constructors,0,Indianapolis 500: round of the drivers' championship only
+1960-03-R,,f1-1960-constructors,0,Indianapolis 500: round of the drivers' championship only
+1963-04-R,1963-HIL-2,,0,Push start: one minute penalty and no points; the points of 3rd place were not given
+1975-04-R,,,0.5,Less than 60% of the distance
+1975-12-R,,,0.5,Less than 60% of the distance
+1984-06-R,,,0.5,Less than 75% of the distance
+1984-14-R,1984-BER-31,,0,"Second car of a one-car entry, not eligible; points not given to others"
+1984-14-R,1984-GAR-b,,0,"Second car of a one-car entry, not eligible; points not given to others"
+1985-09-R,1985-HES-14,f1-1985-constructors,0,"Third Renault, not eligible for the constructors"
+1987-16-R,1987-DAL,,0,"Second car of a one-car entry, not eligible; points not given to others"
+1991-16-R,,,0.5,Less than 75% of the distance
+1995-01-R,1995-COU-a,f1-1995-constructors,0,"Fuel irregularity: drivers kept their points, constructors lost them"
+1995-01-R,1995-MSC,f1-1995-constructors,0,"Fuel irregularity: drivers kept their points, constructors lost them"
+2009-02-R,,,0.5,Less than 75% of the distance
+2014-19-R,,,2,Double points in the last race
+2021-12-R,,,0.5,Less than 75% of the distance; no fastest lap point

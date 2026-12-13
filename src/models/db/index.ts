@@ -1,13 +1,9 @@
 import type {
-  ChampionshipAdjustments,
-  ChampionshipCountedResults,
-  ChampionshipSessions,
+  ChampionshipPenalties,
   ChampionshipStandings,
   Championships,
-  EntryClasses,
-  PointsSystemPositions,
+  PointsExceptions,
   PointsSystems,
-  ResultExclusions,
   ResultPoints
 } from './championship.db';
 import type { Chassis } from './chassis.db';
@@ -61,9 +57,7 @@ export * from './tyre.db';
 export * from './weather.db';
 
 export interface DB {
-  championshipAdjustments: ChampionshipAdjustments;
-  championshipCountedResults: ChampionshipCountedResults;
-  championshipSessions: ChampionshipSessions;
+  championshipPenalties: ChampionshipPenalties;
   championshipStandings: ChampionshipStandings;
   championships: Championships;
   chassis: Chassis;
@@ -84,21 +78,19 @@ export interface DB {
   entrantSuccessions: EntrantSuccessions;
   entrants: Entrants;
   entries: Entries;
-  entryClasses: EntryClasses;
   events: Events;
   sessions: Sessions;
   fpResults: TimedSessionResults;
   grandsPrix: GrandsPrix;
   raceLaps: RaceLaps;
   pitStops: PitStops;
-  pointsSystemPositions: PointsSystemPositions;
+  pointsExceptions: PointsExceptions;
   pointsSystems: PointsSystems;
   raceNeutralisations: RaceNeutralisations;
   stints: Stints;
   weatherPeriods: WeatherPeriods;
   qualifyingResults: TimedSessionResults;
   raceResults: RaceResults;
-  resultExclusions: ResultExclusions;
   resultPoints: ResultPoints;
   retirementReasons: RetirementReasons;
   resultStatuses: ResultStatuses;

@@ -248,6 +248,7 @@ CREATE TABLE IF NOT EXISTS entries
 , engineBrandId VARCHAR(255) COLLATE NOCASE REFERENCES engineManufacturers(id) -- brand the engine is sold under when it differs from the builder (Ford on a Cosworth). NULL = the builder
 , tyreManufacturerId VARCHAR(255) COLLATE NOCASE REFERENCES tyreManufacturers(id)
 , testDriver BOOLEAN NOT NULL DEFAULT 0 CHECK (testDriver IN (0, 1)) -- 1 if the driver was entered as a third, reserve or test driver: he can only take part in free practice, and the API gives him `TD` in the GPs in which he has no race result
+, class VARCHAR(10) CHECK (class IN ('F2')) -- the class of the car when it is not a Formula 1 car: the Formula 2 cars of some GPs (1957-1969), which do not score and give their places to the cars behind. NULL = Formula 1
 );
 
 -- Table: raceLaps
@@ -396,105 +397,64 @@ CREATE TABLE IF NOT EXISTS stints
 );
 
 -- Table: pointsSystems
--- A scale of points and its rules. The points of each position are in pointsSystemPositions.
+-- A scale of points and its rules. The points of the results are data (`raceResults.points`): the systems check them and give the points of the championships that do not use the drivers' system.
 DROP TABLE IF EXISTS pointsSystems;
 CREATE TABLE IF NOT EXISTS pointsSystems
-( id VARCHAR(255) NOT NULL COLLATE NOCASE PRIMARY KEY -- {series}-{first season} (f1-1961), f1-sprint-2021, f1-constructors-1958...
+( id VARCHAR(255) NOT NULL COLLATE NOCASE PRIMARY KEY -- {series}-{first season}: f1-1961, f1-sprint-2021, f1-constructors-1958
 , name VARCHAR(255) NOT NULL
-, fastestLap VARCHAR(255) NOT NULL CHECK (fastestLap IN ('NONE', 'SHARED', 'TOP_TEN', 'TOP_TEN_HALF_RACE')) -- SHARED: the fastestLapPoints go to the fastest lap, split if several drivers set it. TOP_TEN: only if the driver finishes in the top 10. TOP_TEN_HALF_RACE: and the race reached half its distance
-, fastestLapPoints REAL NOT NULL DEFAULT 0 CHECK (fastestLapPoints >= 0)
-, partial VARCHAR(255) NOT NULL CHECK (partial IN ('NONE', 'HALF_30_60', 'HALF_2L_75', 'BANDS_2022')) -- rule for shortened races, only described: the factor of each shortened race is in championshipSessions. HALF_30_60: half points with 30-60% of the distance. HALF_2L_75: half points with two laps to 75%. BANDS_2022: reduced scales by distance (systems of their own)
-, sharedDrive VARCHAR(255) NOT NULL CHECK (sharedDrive IN ('SHARED', 'SHARED_MULTI', 'SHARED_HIGHEST_FINISH', 'NONE', 'FULL')) -- points of a car driven by several drivers. SHARED: split equally. SHARED_MULTI: split, also among more than two drivers. SHARED_HIGHEST_FINISH: split, and a driver only scores his best placed car. NONE: no points. FULL: each driver gets all of them
-);
-
--- Table: pointsSystemPositions
-DROP TABLE IF EXISTS pointsSystemPositions;
-CREATE TABLE IF NOT EXISTS pointsSystemPositions
-( pointsSystemId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES pointsSystems(id)
-, position INTEGER NOT NULL CHECK (position > 0)
-, points REAL NOT NULL CHECK (points > 0)
-, PRIMARY KEY (pointsSystemId, position)
+, points JSON NOT NULL CHECK (json_valid(points) AND json_type(points) = 'array') -- points of each position, from the winner: [25,18,15,12,10,8,6,4,2,1]
+, fastestLapPoints REAL NOT NULL DEFAULT 0 CHECK (fastestLapPoints >= 0) -- 0 when the fastest lap does not score. Split if several drivers set it
+, fastestLapTopTen BOOLEAN NOT NULL DEFAULT 0 CHECK (fastestLapTopTen IN (0, 1)) -- 1 if the fastest lap only scores when its driver finishes in the top 10
+, sharedCars VARCHAR(255) NOT NULL CHECK (sharedCars IN ('SPLIT', 'NONE')) -- points of a car driven by several drivers: split between them, or none
 );
 
 -- Table: championships
--- One competition of one season of one series. By default every race (R) and sprint (SR) of the season scores for it with its race or sprint system; championshipSessions has the exceptions.
+-- One competition of one season: f1-1967-drivers, f1-1967-constructors (from 1958). Every race (R) and sprint (SR) of the season scores for it with its race or sprint system, unless pointsExceptions says otherwise.
 DROP TABLE IF EXISTS championships;
 CREATE TABLE IF NOT EXISTS championships
 ( id VARCHAR(255) NOT NULL COLLATE NOCASE PRIMARY KEY -- {series}-{season}-{type}: f1-1967-drivers
-, seriesId VARCHAR(255) NOT NULL COLLATE NOCASE -- f1
 , season INTEGER NOT NULL
 , type VARCHAR(255) NOT NULL CHECK (type IN ('DRIVERS', 'CONSTRUCTORS'))
 , name VARCHAR(255) NOT NULL -- official name: the constructors' one was the International Cup for F1 Manufacturers until 1980
 , raceSystemId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES pointsSystems(id)
 , sprintSystemId VARCHAR(255) COLLATE NOCASE REFERENCES pointsSystems(id) -- NULL when the season has no sprints
-, teamScoring VARCHAR(255) CHECK (teamScoring IN ('SUM', 'BEST_CAR')) -- how the cars of a team score in a race: all of them, or only the best placed one (until 1978). NULL in the drivers' championships
-, teamKey VARCHAR(255) CHECK (teamKey IN ('CONSTRUCTOR_ENGINE')) -- what a team of the championship is: CONSTRUCTOR_ENGINE, the chassis constructor and the engine brand (Tyrrell-Ford and Tyrrell-Renault score apart). NULL in the drivers' championships
-, classified VARCHAR(255) NOT NULL CHECK (classified IN ('HAS_POINTS', 'HAS_FINISH')) -- who gets a position in the standings: those with points (until 2001) or with a classified finish (from 2002), as formula1.com. The others have a NULL position
-, UNIQUE (seriesId, season, type)
+, bestResults VARCHAR(255) CHECK (bestResults GLOB '[1-9]*') -- only the best results count: `11` (the best 11 of the season) or `5 of 1-6 + 4 of 7-11` (the best 5 of the rounds 1 to 6 and the best 4 of the rounds 7 to 11). NULL = all of them
+, teamScoring VARCHAR(255) CHECK (teamScoring IN ('BEST_CAR', 'ALL_CARS')) -- the cars of a team that score in a race: only the best placed one (until 1978) or all of them. NULL in the drivers' championships
+, positionRule VARCHAR(255) NOT NULL CHECK (positionRule IN ('HAS_POINTS', 'HAS_FINISH')) -- who gets a position in the standings: those with points (until 2001) or with a classified finish (from 2002), as formula1.com. The others have a NULL position
+, UNIQUE (season, type)
 );
 
--- Table: championshipCountedResults
--- Only the best results count: the `best` events of the rounds from `fromRound` to `toRound`. A championship without rows counts all of them.
-DROP TABLE IF EXISTS championshipCountedResults;
-CREATE TABLE IF NOT EXISTS championshipCountedResults
-( championshipId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES championships(id)
-, fromRound INTEGER NOT NULL CHECK (fromRound > 0)
-, toRound INTEGER NOT NULL CHECK (toRound >= fromRound) -- 99 = until the last round
-, best INTEGER NOT NULL CHECK (best > 0)
-, PRIMARY KEY (championshipId, fromRound)
-);
-
--- Table: championshipSessions
--- Sessions that score for a championship differently from the default: another points system, a factor, or ineligible cars that keep their places. A row with only a note documents a race whose points do not follow its system.
-DROP TABLE IF EXISTS championshipSessions;
-CREATE TABLE IF NOT EXISTS championshipSessions
-( championshipId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES championships(id)
-, sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
-, pointsSystemId VARCHAR(255) COLLATE NOCASE REFERENCES pointsSystems(id) -- NULL = the default system of the championship
-, factor REAL CHECK (factor >= 0) -- 0: the session does not score (Indianapolis 500 for the constructors). 0.5: half points. 2: double points. NULL = 1
-, redistributeIneligible BOOLEAN CHECK (redistributeIneligible IN (0, 1)) -- 0 when the cars that cannot score (another class) keep their places and their points are not given to the cars behind. NULL = 1
-, note VARCHAR(2000)
-, PRIMARY KEY (championshipId, sessionId)
-);
-
--- Table: resultExclusions
--- A result that does not score for a championship, although its position does (Hill, 1963 French GP) or does not give its points to anyone.
-DROP TABLE IF EXISTS resultExclusions;
-CREATE TABLE IF NOT EXISTS resultExclusions
+-- Table: pointsExceptions
+-- A race, or one result of it, that scores differently from its points system. Without championshipId it applies to every championship of the season.
+DROP TABLE IF EXISTS pointsExceptions;
+CREATE TABLE IF NOT EXISTS pointsExceptions
 ( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
-, entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, championshipId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES championships(id)
-, reason VARCHAR(2000) NOT NULL
-, PRIMARY KEY (sessionId, entryId, championshipId)
+, entryId VARCHAR(255) COLLATE NOCASE REFERENCES entries(id) -- NULL = every result of the session
+, championshipId VARCHAR(255) COLLATE NOCASE REFERENCES championships(id) -- NULL = every championship of the season
+, factor REAL CHECK (factor >= 0) -- the points are multiplied by it: 0 does not score (keeping its place), 0.5 half points, 2 double points. NULL = the points do not follow the system, as the note explains (the import does not check them)
+, note VARCHAR(2000) NOT NULL
+, UNIQUE (sessionId, entryId, championshipId)
 );
 
--- Table: championshipAdjustments
+-- Table: championshipPenalties
 -- A driver (driverId) or a team (constructorId and engineManufacturerId) penalised in a championship.
-DROP TABLE IF EXISTS championshipAdjustments;
-CREATE TABLE IF NOT EXISTS championshipAdjustments
+DROP TABLE IF EXISTS championshipPenalties;
+CREATE TABLE IF NOT EXISTS championshipPenalties
 ( championshipId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES championships(id)
 , driverId VARCHAR(255) COLLATE NOCASE REFERENCES drivers(id)
 , constructorId VARCHAR(255) COLLATE NOCASE REFERENCES constructors(id)
 , engineManufacturerId VARCHAR(255) COLLATE NOCASE REFERENCES engineManufacturers(id)
-, type VARCHAR(255) NOT NULL CHECK (type IN ('POINT_DEDUCTION', 'DISQUALIFIED', 'EXCLUDED')) -- POINT_DEDUCTION: `points` are subtracted. DISQUALIFIED: keeps its points but has no position (Schumacher 1997). EXCLUDED: loses its points, of the whole season or of the sessions from fromSessionId to toSessionId (McLaren 2007)
-, points REAL CHECK (points > 0) -- POINT_DEDUCTION only
+, type VARCHAR(255) NOT NULL CHECK (type IN ('DEDUCTION', 'DISQUALIFIED', 'EXCLUDED')) -- DEDUCTION: `points` are subtracted. DISQUALIFIED: keeps its points but has no position (Schumacher 1997). EXCLUDED: loses its points and its position (McLaren 2007), or only the points of the sessions from fromSessionId to toSessionId
+, points REAL CHECK (points > 0) -- DEDUCTION only
 , fromSessionId VARCHAR(10) REFERENCES sessions(id) -- EXCLUDED only. NULL = from the first session
 , toSessionId VARCHAR(10) REFERENCES sessions(id) -- EXCLUDED only. NULL = until the last session
 , note VARCHAR(2000) NOT NULL
 , CHECK ((driverId IS NULL) <> (constructorId IS NULL AND engineManufacturerId IS NULL))
-, CHECK ((type = 'POINT_DEDUCTION') = (points IS NOT NULL))
-);
-
--- Table: entryClasses
--- The entries that are not of the main class of their series: the Formula 2 cars of some Formula 1 GPs (1957-1969). They do not score and, unless championshipSessions says otherwise, give their places to the cars behind.
-DROP TABLE IF EXISTS entryClasses;
-CREATE TABLE IF NOT EXISTS entryClasses
-( entryId VARCHAR(255) NOT NULL COLLATE NOCASE PRIMARY KEY REFERENCES entries(id)
-, classId VARCHAR(255) NOT NULL COLLATE NOCASE CHECK (classId IN ('f2'))
+, CHECK ((type = 'DEDUCTION') = (points IS NOT NULL))
 );
 
 -- Table: resultPoints
--- Calculated by the import (not a CSV): the points of each race and sprint result in each championship it scores for.
+-- Calculated by the import (not a CSV): the points of each race and sprint result in each championship it scores for. The cars of another class have no rows.
 DROP TABLE IF EXISTS resultPoints;
 CREATE TABLE IF NOT EXISTS resultPoints
 ( championshipId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES championships(id)
@@ -520,7 +480,7 @@ CREATE TABLE IF NOT EXISTS championshipStandings
 , points REAL NOT NULL -- with the best results rule and the adjustments
 , totalPoints REAL NOT NULL -- without dropping any result
 , wins INTEGER NOT NULL CHECK (wins >= 0) -- races (R) won
-, adjustment VARCHAR(255) CHECK (adjustment IN ('POINT_DEDUCTION', 'DISQUALIFIED', 'EXCLUDED', 'PARTLY_EXCLUDED')) -- the championshipAdjustments of the row. PARTLY_EXCLUDED: excluded for some sessions only
+, penalty VARCHAR(255) CHECK (penalty IN ('DEDUCTION', 'DISQUALIFIED', 'EXCLUDED', 'PARTLY_EXCLUDED')) -- the championshipPenalties of the row. PARTLY_EXCLUDED: excluded for some sessions only
 , PRIMARY KEY (championshipId, eventId, positionOrder)
 );
 

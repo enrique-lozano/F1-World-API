@@ -25,7 +25,7 @@ export class ChampionshipController extends CommonController {
     );
   }
 
-  /** Get a championship with its rules: the points systems (the points of each position, the fastest lap, the shared cars), the best results that count, the sessions that score differently, the results that do not score and the adjustments (point deductions, disqualifications and exclusions).
+  /** Get a championship with its rules: the points systems of the races and the sprints (the points of each position, the fastest lap, the shared cars), the best results that count, the races or results that score differently (`exceptions`) and the penalties (point deductions, disqualifications and exclusions).
    *
    * @param championshipId `{series}-{season}-{type}`, e.g. `f1-1967-drivers` */
   @Get('/{championshipId}')
@@ -38,10 +38,10 @@ export class ChampionshipController extends CommonController {
     );
   }
 
-  /** Get the standings of a championship, calculated from the results with its rules. Every driver or team with a result has a row, in order; only those that meet the `classified` rule of the championship have a position. The ties are broken by countback of the finishing positions in the races.
+  /** Get the standings of a championship, calculated from the results with its rules. Every driver or team with a result has a row, in order; only those that meet the `positionRule` of the championship have a position. The ties are broken by countback of the finishing positions in the races.
    *
    * @param championshipId `{series}-{season}-{type}`, e.g. `f1-1967-drivers`
-   * @param round If specified, the standings immediately after that round. The adjustments of the championship are always the final ones */
+   * @param round If specified, the standings immediately after that round. The penalties of the championship are always the final ones */
   @Get('/{championshipId}/standings')
   @Response<JsonApiError>('404', 'Championship not found')
   async getStandings(

@@ -12,7 +12,7 @@ test('The BOOLEAN columns of the schema are detected', () => {
     [
       'counted',
       'hybrid',
-      'redistributeIneligible',
+      'fastestLapTopTen',
       'raceEntry',
       'sharedCar',
       'started',
