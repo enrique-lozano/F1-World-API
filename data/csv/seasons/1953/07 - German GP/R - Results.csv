@@ -17,7 +17,7 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,poi
 1953-KLO,15,15,,32,,15,0,1,1,0,,
 1953-SEI,16,16,,29,,14,0,1,1,0,,
 1953-VIL-4,17,DNF,,6,,10,0,1,1,0,,engine
-1953-ASC-4,17,DNF,,6,,5,0,1,1,0,,engine
+1953-ASC-4,17,DNF,,6,,5,1,0,1,0,,engine
 1953-BRO-38,18,DNF,,17,,15,0,1,1,0,,engine
 1953-MAR-8,19,DNF,,8,,13,0,1,1,0,,suspension
 1953-CLA-12,20,DNF,,25,,12,0,1,1,0,,engine
