@@ -3664,9 +3664,19 @@
 						"description": "Race time in milliseconds. `null` if the driver did not finish the race distance (retired, lapped...) or the time is unknown"
 					},
 					"gridPosition": {
-						"type": "number",
-						"format": "double",
-						"description": "Position on the starting grid (1 = pole). `null` if there is no grid position (e.g. did not start or did not qualify)"
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"type": "string",
+								"enum": [
+									"PL"
+								]
+							}
+						],
+						"description": "Position on the starting grid (1 = pole), or `PL` if the car started from the pit lane, behind the grid. `null` if there is no grid position (e.g. did not start or did not qualify)"
 					},
 					"gridPenalty": {
 						"type": "string",
@@ -3723,9 +3733,19 @@
 						"description": "Race time in milliseconds. `null` if the driver did not finish the race distance (retired, lapped...) or the time is unknown"
 					},
 					"gridPosition": {
-						"type": "number",
-						"format": "double",
-						"description": "Position on the starting grid (1 = pole). `null` if there is no grid position (e.g. did not start or did not qualify)"
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"type": "string",
+								"enum": [
+									"PL"
+								]
+							}
+						],
+						"description": "Position on the starting grid (1 = pole), or `PL` if the car started from the pit lane, behind the grid. `null` if there is no grid position (e.g. did not start or did not qualify)"
 					},
 					"gridPenalty": {
 						"type": "string",
@@ -3880,11 +3900,13 @@
 					},
 					"maxGridPos": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Only the results that started from this position of the grid or a better one. The pit lane starts (`PL`) are excluded"
 					},
 					"minGridPos": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "Only the results that started from this position of the grid or a worse one. The pit lane starts (`PL`) are excluded"
 					},
 					"fastestLap": {
 						"type": "boolean",
@@ -10005,6 +10027,7 @@
 						}
 					},
 					{
+						"description": "Only the results that started from this position of the grid or a better one. The pit lane starts (`PL`) are excluded",
 						"in": "query",
 						"name": "maxGridPos",
 						"required": false,
@@ -10014,6 +10037,7 @@
 						}
 					},
 					{
+						"description": "Only the results that started from this position of the grid or a worse one. The pit lane starts (`PL`) are excluded",
 						"in": "query",
 						"name": "minGridPos",
 						"required": false,

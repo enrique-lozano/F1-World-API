@@ -14,8 +14,10 @@ import { EntryService } from '../entries/entry.service';
 import { SessionService } from '../session/session.service';
 
 export interface RaceResultQueryParams extends ResultsFiltersQueryParams {
+  /** Only the results that started from this position of the grid or a better one. The pit lane starts (`PL`) are excluded */
   maxGridPos?: number;
 
+  /** Only the results that started from this position of the grid or a worse one. The pit lane starts (`PL`) are excluded */
   minGridPos?: number;
 
   /** If `true`, return only the results of the entries that set the fastest lap of their session (the minimum lap time). Only available for the races with lap times (1996 onwards) */
@@ -126,17 +128,22 @@ export class RaceResultService extends DbService {
       );
     }
 
-    return qb
-      .$if(obj.maxGridPos != undefined, (qb) =>
-        qb.where('gridPosition', '<=', obj.maxGridPos!)
-      )
-      .$if(obj.minGridPos != undefined, (qb) =>
-        qb.where('gridPosition', '>=', obj.minGridPos!)
-      )
-      .$if(obj.fastestLap === true, (qb) =>
-        qb.where(
-          // Each minimum is calculated once per result (comparing the laps one by one is much slower)
-          sql<boolean>`(
+    return (
+      qb
+        // `typeof`: 'PL' is a text, greater than any number for SQLite
+        .$if(obj.maxGridPos != undefined || obj.minGridPos != undefined, (qb) =>
+          qb.where(sql`typeof(gridPosition)`, '=', 'integer')
+        )
+        .$if(obj.maxGridPos != undefined, (qb) =>
+          qb.where('gridPosition', '<=', obj.maxGridPos!)
+        )
+        .$if(obj.minGridPos != undefined, (qb) =>
+          qb.where('gridPosition', '>=', obj.minGridPos!)
+        )
+        .$if(obj.fastestLap === true, (qb) =>
+          qb.where(
+            // Each minimum is calculated once per result (comparing the laps one by one is much slower)
+            sql<boolean>`(
             SELECT MIN(time) FROM raceLaps
             WHERE raceLaps.sessionId = raceResults.sessionId
               AND raceLaps.entryId = raceResults.entryId
@@ -144,22 +151,23 @@ export class RaceResultService extends DbService {
             SELECT MIN(time) FROM raceLaps AS sessionLaps
             WHERE sessionLaps.sessionId = raceResults.sessionId
           )`
+          )
         )
-      )
-      .$if(!!obj.eventName?.trim(), (qb) =>
-        qb.where(
-          sql<boolean>`EXISTS (
+        .$if(!!obj.eventName?.trim(), (qb) =>
+          qb.where(
+            sql<boolean>`EXISTS (
             SELECT 1 FROM events
             WHERE events.id = substr(raceResults.sessionId, 1, 7)
               AND LOWER(events.name) LIKE ${`%${obj.eventName!.trim().toLowerCase()}%`}
           )`
+          )
         )
-      )
-      .$if(obj.hasStarted === true, (qb) =>
-        qb.where(
-          sql<boolean>`(COALESCE(raceResults.positionText GLOB '[1-9]*', 0) = 1 OR COALESCE(resultStatuses.started, 0) = 1)`
+        .$if(obj.hasStarted === true, (qb) =>
+          qb.where(
+            sql<boolean>`(COALESCE(raceResults.positionText GLOB '[1-9]*', 0) = 1 OR COALESCE(resultStatuses.started, 0) = 1)`
+          )
         )
-      );
+    );
   }
 
   /** Get driver race results based on some filters */

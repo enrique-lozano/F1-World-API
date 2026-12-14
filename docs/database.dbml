@@ -514,7 +514,7 @@ Table raceResults {
   positionOrder integer
   positionText varchar [not null, note: 'the finishing position, or a code of resultStatuses (TD is never stored)']
   time integer [note: 'milliseconds']
-  gridPosition integer
+  gridPosition integer [note: 'PL: started from the pit lane. A text in an INTEGER column, so SQL comparisons must exclude it (\'PL\' > any number)']
   gridPenalty varchar
   laps integer
   points real [note: 'points of the result in the drivers\' championship of its class, as the sources give them (not an integer: half points, shared fastest laps). The points in each championship are in resultPoints']

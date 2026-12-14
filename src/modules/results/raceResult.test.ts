@@ -40,6 +40,30 @@ describe('Test race results functionality', () => {
     expect(res.data[0].session?.event?.season).toBe(2021);
   });
 
+  test('A pit lane start is PL, and the grid filters leave it out', async () => {
+    const all = await getUrlResponseForTesting<RaceResultDTO[]>(
+      '/sessions/2021/13/R/results',
+      { include: 'gridPosition,entry.driver.id' }
+    );
+    const perez = all.find((x) => x.entry?.driver?.id == 'perez');
+    expect(perez?.gridPosition).toBe('PL');
+
+    const behind = await getUrlResponseForTesting<{ data: RaceResultDTO[] }>(
+      '/races/results',
+      {
+        season: '2021',
+        round: '13',
+        session: 'R',
+        minGridPos: '15',
+        include: 'gridPosition'
+      }
+    );
+    expect(behind.data.length).toBeGreaterThan(0);
+    expect(behind.data.every((x) => typeof x.gridPosition == 'number')).toBe(
+      true
+    );
+  });
+
   test('The fastest laps of a constructor match its stats', async () => {
     const [stats, res] = await Promise.all([
       getUrlResponseForTesting<{ fastestLaps: number }>(

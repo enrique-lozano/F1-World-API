@@ -11,8 +11,8 @@ export interface RaceResults {
   positionText: string;
   /** Race time in milliseconds. `null` if the driver did not finish the race distance (retired, lapped...) or the time is unknown */
   time: number | null;
-  /** Position on the starting grid (1 = pole). `null` if there is no grid position (e.g. did not start or did not qualify) */
-  gridPosition: number | null;
+  /** Position on the starting grid (1 = pole), or `PL` if the car started from the pit lane, behind the grid. `null` if there is no grid position (e.g. did not start or did not qualify) */
+  gridPosition: number | 'PL' | null;
   /** Penalty applied to the starting grid: the number of places lost (`"3"`, `"5"`, `"10"`...) or `SFB` (start from the back of the grid). `null` if there was none */
   gridPenalty: string | null;
   /** Laps completed by the driver */

@@ -349,7 +349,7 @@ CREATE TABLE IF NOT EXISTS raceResults
 , positionOrder INTEGER NOT NULL CHECK (positionOrder > 0)
 , positionText VARCHAR(4) NOT NULL CHECK (positionText GLOB '[1-9]*' AND positionText NOT GLOB '*[^0-9]*' OR positionText IN ('DNF', 'NC', 'DSQ', 'DNS', 'DNQ', 'DNPQ', 'EX', 'DNP', 'WD', 'DNA')) -- the finishing position, or a code of resultStatuses (TD is never stored)
 , time INTEGER -- milliseconds
-, gridPosition INTEGER CHECK (gridPosition >= 0)
+, gridPosition INTEGER CHECK (gridPosition = 'PL' OR typeof(gridPosition) = 'integer' AND gridPosition > 0) -- PL: started from the pit lane. A text in an INTEGER column, so SQL comparisons must exclude it ('PL' > any number)
 , gridPenalty VARCHAR(10)
 , laps INTEGER CHECK (laps >= 0)
 , points REAL CHECK (points >= 0) -- points of the result in the drivers' championship of its class, as the sources give them (not an integer: half points, shared fastest laps). The points in each championship are in resultPoints
