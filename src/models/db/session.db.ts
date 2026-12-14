@@ -4,7 +4,7 @@ export interface Sessions {
   id: string;
   eventId: string;
   abbreviation: SessionAbbreviation;
-  /** ISO 8601 date and time in UTC. The sessions of the oldest seasons only have the date, with the time `00:00:00Z`. `null` if unknown */
+  /** ISO 8601 date and time in UTC (`2023-03-05T15:00:00Z`). The sessions whose time is not known (the oldest seasons) only have the date (`1950-05-13`). `null` if unknown */
   startDateTime: string | null;
 }
 

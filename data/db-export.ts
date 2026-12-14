@@ -128,7 +128,8 @@ function exportSessionTable(
 }
 
 function writeCSV(filepath: string, rows: Row[]) {
-  const content = json2csv(rows, { emptyFieldValue: '' });
+  // json2csv leaves the last line without a line break: every file ends with one
+  const content = json2csv(rows, { emptyFieldValue: '' }) + '\n';
 
   if (
     fs.existsSync(filepath) &&

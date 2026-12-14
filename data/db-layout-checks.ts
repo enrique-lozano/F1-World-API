@@ -14,10 +14,12 @@ export function checkLayouts(layouts: LayoutToCheck[]): string[] {
   const warnings: string[] = [];
 
   for (const { id, circuitId, firstSeason } of layouts) {
-    // The id keeps its first season: after splitting a layout the new rows need a new id
-    if (id.toLowerCase() !== `${circuitId}-${firstSeason}`.toLowerCase()) {
+    // The id keeps its first season: after splitting a layout the new rows need a new id. When two layouts of
+    // a circuit start in the same season the later one adds a letter, as the entries do: `-b`, `-c`...
+    const expected = `${circuitId}-${firstSeason}`.toLowerCase();
+    if (!new RegExp(`^${expected}(-[b-z])?$`).test(id.toLowerCase())) {
       warnings.push(
-        `Layout "${id}" should be called "${circuitId}-${firstSeason}": ${firstSeason} is the first season it was raced`
+        `Layout "${id}" should be called "${circuitId}-${firstSeason}" (or with a suffix like "-b" if another layout of the circuit starts the same season): ${firstSeason} is the first season it was raced`
       );
     }
   }

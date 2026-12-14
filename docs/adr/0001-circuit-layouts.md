@@ -17,11 +17,11 @@ The rule is about the lap, not about the numbers. The length is a hint, not a te
 - **A one-race layout is a layout** if the race lap was different (Bahrain Endurance 2010, Bahrain Outer 2020).
 - Each event points to the layout of **its** race, so a layout change in the middle of a season only moves the events after it.
 
-Cases not decided yet: moving the start line without changing the lap (it changes the numbering of the corners), changes of the pit lane, and two layouts whose first season is the same (their ids would collide).
+Cases not decided yet: moving the start line without changing the lap (it changes the numbering of the corners), changes of the pit lane, and what to do with two layouts whose first season is the same: see the suffix below.
 
 ## Consequences
 
-- A layout is identified as `<circuitId>-<first season it was used>` (`silverstone-2010`). `npm run import-db` warns if an id does not follow it, which happens after splitting a layout.
+- A layout is identified as `<circuitId>-<first season it was used>` (`silverstone-2010`). `npm run import-db` warns if an id does not follow it, which happens after splitting a layout. If two layouts of a circuit start the same season, the later one adds a letter, as the entries do: `<circuitId>-<season>-b`, `-c`...
 - The first version of the layouts and of the events' link to them was imported once from [f1db](https://github.com/f1db/f1db) and corrected afterwards against Wikipedia. [TracingInsights](https://tracinginsights.com/stats/circuits) shows the same layouts, but it is built on f1db, so it does not confirm them.
 - `turns` is the official number of corners, as the sources count it (a chicane can be one corner or two). It differs between sources for some layouts (Monza), and `direction` was extrapolated from the most recent layout for many historic ones. Neither is checked.
 - Splitting or merging a layout means changing `circuitLayouts.csv`, the `circuitLayoutId` of the events involved, the id and file name of its shape and the layout of its sectors, all by hand.

@@ -255,7 +255,7 @@ CREATE TABLE IF NOT EXISTS entries
 DROP TABLE IF EXISTS raceLaps;
 CREATE TABLE IF NOT EXISTS raceLaps 
 ( entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
+, sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
 , lap INTEGER NOT NULL CHECK (lap > 0)
 , time INTEGER CHECK (time > 0) -- milliseconds
 , position INTEGER CHECK (position > 0) -- position of the driver in the race at the end of this lap
@@ -268,10 +268,10 @@ CREATE TABLE IF NOT EXISTS raceLaps
 DROP TABLE IF EXISTS pitStops;
 CREATE TABLE IF NOT EXISTS pitStops 
 ( entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
+, sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
 , lap INTEGER NOT NULL CHECK (lap > 0)
 , time INTEGER CHECK (time >= 0) -- milliseconds
-, timeOfDay VARCHAR(10)
+, timeOfDay VARCHAR(8) CHECK (timeOfDay GLOB '[0-9][0-9]:[0-9][0-9]:[0-9][0-9]') -- HH:MM:SS, the local clock time of the circuit (see circuits.timeZone) at which the car crossed the pit entry, NOT UTC
 , annotation VARCHAR(255) CHECK (annotation IS NULL OR annotation IN ('DRIVE_THROUGH', 'RED_FLAG', 'FORCED_PASS', 'NO_SERVICE') OR (annotation GLOB 'STOP_GO_[1-9]*' AND substr(annotation, 9) NOT GLOB '*[^0-9]*') OR (annotation GLOB 'T_PENALTY_[1-9]*' AND substr(annotation, 11) NOT GLOB '*[^0-9]*')) -- NULL for a normal pit stop. The penalties end with their seconds: STOP_GO_10, T_PENALTY_5
 , PRIMARY KEY (entryId, sessionId, lap)
 );
@@ -279,10 +279,10 @@ CREATE TABLE IF NOT EXISTS pitStops
 -- Table: session
 DROP TABLE IF EXISTS sessions;
 CREATE TABLE IF NOT EXISTS sessions 
-( id VARCHAR(10) NOT NULL PRIMARY KEY
+( id VARCHAR(11) NOT NULL PRIMARY KEY
 , eventId VARCHAR(10) NOT NULL REFERENCES events (id) ON UPDATE CASCADE
 , abbreviation TEXT NOT NULL
-, startDateTime VARCHAR(20) -- ISO 8601 (UTC), e.g. 2023-03-05T15:00:00Z. Old sessions only have the date, with the time 00:00:00Z. Empty if unknown
+, startDateTime VARCHAR(20) CHECK (startDateTime GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' OR startDateTime GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z') -- ISO 8601 date and time in UTC (2023-03-05T15:00:00Z), or only the date (1950-05-13) when the time is not known, as in the oldest sessions. Empty if unknown
 );
 
 -- Table: events
@@ -300,7 +300,7 @@ CREATE TABLE IF NOT EXISTS events
 -- Table: fpResults
 DROP TABLE IF EXISTS fpResults;
 CREATE TABLE IF NOT EXISTS fpResults
-( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
+( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
 , positionOrder INTEGER CHECK (positionOrder > 0)
 , positionText VARCHAR(3)
@@ -312,7 +312,7 @@ CREATE TABLE IF NOT EXISTS fpResults
 -- Table: qualifyingResults
 DROP TABLE IF EXISTS qualifyingResults;
 CREATE TABLE IF NOT EXISTS qualifyingResults
-( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
+( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
 , positionOrder INTEGER CHECK (positionOrder > 0)
 , positionText VARCHAR(3)
@@ -344,7 +344,7 @@ CREATE TABLE IF NOT EXISTS retirementReasons
 -- Table: raceResults
 DROP TABLE IF EXISTS raceResults;
 CREATE TABLE IF NOT EXISTS raceResults
-( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
+( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
 , positionOrder INTEGER NOT NULL CHECK (positionOrder > 0)
 , positionText VARCHAR(4) NOT NULL CHECK (positionText GLOB '[1-9]*' AND positionText NOT GLOB '*[^0-9]*' OR positionText IN ('DNF', 'NC', 'DSQ', 'DNS', 'DNQ', 'DNPQ', 'EX', 'DNP', 'WD', 'DNA')) -- the finishing position, or a code of resultStatuses (TD is never stored)
@@ -361,7 +361,7 @@ CREATE TABLE IF NOT EXISTS raceResults
 -- Table: weatherPeriods
 DROP TABLE IF EXISTS weatherPeriods;
 CREATE TABLE IF NOT EXISTS weatherPeriods
-( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
+( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
 , lapStart INTEGER NOT NULL CHECK (lapStart > 0) -- leader's lap on which the period starts. The row with lapStart 1 is the base of the session; later rows only exist when something changes
 , weather VARCHAR(255) COLLATE NOCASE CHECK (weather IN ('CLEAR', 'PARTLY_CLOUDY', 'CLOUDY', 'SHOWERS', 'LIGHT_RAIN', 'HEAVY_RAIN')) -- NULL when unknown
 , airTemperature DECIMAL(4,1) -- Celsius
@@ -372,7 +372,7 @@ CREATE TABLE IF NOT EXISTS weatherPeriods
 -- Table: raceNeutralisations
 DROP TABLE IF EXISTS raceNeutralisations;
 CREATE TABLE IF NOT EXISTS raceNeutralisations
-( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
+( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
 , number INTEGER NOT NULL CHECK (number > 0) -- order inside the session
 , kind VARCHAR(255) NOT NULL COLLATE NOCASE CHECK (kind IN ('SAFETY_CAR', 'FULL_COURSE_YELLOW', 'RED_FLAG'))
 , lapStart INTEGER NOT NULL CHECK (lapStart >= 0) -- leader's lap on which it starts. 0 = before the first lap
@@ -388,7 +388,7 @@ CREATE TABLE IF NOT EXISTS raceNeutralisations
 DROP TABLE IF EXISTS stints;
 CREATE TABLE IF NOT EXISTS stints
 ( entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
+, sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
 , stint INTEGER NOT NULL CHECK (stint > 0)
 , lapStart INTEGER NOT NULL CHECK (lapStart > 0) -- first lap on this set; the end is the start of the next stint minus 1
 , compound VARCHAR(255) COLLATE NOCASE CHECK (compound IN ('SOFT', 'MEDIUM', 'HARD', 'INTERMEDIATE', 'WET')) -- NULL when unknown
@@ -428,7 +428,7 @@ CREATE TABLE IF NOT EXISTS championships
 -- A race, or one result of it, that scores differently from its points system. Without championshipId it applies to every championship of the season.
 DROP TABLE IF EXISTS pointsExceptions;
 CREATE TABLE IF NOT EXISTS pointsExceptions
-( sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
+( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) COLLATE NOCASE REFERENCES entries(id) -- NULL = every result of the session
 , championshipId VARCHAR(255) COLLATE NOCASE REFERENCES championships(id) -- NULL = every championship of the season
 , factor REAL CHECK (factor >= 0) -- the points are multiplied by it: 0 does not score (keeping its place), 0.5 half points, 2 double points. NULL = the points do not follow the system, as the note explains (the import does not check them)
@@ -446,8 +446,8 @@ CREATE TABLE IF NOT EXISTS championshipPenalties
 , engineManufacturerId VARCHAR(255) COLLATE NOCASE REFERENCES engineManufacturers(id)
 , type VARCHAR(255) NOT NULL CHECK (type IN ('DEDUCTION', 'DISQUALIFIED', 'EXCLUDED')) -- DEDUCTION: `points` are subtracted. DISQUALIFIED: keeps its points but has no position (Schumacher 1997). EXCLUDED: loses its points and its position (McLaren 2007), or only the points of the sessions from fromSessionId to toSessionId
 , points REAL CHECK (points > 0) -- DEDUCTION only
-, fromSessionId VARCHAR(10) REFERENCES sessions(id) -- EXCLUDED only. NULL = from the first session
-, toSessionId VARCHAR(10) REFERENCES sessions(id) -- EXCLUDED only. NULL = until the last session
+, fromSessionId VARCHAR(11) REFERENCES sessions(id) -- EXCLUDED only. NULL = from the first session
+, toSessionId VARCHAR(11) REFERENCES sessions(id) -- EXCLUDED only. NULL = until the last session
 , note VARCHAR(2000) NOT NULL
 , CHECK ((driverId IS NULL) <> (constructorId IS NULL AND engineManufacturerId IS NULL))
 , CHECK ((type = 'DEDUCTION') = (points IS NOT NULL))
@@ -458,7 +458,7 @@ CREATE TABLE IF NOT EXISTS championshipPenalties
 DROP TABLE IF EXISTS resultPoints;
 CREATE TABLE IF NOT EXISTS resultPoints
 ( championshipId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES championships(id)
-, sessionId VARCHAR(10) NOT NULL REFERENCES sessions(id)
+, sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
 , points REAL NOT NULL -- drivers: the `points` of the result. Teams: what the car adds to its team (0 for the cars behind the best placed one when only that one scores)
 , pointsGained REAL NOT NULL -- what the result adds to the total of the championship when it happens, once the best results rule is applied: `points`, less if it replaces a worse result, 0 if it is dropped

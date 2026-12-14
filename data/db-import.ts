@@ -298,9 +298,32 @@ async function importTable(
   return inserted;
 }
 
+/** Every CSV ends with a line break (the export writes it), so a new row never touches the line above it in a diff */
+function assertFinalNewline(pathToFile: string) {
+  const fd = fs.openSync(pathToFile, 'r');
+  try {
+    const { size } = fs.fstatSync(fd);
+    const last = Buffer.alloc(1);
+    if (size > 0) fs.readSync(fd, last, 0, 1, size - 1);
+    if (size > 0 && last[0] !== 0x0a) {
+      throw new Error(
+        `${path.relative(csvDirectory, pathToFile)} does not end with a line break: add one, or run "npm run export-db"`
+      );
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function readCSV(pathToFile: string) {
   return new Promise<CsvRow[]>((resolve, reject) => {
     const rows: CsvRow[] = [];
+
+    try {
+      assertFinalNewline(pathToFile);
+    } catch (err) {
+      return reject(err);
+    }
 
     fs.createReadStream(pathToFile)
       .on('error', reject)

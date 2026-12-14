@@ -322,7 +322,7 @@ Table sessions {
   id varchar [pk]
   eventId varchar [not null]
   abbreviation text [not null]
-  startDateTime varchar [note: 'ISO 8601 (UTC), e.g. 2023-03-05T15:00:00Z. Old sessions only have the date, with the time 00:00:00Z. Empty if unknown']
+  startDateTime varchar [note: 'ISO 8601 date and time in UTC (2023-03-05T15:00:00Z), or only the date (1950-05-13) when the time is not known, as in the oldest sessions. Empty if unknown']
 
   indexes {
     eventId
@@ -414,7 +414,7 @@ Table pitStops {
   sessionId varchar
   lap integer
   time integer [note: 'milliseconds']
-  timeOfDay varchar
+  timeOfDay varchar [note: 'HH:MM:SS, the local clock time of the circuit (see circuits.timeZone) at which the car crossed the pit entry, NOT UTC']
   annotation varchar [note: 'NULL for a normal pit stop. The penalties end with their seconds: STOP_GO_10, T_PENALTY_5']
 
   indexes {
