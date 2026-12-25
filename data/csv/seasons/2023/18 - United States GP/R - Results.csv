@@ -17,5 +17,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,tim
 2023-ALO,16,DNF,,PL,,49,0,,undertray
 2023-PIA,17,DNF,,10,,10,0,,collision-damage
 2023-OCO,18,DNF,,8,,6,0,,collision-damage
-2023-HAM,19,DSQ,,3,,56,0,,
-2023-LEC,20,DSQ,,1,,56,0,,
+2023-HAM,19,DSQ,,3,,56,0,,illegal-skid-block-wear
+2023-LEC,20,DSQ,,1,,56,0,,illegal-skid-block-wear

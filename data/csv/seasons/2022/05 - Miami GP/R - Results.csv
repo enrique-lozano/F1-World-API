@@ -16,6 +16,6 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,tim
 2022-MSC,15,15,5737563,15,,57,0,,
 2022-MAG,16,16,,16,,56,0,5000,
 2022-VET,17,17,,PL,,54,0,,
-2022-GAS,18,DNF,,7,,45,0,,
-2022-NOR,19,DNF,,8,,39,0,,
-2022-ZHO,20,DNF,,17,,6,0,,
+2022-GAS,18,DNF,,7,,45,0,,suspension
+2022-NOR,19,DNF,,8,,39,0,,collision
+2022-ZHO,20,DNF,,17,,6,0,,water-leak

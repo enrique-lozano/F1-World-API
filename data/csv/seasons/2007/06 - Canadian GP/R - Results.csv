@@ -19,5 +19,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,tim
 2007-SUT-a,18,DNF,,20,,21,0,,accident
 2007-SPE,19,DNF,,16,,8,0,,collision
 2007-BUT,20,DNF,,15,,0,0,,gearbox
-2007-MAS,21,DSQ,,5,,51,0,,
-2007-FIS,22,DSQ,,9,,51,0,,
+2007-MAS,21,DSQ,,5,,51,0,,ignored-red-light
+2007-FIS,22,DSQ,,9,,51,0,,ignored-red-light

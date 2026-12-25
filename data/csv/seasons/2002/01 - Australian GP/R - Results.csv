@@ -19,5 +19,5 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,tim
 2002-BUT,18,DNF,,11,,0,0,,collision
 2002-PAN,19,DNF,,12,,0,0,,collision
 2002-MCN,20,DNF,,16,,0,0,,collision
-2002-FRE-20,21,DSQ,,15,,16,0,,
-2002-BER,22,DSQ,,17,,15,0,,
+2002-FRE-20,21,DSQ,,15,,16,0,,ignored-red-light
+2002-BER,22,DSQ,,17,,15,0,,illegal-car-change

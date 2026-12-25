@@ -14,8 +14,8 @@ entryId,positionOrder,positionText,time,gridPosition,gridPenalty,laps,points,tim
 2021-ALO,13,13,,13,,49,0,,
 2021-TSU,14,14,,8,,49,0,5000,
 2021-RAI,15,15,,12,,49,0,,
-2021-VET,16,DNF,,17,,44,0,,
-2021-PER,17,DNF,,5,,14,0,,
-2021-MAZ,18,DNF,,20,,14,0,,
-2021-RUS,19,DNF,,14,,14,0,,
-2021-MSC,20,DNF,,19,,8,0,,
+2021-VET,16,DNF,,17,,44,0,,collision-damage
+2021-PER,17,DNF,,5,,14,0,,collision
+2021-MAZ,18,DNF,,20,,14,0,,collision
+2021-RUS,19,DNF,,14,,14,0,,collision
+2021-MSC,20,DNF,,19,,8,0,,accident
