@@ -23,8 +23,8 @@ entryId,positionText,time,gridPosition,gridPenalty,laps,points,timePenalty,retir
 1989-BER-28,DNF,,5,,3,0,,accident
 1989-CAP-a,DNF,,13,,1,0,,spun-off
 1989-ALL-b,DNF,,20,,0,0,,electrical
-1989-DAL-29-b,DNF,,26,,0,0,,electrical
 1989-GRO,DSQ,,10,,4,0,,illegal-car-repairs
+1989-DAL-29-b,DNS,,26,,,0,,electrical
 1989-ALB-4-b,DNQ,,,,,0,,
 1989-ARN,DNQ,,,,,0,,
 1989-DAN,DNQ,,,,,0,,

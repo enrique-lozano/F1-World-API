@@ -24,7 +24,7 @@ entryId,positionText,time,gridPosition,gridPenalty,laps,points,timePenalty,retir
 1988-TAR-a,DNF,,24,,5,0,,suspension
 1988-PIQ,DNF,,11,,1,0,,collision
 1988-CAF-b,DNF,,17,,0,0,,spun-off
-1988-STR,DNF,,12,,0,0,,throttle
+1988-STR,DNS,,12,,,0,,throttle
 1988-NAK,DNQ,,,,,0,,
 1988-SCH-10,DNQ,,,,,0,,
 1988-CAM,DNQ,,,,,0,,

@@ -28,8 +28,8 @@ entryId,positionText,time,gridPosition,gridPenalty,laps,points,timePenalty,retir
 1954-REE,17,,7,,194,0,,
 1954-ELI-27,18,,31,,148,0,,
 1954-SCO-27,18,,31,,45,0,,
-1954-ARM,19,,33,,,0,,
-1954-FON-71,19,,33,,,0,,
+1954-ARM,19,,33,,179,0,,
+1954-FON-71,19,,33,,14,0,,
 1954-HAN-1,20,,10,,112,0,,spun-off
 1954-DAV-1,20,,10,,36,0,,spun-off
 1954-RAT-1,20,,10,,43,0,,spun-off

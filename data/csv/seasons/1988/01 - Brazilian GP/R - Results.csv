@@ -23,8 +23,8 @@ entryId,positionText,time,gridPosition,gridPenalty,laps,points,timePenalty,retir
 1988-CAP,DNF,,9,,6,0,,engine
 1988-CAM,DNF,,23,,5,0,,chassis
 1988-GUG,DNF,,13,,0,0,,gearbox
-1988-LAR-32,DNF,,26,,0,0,,electrical
 1988-SEN,DSQ,,1,,31,0,,illegal-car-change
+1988-LAR-32,DNS,,26,,,0,,electrical
 1988-BAI,DNQ,,,,,0,,
 1988-GHI,DNQ,,,,,0,,
 1988-LAR-21-a,DNQ,,,,,0,,

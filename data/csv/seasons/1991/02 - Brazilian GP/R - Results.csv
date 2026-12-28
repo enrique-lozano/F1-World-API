@@ -24,7 +24,7 @@ entryId,positionText,time,gridPosition,gridPenalty,laps,points,timePenalty,retir
 1991-NAK,DNF,,16,,12,0,,spun-off
 1991-GUG,DNF,,8,,9,0,,physical
 1991-TAR-17-a,DNF,,24,,0,0,,suspension
-1991-SUZ,DNF,,17,,0,0,,fuel-pump
+1991-SUZ,DNS,,17,,,0,,fuel-pump
 1991-CAF-a,DNQ,,,,,0,,
 1991-JOH-18,DNQ,,,,,0,,
 1991-ALB-a,DNQ,,,,,0,,
