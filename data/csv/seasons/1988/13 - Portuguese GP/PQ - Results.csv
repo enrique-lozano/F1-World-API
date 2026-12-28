@@ -1,6 +1,6 @@
-entryId,positionOrder,positionText,laps,time
-1988-CAF-b,1,1,,81468
-1988-LAR-21-b,2,2,,83051
-1988-TAR-b,3,3,,83807
-1988-MOD,4,4,,84076
-1988-LAR-32,5,5,,85146
+entryId,positionText,laps,time
+1988-CAF-b,1,,81468
+1988-LAR-21-b,2,,83051
+1988-TAR-b,3,,83807
+1988-MOD,4,,84076
+1988-LAR-32,5,,85146

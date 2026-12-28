@@ -40,7 +40,6 @@ if not os.path.exists(OUTPUT_PATH):
 # %%
 columns_dict: ColumnDict = {
     "entryId": lambda x, y: find_entry_id(x["Piloto"]),
-    "positionOrder": lambda x, y: int(x["Index"]) + 1,
     "positionText": lambda x, y: setDNF(str(x["Pos."])),
     "gridPosition": lambda x, y: x["Parrilla"],
     "gridPenalty": "",

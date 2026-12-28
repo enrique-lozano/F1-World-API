@@ -1,6 +1,6 @@
-entryId,positionOrder,positionText,laps,time
-1992-ALB,1,1,,85068
-1992-GAC,2,2,,85358
-1992-KAT,3,3,,87309
-1992-CHI-a,4,4,,89562
-1992-MOR-34,5,5,,103557
+entryId,positionText,laps,time
+1992-ALB,1,,85068
+1992-GAC,2,,85358
+1992-KAT,3,,87309
+1992-CHI-a,4,,89562
+1992-MOR-34,5,,103557

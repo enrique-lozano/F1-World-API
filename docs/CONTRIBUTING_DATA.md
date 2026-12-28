@@ -67,6 +67,19 @@ The terms used below (entrant, layout, neutralisation...) are defined in the [gl
 - An **entry** (`entries`) is a driver in a car configuration: entrant season, registered name (`entrantName`, sponsors included), chassis, engine (`engines`, with who built it) and, if the engine is rebadged, its brand (`engineBrandId`). The results of every session refer to an entry.
 - The `id` of an entry is `{season}-{ABBR}`: the season and the 3-letter abbreviation of the driver (`2023-ALO`). The car number is added when the driver used several that season or another driver of that season shares the abbreviation (`1950-CHI-47`), and a letter when the rest is still the same, for example another chassis (`1961-GRE-14-a`).
 
+### Order of the results
+
+The rows of a results file are in the order of the classification, so **the order of the rows is data**: do not sort the file by any column. The files have no `positionOrder` column: `npm run import-db` generates it. Each row takes the next number, unless it is tied with the row above:
+
+- both have the same finishing position in `positionText` (a shared car, or the same time in a session), or
+- both have the same `DNF`, `DSQ` or `NC` code and the same car number.
+
+`positionText` can skip a number (Brazil 1983, second place not awarded). The import fails if:
+
+- a finishing position is lower than one above it;
+- in a race or a sprint: a position is below a code; a classified, `DNF` or `NC` car has more laps than the one of its kind above it (the laps of a shared car are added up); or the drivers that did not start are not at the end, in the order of the table below;
+- in practice, warm-up, pre-qualifying and sprint qualifying: a time is faster than one above it. The times of qualifying are not checked.
+
 ### Race results of the drivers that did not start
 
 Every driver entered for a race has a row in its `R - Results.csv`, also the ones that did not take the start. `positionText` is then one of the codes of [`resultStatuses.csv`](../data/csv/resultStatuses.csv) instead of a position:

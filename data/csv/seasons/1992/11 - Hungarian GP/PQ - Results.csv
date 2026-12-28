@@ -1,5 +1,5 @@
-entryId,positionOrder,positionText,laps,time
-1992-TAR-b,1,1,,82412
-1992-VAN-14,2,2,,83398
-1992-KAT,3,3,,84421
-1992-MCC,5,5,,
+entryId,positionText,laps,time
+1992-TAR-b,1,,82412
+1992-VAN-14,2,,83398
+1992-KAT,3,,84421
+1992-MCC,4,,

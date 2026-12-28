@@ -302,7 +302,7 @@ DROP TABLE IF EXISTS fpResults;
 CREATE TABLE IF NOT EXISTS fpResults
 ( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, positionOrder INTEGER CHECK (positionOrder > 0)
+, positionOrder INTEGER CHECK (positionOrder > 0) -- not a CSV column: generated from the order of the rows (see data/position-order.ts)
 , positionText VARCHAR(3)
 , laps INTEGER CHECK (laps >= 0)
 , time INTEGER CHECK (time > 0) -- milliseconds
@@ -314,7 +314,7 @@ DROP TABLE IF EXISTS qualifyingResults;
 CREATE TABLE IF NOT EXISTS qualifyingResults
 ( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, positionOrder INTEGER CHECK (positionOrder > 0)
+, positionOrder INTEGER CHECK (positionOrder > 0) -- not a CSV column: generated from the order of the rows (see data/position-order.ts)
 , positionText VARCHAR(3)
 , laps INTEGER CHECK (laps >= 0)
 , time INTEGER CHECK (time > 0) -- milliseconds
@@ -346,7 +346,7 @@ DROP TABLE IF EXISTS raceResults;
 CREATE TABLE IF NOT EXISTS raceResults
 ( sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id)
 , entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
-, positionOrder INTEGER NOT NULL CHECK (positionOrder > 0)
+, positionOrder INTEGER NOT NULL CHECK (positionOrder > 0) -- not a CSV column: generated from the order of the rows (see data/position-order.ts)
 , positionText VARCHAR(4) NOT NULL CHECK (positionText GLOB '[1-9]*' AND positionText NOT GLOB '*[^0-9]*' OR positionText IN ('DNF', 'NC', 'DSQ', 'DNS', 'DNQ', 'DNPQ', 'EX', 'DNP', 'WD', 'DNA')) -- the finishing position, or a code of resultStatuses (TD is never stored)
 , time INTEGER -- milliseconds
 , gridPosition INTEGER CHECK (gridPosition = 'PL' OR typeof(gridPosition) = 'integer' AND gridPosition > 0) -- PL: started from the pit lane. A text in an INTEGER column, so SQL comparisons must exclude it ('PL' > any number)

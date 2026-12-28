@@ -12,8 +12,11 @@ import {
   schemaFilePath,
   sessionTables,
   tableNames,
-  type TableName
+  type TableName,
+  orderedResultTables
 } from './constants';
+import { positionOrders } from './position-order';
+import { resultOrderProblems } from './results-checks';
 import { calculateChampionships } from './db-championships';
 import { importGeometries } from './db-geometry';
 import { checkLayouts } from './db-layout-checks';
@@ -252,28 +255,87 @@ async function importTable(
 
   let inserted = 0;
   let insert: Database.Statement | undefined;
+  let columns: string[] = [];
+
+  // Tied results are deduced from the car number, see `positionOrders`
+  const isOrdered = orderedResultTables.includes(tableName);
+  const carNumbers = new Map(
+    isOrdered
+      ? (
+          db.prepare('SELECT id, driverNumber FROM entries').all() as {
+            id: string;
+            driverNumber: number;
+          }[]
+        ).map((x) => [x.id, x.driverNumber])
+      : []
+  );
 
   for (const file of files) {
     const rows = await readCSV(file.filepath);
     if (rows.length === 0) continue;
 
+    const header = Object.keys(rows[0]);
     if (!insert) {
       // Prepared only once per table instead of once per row
-      const columns = Object.keys(rows[0]);
-      if (isSessionTable(tableName)) columns.push('sessionId');
+      columns = header;
+      const inserted = [...columns];
+      if (isSessionTable(tableName)) inserted.push('sessionId');
+      if (isOrdered) inserted.push('positionOrder');
 
       insert = db.prepare(
-        `INSERT INTO ${tableName} (${columns.join(', ')}) VALUES (${columns
+        `INSERT INTO ${tableName} (${inserted.join(', ')}) VALUES (${inserted
           .map(() => '?')
           .join(', ')})`
       );
     }
 
+    // The values are read by name, so every file must have the same columns
+    if (
+      header.length !== columns.length ||
+      !columns.every((x) => header.includes(x))
+    ) {
+      throw new Error(
+        `${path.relative(csvDirectory, file.filepath)} has the columns ${header.join()} instead of ${columns.join()}`
+      );
+    }
+
+    let orders: number[] = [];
+    if (isOrdered) {
+      try {
+        orders = positionOrders(
+          rows.map((x) => ({
+            positionText: String(x['positionText'] ?? ''),
+            driverNumber: carNumbers.get(String(x['entryId']))!
+          }))
+        );
+      } catch (error) {
+        console.error(`Wrong order of the results in ${file.filepath}`);
+        throw error;
+      }
+
+      const problems = resultOrderProblems(
+        file.sessionId.split('-')[2]!,
+        rows.map((x) => ({
+          entryId: String(x['entryId']),
+          positionText: String(x['positionText']),
+          laps: x['laps'] ? Number(x['laps']) : null,
+          time: x['time'] ? Number(x['time']) : null
+        })),
+        orders
+      );
+      if (problems.length > 0) {
+        throw new Error(
+          `Wrong order of the results in ${file.filepath}:\n - ${problems.join('\n - ')}`
+        );
+      }
+    }
+
     const stmt = insert;
     db.transaction(() => {
-      for (const row of rows) {
-        const values = Object.values(row).map((x) => x || null);
+      for (const [i, row] of rows.entries()) {
+        const values: unknown[] = columns.map((x) => row[x] || null);
         if (isSessionTable(tableName)) values.push(file.sessionId);
+        if (isOrdered) values.push(orders[i]);
 
         try {
           stmt.run(values);
