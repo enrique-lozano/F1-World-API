@@ -54,6 +54,8 @@ It only rewrites the files whose content actually changed, so `git status` shows
 | Weather, safety cars, red flags               | `weatherPeriods.csv`, `raceNeutralisations.csv`                             |
 | Why a driver retired, and result codes        | `retirementReasons.csv`, `resultStatuses.csv`                               |
 
+In the lap files, `lap` is only left empty for a fastest lap whose number is unknown: the row then has its `time` and no `position`.
+
 The big tables are split **per session**. The `sessionId` column is not stored in those files: it is deduced from the path (`2023-01-R`). The photos of the drivers are not in this repository but in [racedex-assets](https://github.com/enrique-lozano/racedex-assets) (see [Photos of the drivers](#photos-of-the-drivers)).
 
 The terms used below (entrant, layout, neutralisation...) are defined in the [glossary](GLOSSARY.md).

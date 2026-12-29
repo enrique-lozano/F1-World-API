@@ -3361,7 +3361,8 @@
 					},
 					"lap": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "`null` if it is the fastest lap of the driver and its number is unknown"
 					},
 					"position": {
 						"type": "number",
@@ -3385,7 +3386,8 @@
 					},
 					"lap": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "`null` if it is the fastest lap of the driver and its number is unknown"
 					},
 					"position": {
 						"type": "number",

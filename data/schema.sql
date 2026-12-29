@@ -256,11 +256,12 @@ DROP TABLE IF EXISTS raceLaps;
 CREATE TABLE IF NOT EXISTS raceLaps 
 ( entryId VARCHAR(255) NOT NULL COLLATE NOCASE REFERENCES entries(id)
 , sessionId VARCHAR(11) NOT NULL REFERENCES sessions(id) ON UPDATE CASCADE
-, lap INTEGER NOT NULL CHECK (lap > 0)
+, lap INTEGER CHECK (lap > 0) -- NULL: a fastest lap whose number is unknown
 , time INTEGER CHECK (time > 0) -- milliseconds
 , position INTEGER CHECK (position > 0) -- position of the driver in the race at the end of this lap
 , PRIMARY KEY (entryId, sessionId, lap)
 , CHECK (time IS NOT NULL OR position IS NOT NULL) -- both are optional, but a lap with neither says nothing
+, CHECK (lap IS NOT NULL OR (time IS NOT NULL AND position IS NULL)) -- without its number, a lap is only a time
 );
 
 -- Table: pitStops

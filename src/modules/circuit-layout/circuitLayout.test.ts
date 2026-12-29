@@ -120,14 +120,23 @@ describe('Test circuit layouts functionality', () => {
     expect(res.trackRecord?.time).toBeLessThan(res.lapRecord!.time);
   });
 
-  test('A layout whose races have no lap with a time has no lap record', async () => {
+  test('A race with only its fastest lap gives the lap record', async () => {
     const res = await getUrlResponseForTesting<CircuitLayoutDTO>(
       '/circuit-layouts/monaco-1950',
-      { include: 'lapRecord,trackRecord' }
+      { include: 'lapRecord' }
     );
 
-    expect(res.lapRecord).toBeNull();
-    expect(res.trackRecord?.time).toBeGreaterThan(0);
+    expect(res.lapRecord).toMatchObject({ driverId: 'fangio', time: 111000 });
+  });
+
+  test('A fastest lap without its number counts for the lap record', async () => {
+    const res = await getUrlResponseForTesting<{
+      data: { lap: number | null; time: number }[];
+    }>('/laps', { season: '1957', round: '2', session: 'R' });
+
+    expect(res.data).toEqual([
+      expect.objectContaining({ lap: null, time: 105600 })
+    ]);
   });
 
   test('The layouts with a known shape say so', async () => {

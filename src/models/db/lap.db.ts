@@ -1,7 +1,8 @@
 export interface RaceLaps {
   entryId: string;
   sessionId: string;
-  lap: number;
+  /** `null` if it is the fastest lap of the driver and its number is unknown */
+  lap: number | null;
   time: number | null;
   /** Position of the driver in the race at the end of this lap */
   position: number | null;

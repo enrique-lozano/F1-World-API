@@ -9,6 +9,8 @@
 
 -- Rows of a session
 CREATE INDEX idx_raceLaps_sessionId ON raceLaps (sessionId);
+-- The primary key does not stop two rows without a lap number: NULLs are all different
+CREATE UNIQUE INDEX idx_raceLaps_unnumbered ON raceLaps (entryId, sessionId) WHERE lap IS NULL;
 CREATE INDEX idx_pitStops_sessionId ON pitStops (sessionId);
 CREATE INDEX idx_sessions_eventId ON sessions (eventId);
 
