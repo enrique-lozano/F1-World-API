@@ -16,7 +16,6 @@ import {
   orderedResultTables
 } from './constants';
 import { positionOrders } from './position-order';
-import { resultOrderProblems } from './results-checks';
 import { calculateChampionships } from './db-championships';
 import { importGeometries } from './db-geometry';
 import { checkLayouts } from './db-layout-checks';
@@ -305,28 +304,17 @@ async function importTable(
         orders = positionOrders(
           rows.map((x) => ({
             positionText: String(x['positionText'] ?? ''),
-            driverNumber: carNumbers.get(String(x['entryId']))!
+            driverNumber: carNumbers.get(String(x['entryId']))!,
+            // Only the race results are sorted by laps
+            laps:
+              tableName === 'raceResults' && x['laps']
+                ? Number(x['laps'])
+                : null
           }))
         );
       } catch (error) {
         console.error(`Wrong order of the results in ${file.filepath}`);
         throw error;
-      }
-
-      const problems = resultOrderProblems(
-        file.sessionId.split('-')[2]!,
-        rows.map((x) => ({
-          entryId: String(x['entryId']),
-          positionText: String(x['positionText']),
-          laps: x['laps'] ? Number(x['laps']) : null,
-          time: x['time'] ? Number(x['time']) : null
-        })),
-        orders
-      );
-      if (problems.length > 0) {
-        throw new Error(
-          `Wrong order of the results in ${file.filepath}:\n - ${problems.join('\n - ')}`
-        );
       }
     }
 

@@ -29,4 +29,13 @@ describe('positionOrders', () => {
   it('fails without positionText', () => {
     expect(() => positionOrders([row('')])).toThrow('no positionText');
   });
+
+  it('fails if a DNF has more laps than the one above', () => {
+    const row = (laps: number) => ({
+      positionText: 'DNF',
+      driverNumber: laps,
+      laps
+    });
+    expect(() => positionOrders([row(10), row(20)])).toThrow('more laps');
+  });
 });
