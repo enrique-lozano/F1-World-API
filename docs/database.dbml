@@ -428,12 +428,13 @@ Table pitStops {
 Table raceLaps {
   entryId varchar
   sessionId varchar
-  lap integer
+  lap integer [note: 'NULL: a fastest lap whose number is unknown']
   time integer [note: 'milliseconds']
   position integer [note: 'position of the driver in the race at the end of this lap']
 
   indexes {
     (entryId, sessionId, lap) [pk]
+    (entryId, sessionId) [unique]
     sessionId
   }
 }
@@ -483,7 +484,7 @@ Table raceNeutralisations {
 Table qualifyingResults {
   sessionId varchar
   entryId varchar
-  positionOrder integer
+  positionOrder integer [note: 'not a CSV column: generated from the order of the rows (see data/position-order.ts)']
   positionText varchar
   laps integer
   time integer [note: 'milliseconds']
@@ -497,7 +498,7 @@ Table qualifyingResults {
 Table fpResults {
   sessionId varchar
   entryId varchar
-  positionOrder integer
+  positionOrder integer [note: 'not a CSV column: generated from the order of the rows (see data/position-order.ts)']
   positionText varchar
   laps integer
   time integer [note: 'milliseconds']
@@ -511,7 +512,7 @@ Table fpResults {
 Table raceResults {
   sessionId varchar
   entryId varchar
-  positionOrder integer
+  positionOrder integer [note: 'not a CSV column: generated from the order of the rows (see data/position-order.ts)']
   positionText varchar [not null, note: 'the finishing position, or a code of resultStatuses (TD is never stored)']
   time integer [note: 'milliseconds']
   gridPosition integer [note: 'PL: started from the pit lane. A text in an INTEGER column, so SQL comparisons must exclude it (\'PL\' > any number)']

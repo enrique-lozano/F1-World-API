@@ -377,6 +377,8 @@ export class CircuitService
             AND p.entryId = rl.entryId AND p.lap = rl.lap) AS pitted
         FROM raceLaps rl
         WHERE rl.position IS NOT NULL AND SUBSTR(rl.sessionId, 9) = 'R'
+          -- Without all the pit stops, a stop would count as a change of position
+          AND rl.sessionId >= '1996'
       )
       SELECT cl.circuitId AS circuitId,
         CAST(SUBSTR(ev.id, 1, 4) AS INT) AS season,

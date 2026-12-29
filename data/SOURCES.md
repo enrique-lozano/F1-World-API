@@ -11,7 +11,7 @@ RaceDex would not exist without the work of the people and projects behind these
 - [FastF1](https://github.com/theOehrly/Fast-F1) (MIT): a library over the timing data of Formula 1, used once to get the stints, the virtual safety cars and the temperatures of the 2022 and 2023 races (`stints`, `raceNeutralisations`, `weatherPeriods`). Only the facts are kept here.
 - [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, ERA5 reanalysis of Copernicus): cloud cover, precipitation and air temperature at the circuit, used to fill the `weather` at the start of the races from 1976 on. It is a model with cells of about 25 km, not a measure on the track, so it is the least reliable of the sources.
 - [Formula 1](https://www.formula1.com/): official results, pit stops and other recent data.
-- [BigDataF1](https://www.bigdataf1.com/): a statistics site with driver, race and circuit pages, used as a design reference for the analysis cards (e.g. the lap leaders bar) and for cross-checking results.
+- [BigDataF1](https://www.bigdataf1.com/): a statistics site with driver, race and circuit pages, used as a design reference for the analysis cards (e.g. the lap leaders bar) and for cross-checking results. The position of each driver at the end of every lap of the races of 1950-1995 comes from it, used with the permission of its author.
 - [Formula One History](https://www.formulaonehistory.com/): historical entries and results.
 - [StatsF1](https://www.statsf1.com/): historical statistics, used for cross-checking.
 - [Old Racing Cars](https://www.oldracingcars.com/): chassis and entries of the early years.
