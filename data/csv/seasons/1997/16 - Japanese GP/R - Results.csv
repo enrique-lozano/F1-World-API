@@ -9,9 +9,9 @@ entryId,positionText,time,gridPosition,gridPenalty,laps,points,timePenalty,retir
 1997-BER-b,8,5448875,5,,53,0,,
 1997-RSC,9,5470482,13,,53,0,,
 1997-COU,10,,11,,52,0,,engine
-1997-HIL,12,,17,,52,0,,
-1997-DIN,13,,16,,52,0,,
-1997-VER,14,,21,,52,0,,
+1997-HIL,11,,17,,52,0,,
+1997-DIN,12,,16,,52,0,,
+1997-VER,13,,21,,52,0,,
 1997-MAR,DNF,,20,,46,0,,gearbox
 1997-SAL,DNF,,22,,46,0,,engine
 1997-PAN,DNF,,10,,36,0,,engine
