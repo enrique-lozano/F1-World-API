@@ -1,4 +1,4 @@
-import { SelectQueryBuilder } from 'kysely';
+import { SelectQueryBuilder, sql } from 'kysely';
 import {
   ResultsFiltersQueryParams,
   SessionEntryQueryParams,
@@ -74,15 +74,25 @@ export class ParamsBuilderService extends DbService {
     fromTable: T,
     obj: ResultsFiltersQueryParams
   ): SelectQueryBuilder<DB, T, Partial<unknown>> {
-    return this.getSessionEntriesWithParams(fromTable as any, obj)
-      .$if(obj.maxPos != undefined, (qb) =>
-        qb.where('positionOrder', '<=', obj.maxPos!)
-      )
-      .$if(obj.minPos != undefined, (qb) =>
-        qb.where('positionOrder', '>=', obj.minPos!)
-      )
-      .$if(obj.positionText != undefined, (qb) =>
-        qb.where('positionText', '==', obj.positionText!)
-      ) as any;
+    return (
+      this.getSessionEntriesWithParams(fromTable as any, obj)
+        // Only the finishing positions: the codes (`DNF`, `DSQ`...) never match
+        .$if(obj.maxPos != undefined || obj.minPos != undefined, (qb) =>
+          qb.where(sql<boolean>`positionText GLOB '[0-9]*'`)
+        )
+        .$if(obj.maxPos != undefined, (qb) =>
+          qb.where(
+            sql<boolean>`CAST(positionText AS INTEGER) <= ${obj.maxPos!}`
+          )
+        )
+        .$if(obj.minPos != undefined, (qb) =>
+          qb.where(
+            sql<boolean>`CAST(positionText AS INTEGER) >= ${obj.minPos!}`
+          )
+        )
+        .$if(obj.positionText != undefined, (qb) =>
+          qb.where('positionText', '==', obj.positionText!)
+        ) as any
+    );
   }
 }

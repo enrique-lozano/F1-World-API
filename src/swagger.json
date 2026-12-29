@@ -3612,13 +3612,13 @@
 					"minPos": {
 						"type": "integer",
 						"format": "int32",
-						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position worse than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"minimum": 1
 					},
 					"maxPos": {
 						"type": "integer",
 						"format": "int32",
-						"description": "Look for the results where the driver achieved a position better than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position better than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"minimum": 1
 					},
 					"positionText": {
@@ -3885,13 +3885,13 @@
 					"minPos": {
 						"type": "integer",
 						"format": "int32",
-						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position worse than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"minimum": 1
 					},
 					"maxPos": {
 						"type": "integer",
 						"format": "int32",
-						"description": "Look for the results where the driver achieved a position better than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position better than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"minimum": 1
 					},
 					"positionText": {
@@ -9606,7 +9606,7 @@
 						}
 					},
 					{
-						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position worse than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"in": "query",
 						"name": "minPos",
 						"required": false,
@@ -9617,7 +9617,7 @@
 						}
 					},
 					{
-						"description": "Look for the results where the driver achieved a position better than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position better than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"in": "query",
 						"name": "maxPos",
 						"required": false,
@@ -9801,7 +9801,7 @@
 						}
 					},
 					{
-						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position worse than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"in": "query",
 						"name": "minPos",
 						"required": false,
@@ -9812,7 +9812,7 @@
 						}
 					},
 					{
-						"description": "Look for the results where the driver achieved a position better than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position better than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"in": "query",
 						"name": "maxPos",
 						"required": false,
@@ -9996,7 +9996,7 @@
 						}
 					},
 					{
-						"description": "Look for the results where the driver achieved a position worse than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position worse than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"in": "query",
 						"name": "minPos",
 						"required": false,
@@ -10007,7 +10007,7 @@
 						}
 					},
 					{
-						"description": "Look for the results where the driver achieved a position better than or equal to this number.",
+						"description": "Look for the results where the driver achieved a position better than or equal to this number.\nResults without a finishing position (`DNF`, `DSQ`...) never match.",
 						"in": "query",
 						"name": "maxPos",
 						"required": false,

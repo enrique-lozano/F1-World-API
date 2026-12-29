@@ -48,6 +48,7 @@ export interface SessionEntryQueryParams extends SessionQueryParams {
 
 export interface ResultsFiltersQueryParams extends SessionEntryQueryParams {
   /** Look for the results where the driver achieved a position worse than or equal to this number.
+   * Results without a finishing position (`DNF`, `DSQ`...) never match.
    *
    * @minimum 1 The minimum value of `minPos` should be 1
    * @isInt The `minPos` param should be an integer
@@ -55,6 +56,7 @@ export interface ResultsFiltersQueryParams extends SessionEntryQueryParams {
   minPos?: number;
 
   /** Look for the results where the driver achieved a position better than or equal to this number.
+   * Results without a finishing position (`DNF`, `DSQ`...) never match.
    *
    * @minimum 1 The minimum value of `maxPos` should be 1
    * @isInt The `maxPos` param should be an integer

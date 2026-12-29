@@ -40,6 +40,22 @@ describe('Test race results functionality', () => {
     expect(res.data[0].session?.event?.season).toBe(2021);
   });
 
+  test('The position filters leave out the results without a position', async () => {
+    const res = await getUrlResponseForTesting<{ data: RaceResultDTO[] }>(
+      '/races/results',
+      {
+        season: '2021',
+        round: '13',
+        session: 'R',
+        minPos: '11',
+        include: 'positionText'
+      }
+    );
+
+    expect(res.data.length).toBeGreaterThan(0);
+    expect(res.data.every((x) => Number(x.positionText) >= 11)).toBe(true);
+  });
+
   test('A pit lane start is PL, and the grid filters leave it out', async () => {
     const all = await getUrlResponseForTesting<RaceResultDTO[]>(
       '/sessions/2021/13/R/results',
